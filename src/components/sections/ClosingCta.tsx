@@ -6,6 +6,10 @@ import { FrameSequence, pad3, savesData } from "../../lib/frameSequence";
 import { FILM } from "../../data/media";
 import "./sections.css";
 
+/** Seconds for a full opening and a full closing. The doors keep this pace however fast the visitor scrolls. */
+const OPEN_TIME = 4.2;
+const CLOSE_TIME = 6;
+
 /** The close resolves the opening: the same building, the same doors, opening once more and holding. */
 export function ClosingCta() {
   const root = useRef<HTMLElement>(null);
@@ -15,16 +19,34 @@ export function ClosingCta() {
       const mm = gsap.matchMedia();
       mm.add(MQ.desktop, () => {
         const film = FILM.close.desktop;
-        const seq = new FrameSequence({
+        const head = { t: 0 };
+        let here = false;
+        const run = () => {
+          if (!seq.leadReady()) return;
+          const to = here ? 1 : 0;
+          // Frames are spaced evenly along the leaves' travel, so the easing here is the door's own.
+          gsap.to(head, { t: to, duration: (0.25 + 0.75 * Math.abs(to - head.t)) * (here ? OPEN_TIME : CLOSE_TIME), ease: "sine.inOut", overwrite: true, onUpdate: () => seq.seek(head.t, true) });
+        };
+        const seq: FrameSequence = new FrameSequence({
           canvas: canvas.current!,
           src: (i) => `${film.dir}/${pad3(i)}.webp`,
           count: film.count,
+          lead: film.count,
+          onLeadReady: () => run(),
           onFirstDraw: () => root.current?.classList.add("has-film"),
         });
         if (!savesData()) ScrollTrigger.create({ trigger: root.current, start: "top 220%", once: true, onEnter: () => seq.load() });
-        const head = { t: 0 };
-        gsap.to(head, { t: 1, ease: "none", onUpdate: () => seq.seek(head.t), scrollTrigger: { trigger: root.current, start: "top 60%", end: "top top", scrub: 0.8 } });
+        ScrollTrigger.create({
+          trigger: root.current,
+          start: "top 50%",
+          end: "max",
+          onToggle: (self) => {
+            here = self.isActive;
+            run();
+          },
+        });
         return () => {
+          gsap.killTweensOf(head);
           seq.destroy();
           root.current?.classList.remove("has-film");
         };
@@ -41,7 +63,7 @@ export function ClosingCta() {
       <div className="close-film">
         <picture>
           <source media="(max-width: 899px)" srcSet={asset("media/film/close-m.webp")} />
-          <img src={asset("media/film/close-d/055.webp")} alt="The same entrance seen from the side at dusk, its doors open onto the lit lobby" width={1600} height={900} loading="lazy" decoding="async" />
+          <img src={asset("media/film/close-d/110.webp")} alt="The same entrance seen from the side at dusk, its doors open onto the lit lobby" width={1600} height={900} loading="lazy" decoding="async" />
         </picture>
         <canvas ref={canvas} aria-hidden="true" />
       </div>

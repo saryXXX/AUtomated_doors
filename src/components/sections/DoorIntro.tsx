@@ -2,7 +2,7 @@ import { asset } from "../../lib/asset";
 import { useRef } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import { gsap, ScrollTrigger, useGSAP, MQ } from "../../lib/motion";
+import { gsap, ScrollTrigger, useGSAP, MQ, EASE_OPERATOR } from "../../lib/motion";
 import { FrameSequence, pad3, savesData } from "../../lib/frameSequence";
 import { FILM } from "../../data/media";
 import "./door-intro.css";
@@ -10,8 +10,8 @@ import "./door-intro.css";
 const SEEN_KEY = "aes-intro-seen";
 /** Share of the pinned scroll spent on the film. The rest belongs to the headline. */
 const FILM_END = 0.84;
-/** How far the leaves part (in film time) when the sensor notices the pointer. */
-const NOTICE = 0.16;
+/** How far into the film the leaves part when the sensor notices the pointer, in frames. */
+const NOTICE_FRAMES = 25;
 
 /**
  * Signature experience (BRIEF.md: peak). One continuous camera move through a real
@@ -45,11 +45,14 @@ export function DoorIntro() {
         const film = portrait ? FILM.entrance.mobile : FILM.entrance.desktop;
         const [openStill, endStill] = [q(".still-open")[0], q(".still-end")[0]] as HTMLElement[];
 
+        let sense: (() => void) | undefined;
         const seq = new FrameSequence({
           canvas: canvas.current!,
           src: (i) => `${film.dir}/${pad3(i)}.webp`,
           count: film.count,
           window: portrait ? 8 : 12,
+          lead: fine ? NOTICE_FRAMES + 1 : 0,
+          onLeadReady: () => sense?.(),
           onFirstDraw: () => root.current?.classList.add("has-film"),
         });
 
@@ -57,7 +60,7 @@ export function DoorIntro() {
         const head = { scroll: 0, notice: 0 };
         const render = () => {
           const t = Math.max(head.scroll, head.notice);
-          seq.seek(t);
+          seq.seek(t, head.notice > head.scroll);
           // The high-resolution stills sit exactly over the first and last frames.
           const ready = root.current?.classList.contains("has-film");
           openStill.style.opacity = !ready && t < 0.6 ? "1" : String(gsap.utils.clamp(0, 1, 1 - t / 0.012));
@@ -132,15 +135,24 @@ export function DoorIntro() {
           const set = contextSafe!((on: boolean) => {
             if (on === near) return;
             near = on;
-            gsap.to(head, { notice: on ? NOTICE : 0, duration: on ? 1.5 : 1.9, ease: on ? "power2.out" : "power2.inOut", overwrite: "auto", onUpdate: render });
+            gsap.killTweensOf(head, "notice");
+            gsap.to(head, { notice: on ? NOTICE_FRAMES / (film.count - 1) : 0, duration: on ? 1.5 : 1.8, ease: on ? EASE_OPERATOR : "power1.inOut", onUpdate: render });
           });
+          let last: PointerEvent | undefined;
           const onMove = (e: PointerEvent) => {
+            last = e;
+            // Wait for every frame of the move: starting early would make the leaves jump.
+            if (!seq.leadReady()) return;
             if (st.progress > 0.2) return set(false);
             const dx = Math.abs(e.clientX / window.innerWidth - 0.5);
             const y = e.clientY / window.innerHeight;
             set(near ? dx < 0.3 && y > 0.24 && y < 0.92 : dx < 0.2 && y > 0.32 && y < 0.86);
           };
-          const onLeave = () => set(false);
+          sense = () => last && onMove(last);
+          const onLeave = () => {
+            last = undefined;
+            set(false);
+          };
           el.addEventListener("pointermove", onMove);
           el.addEventListener("pointerleave", onLeave);
           off = () => {

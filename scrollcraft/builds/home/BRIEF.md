@@ -202,3 +202,13 @@ lets them close. (The LED version of this is superseded.)
 - Fixed: rail focus scrolled panels away; late web fonts made pins end early; closing button over the doorway on phones;
   technology heading without backing in reduced motion on phones.
 - Not verified: a real iPhone or Android device, a slow connection, Lighthouse, a screen reader.
+
+### Revision 2026-12-16, after user feedback on the live site
+- "the hoever animations seemed a bit laggy": the hover move had 26 film frames and could start before they were loaded.
+  Those frames now load first, the move waits for them, and neighbouring frames are mixed, so about 240 images are drawn per opening.
+- Phone catalogue could be scrolled past without being seen: it is now pinned, and scrolling down walks through all eight families.
+  With reduced motion the families are listed one under another instead.
+- "slow down the door shutting at Let's open new possibilities": the closing doors now run on time, not on scroll
+  (4.2 s to open, 6 s to close), from 111 frames spaced evenly along their travel.
+- "Solutions by industry ... like automated door get opened and closed": a rendered door pair (`render/leaves.js`) closes on one
+  picture, the next appears behind the satin glass, and the leaves open onto it. On phones each sector has its own door.

@@ -10,7 +10,7 @@ def add(src, dst, vf=None, q=80, avif=False):
     c = ["ffmpeg", "-v", "error", "-y", "-i", src] + (["-vf", vf] if vf else [])
     c += ["-frames:v", "1", "-c:v", "libaom-av1", "-still-picture", "1", "-crf", str(q), "-cpu-used", "4", "-pix_fmt", "yuv420p10le"] if avif else ["-c:v", "libwebp", "-quality", str(q), "-compression_level", "6", "-preset", "photo"]
     jobs.append(c + [dst])
-for d, o, q in [("film-d", "entrance-d", 70), ("film-m", "entrance-m", 68), ("tech-d", "tech-d", 72), ("tech-m", "tech-m", 70), ("close-d", "close-d", 72)]:
+for d, o, q in [("film-d", "entrance-d", 70), ("film-m", "entrance-m", 68), ("tech-d", "tech-d", 72), ("tech-m", "tech-m", 70), ("close-even", "close-d", 72)]:
     for f in sorted(glob.glob(f"out/{d}/f*.png")): add(f, f"film/{o}/{os.path.basename(f)[1:4]}.webp", q=q)
 for k, n in [("t0000", "open"), ("t1000", "end")]:
     s = f"out/still-d/{k}.png"

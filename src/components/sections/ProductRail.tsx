@@ -13,20 +13,25 @@ const featured = categories.map((c) => ({ cat: c, product: products.find((p) => 
 
 export function ProductRail() {
   const root = useRef<HTMLElement>(null);
-  const track = useRef<HTMLUListElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLUListElement>(null);
 
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add(MQ.desktop, () => {
-        const el = track.current!;
-        const distance = () => Math.max(0, el.scrollWidth - window.innerWidth);
+      mm.add({ desktop: MQ.desktop, mobile: MQ.mobile }, (ctx) => {
+        const { desktop } = ctx.conditions as { desktop: boolean };
+        // Desktop moves heading and pictures together. On a phone the heading stays and the
+        // pictures pass under it, so scrolling down always walks through the whole range.
+        const el: HTMLElement = desktop ? track.current! : list.current!;
+        const distance = () => Math.max(0, el.offsetWidth - document.documentElement.clientWidth);
         const pan = gsap.to(el, { x: () => -distance(), ease: "none" });
         const st = ScrollTrigger.create({
           trigger: root.current,
           start: "top top",
-          end: () => `+=${distance() * 0.8}`,
+          end: () => `+=${distance() * (desktop ? 0.8 : 1)}`,
           pin: true,
+          anticipatePin: 1,
           scrub: SCRUB,
           animation: pan,
           invalidateOnRefresh: true,
@@ -43,7 +48,7 @@ export function ProductRail() {
         const onFocus = (e: FocusEvent) => {
           const item = (e.target as HTMLElement).closest<HTMLElement>(".fam, .fam-intro");
           if (!item) return;
-          const x = gsap.utils.clamp(0, distance(), item.offsetLeft - window.innerWidth * 0.2);
+          const x = gsap.utils.clamp(0, distance(), desktop ? item.offsetLeft - window.innerWidth * 0.2 : item.offsetLeft - 20);
           window.scrollTo({ top: st.start + (distance() ? (x / distance()) * (st.end - st.start) : 0) });
         };
         el.addEventListener("focusin", onFocus);
@@ -56,18 +61,19 @@ export function ProductRail() {
   return (
     <section ref={root} className="relative overflow-clip bg-canvas" aria-labelledby="products-title">
       <div className="fam-stage">
-        <ul ref={track} className="fam-track">
-          <li className="fam-intro">
+        <div ref={track} className="fam-track">
+          <div className="fam-intro">
             <h2 id="products-title" className="text-display-xl">
               Eight families, configured to the opening.
             </h2>
-            <p className="text-lg text-ink-soft">
+            <p className="fam-lede text-lg text-ink-soft">
               From the glass entrance of a supermarket to the airtight door of an operating theatre. Systems are quoted to the site. Operators and sensors can be ordered directly.
             </p>
             <Link to="/products" className="btn btn-primary self-start">
               Discover our products <ArrowRight size={18} aria-hidden="true" />
             </Link>
-          </li>
+          </div>
+          <ul ref={list} className="fam-list">
           {featured.map(({ cat, product }) => (
             <li key={cat.id} className="fam">
               <Link to={`/products/${product.slug}`} className="fam-link">
@@ -82,7 +88,8 @@ export function ProductRail() {
               </Link>
             </li>
           ))}
-        </ul>
+          </ul>
+        </div>
       </div>
     </section>
   );

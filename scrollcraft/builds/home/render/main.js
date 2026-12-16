@@ -3,6 +3,7 @@ import { WebGPUPathTracer, OIDNDenoiser, TRANSMISSIVE_BACKGROUND_ENVIRONMENT } f
 import { initUNetFromURL } from "oidn-webgpu";
 import * as entrance from "./entrance.js";
 import * as products from "./products.js";
+import * as leaves from "./leaves.js";
 
 const canvas = document.querySelector("canvas");
 const renderer = new THREE.WebGPURenderer({ canvas, antialias: false, powerPreference: "high-performance", trackTimestamp: true, alpha: true });
@@ -11,7 +12,7 @@ window.start = async (name, opts = {}) => {
   await renderer.init();
   renderer.setPixelRatio(1);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  cur = name === "entrance" ? await entrance.build(opts) : await products.build(name, opts);
+  cur = name === "entrance" ? await entrance.build(opts) : name === "leaves" ? await leaves.build() : await products.build(name, opts);
   renderer.toneMappingExposure = opts.exposure ?? cur.exposure ?? 1;
   pt ??= new WebGPUPathTracer(renderer);
   pt.maxBounces = opts.bounces ?? 8; pt.dynamicLowRes = false; pt.renderDelay = 0; pt.fadeDuration = 0;

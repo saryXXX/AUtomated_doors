@@ -12,6 +12,9 @@ export interface SequenceOptions {
   /** Decoded frames kept on each side of the playhead. */
   window?: number;
   onFirstDraw?: () => void;
+  /** Opening frames fetched early, complete, for a move that plays on its own. */
+  lead?: number;
+  onLeadReady?: () => void;
 }
 
 const PARALLEL = 6;
@@ -24,6 +27,9 @@ export class FrameSequence {
   private abort = new AbortController();
   private target = 0;
   private drawn = -1;
+  private shown = false;
+  /** Fractional playhead while two neighbouring frames are being mixed. */
+  private mix: number | null = null;
   private dead = false;
   private started = false;
   private readonly win: number;
@@ -46,7 +52,9 @@ export class FrameSequence {
         order.push(i);
       }
     };
-    for (const step of [16, 8, 4, 2, 1]) for (let i = 0; i < this.o.count; i += step) add(i);
+    for (let i = 0; i < this.o.count; i += 16) add(i);
+    for (let i = 0; i < (this.o.lead ?? 0); i++) add(i);
+    for (const step of [8, 4, 2, 1]) for (let i = 0; i < this.o.count; i += step) add(i);
     add(this.o.count - 1);
     let next = 0;
     const worker = async () => {
@@ -56,6 +64,7 @@ export class FrameSequence {
           const r = await fetch(this.o.src(i), { signal: this.abort.signal });
           if (!r.ok) continue;
           this.blobs[i] = await r.blob();
+          if (this.o.lead && i < this.o.lead && this.leadReady()) this.o.onLeadReady?.();
           if (Math.abs(i - this.target) <= this.win) this.pump();
         } catch {
           /* aborted, or one frame failed: its neighbours cover for it */
@@ -65,9 +74,24 @@ export class FrameSequence {
     for (let k = 0; k < PARALLEL; k++) void worker();
   }
 
-  /** Move the playhead. `t` runs 0 to 1. */
-  seek(t: number) {
-    const i = Math.round(Math.min(1, Math.max(0, t)) * (this.o.count - 1));
+  leadReady() {
+    for (let i = 0; i < (this.o.lead ?? 0); i++) if (!this.blobs[i]) return false;
+    return true;
+  }
+
+  /**
+   * Move the playhead. `t` runs 0 to 1. With `blend`, neighbouring frames are mixed, so a
+   * slow time-based move runs at the screen's own rate instead of the film's.
+   */
+  seek(t: number, blend = false) {
+    const f = Math.min(1, Math.max(0, t)) * (this.o.count - 1);
+    const i = Math.round(f);
+    this.mix = blend ? f : null;
+    if (blend && this.paintMix()) {
+      this.target = i;
+      this.pump();
+      return;
+    }
     if (i === this.target && this.drawn === i) return;
     this.target = i;
     this.paint();
@@ -99,7 +123,7 @@ export class FrameSequence {
           .then((b) => {
             if (this.dead) return b.close();
             this.bitmaps.set(i, b);
-            this.paint();
+            if (!this.paintMix()) this.paint();
           })
           .catch(() => {})
           .finally(() => {
@@ -110,20 +134,43 @@ export class FrameSequence {
     }
   }
 
-  /** Paint the decoded frame closest to the playhead, never a blank. */
-  private paint() {
-    let best = -1;
-    for (const i of this.bitmaps.keys()) if (best < 0 || Math.abs(i - this.target) < Math.abs(best - this.target)) best = i;
-    if (best < 0 || best === this.drawn) return;
-    if (this.drawn >= 0 && Math.abs(best - this.target) > Math.abs(this.drawn - this.target)) return;
-    const b = this.bitmaps.get(best)!;
+  private paintMix() {
+    if (this.mix === null) return false;
+    const lo = Math.floor(this.mix);
+    const a = this.bitmaps.get(lo);
+    const b = this.bitmaps.get(Math.min(lo + 1, this.o.count - 1));
+    if (!a || !b) return false;
+    this.draw(a);
+    const k = this.mix - lo;
+    if (k > 0.004) {
+      this.ctx.globalAlpha = k;
+      this.ctx.drawImage(b, 0, 0);
+      this.ctx.globalAlpha = 1;
+    }
+    this.drawn = k > 0.004 ? -2 : lo;
+    return true;
+  }
+
+  private draw(b: ImageBitmap) {
     const { canvas } = this.o;
     if (canvas.width !== b.width || canvas.height !== b.height) {
       canvas.width = b.width;
       canvas.height = b.height;
     }
     this.ctx.drawImage(b, 0, 0);
-    if (this.drawn < 0) this.o.onFirstDraw?.();
+    if (!this.shown) {
+      this.shown = true;
+      this.o.onFirstDraw?.();
+    }
+  }
+
+  /** Paint the decoded frame closest to the playhead, never a blank. */
+  private paint() {
+    let best = -1;
+    for (const i of this.bitmaps.keys()) if (best < 0 || Math.abs(i - this.target) < Math.abs(best - this.target)) best = i;
+    if (best < 0 || best === this.drawn) return;
+    if (this.drawn >= 0 && Math.abs(best - this.target) > Math.abs(this.drawn - this.target)) return;
+    this.draw(this.bitmaps.get(best)!);
     this.drawn = best;
   }
 }

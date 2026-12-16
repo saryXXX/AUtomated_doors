@@ -142,7 +142,7 @@ export async function build(opts = {}) {
   const pose = (t, aspect) => {
     const portrait = aspect < 1;
     if (opts.close) { // closing angle: fixed camera, the leaves part once, stone wall left clear for copy
-      const k = smoother(span(t, 0, 1)); for (const g of leaves) g.position.x = g.userData.closed + g.userData.travel * k;
+      const k = opts.even ? t : smoother(span(t, 0, 1)); for (const g of leaves) g.position.x = g.userData.closed + g.userData.travel * k;
       camera.aspect = aspect; camera.fov = portrait ? 46 : 36;
       if (portrait) { camera.position.set(-2.2, 1.5, 9.6); camera.lookAt(-0.5, 3.35, 0); } else { camera.position.set(-5.6, 1.55, 8.6); camera.lookAt(-2.55, 2.0, 0); }
       camera.updateProjectionMatrix(); camera.updateMatrixWorld(true); scene.updateMatrixWorld(true); return;
