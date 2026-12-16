@@ -55,7 +55,7 @@ export function IndustriesIndex() {
             drive.look(shown);
             reveal(shown);
             const img = pics[shown].firstElementChild as HTMLImageElement;
-            await Promise.all([Promise.race([img.decode().catch(() => {}), wait(1500)]), wait(240)]);
+            await Promise.all([Promise.race([img.decode().catch(() => {}), wait(1500)]), wait(170)]);
           }
           busy = false;
           if (!dead) open();
@@ -69,7 +69,8 @@ export function IndustriesIndex() {
         };
         follow(goTo.current);
         ScrollTrigger.create({
-          trigger: stage,
+          // The stage is sticky, so its own measured box ends long before it leaves the screen. Its column does not.
+          trigger: stage.parentElement,
           start: "top 75%",
           end: "bottom 15%",
           onToggle: (self) => {

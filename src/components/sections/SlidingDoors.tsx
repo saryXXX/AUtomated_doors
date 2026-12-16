@@ -60,11 +60,11 @@ export class DoorDrive {
   }
 
   open() {
-    return this.run(1, 0.35 + 0.8 * (1 - this.at.open), EASE_OPERATOR);
+    return this.run(1, 0.3 + 0.6 * (1 - this.at.open), EASE_OPERATOR);
   }
 
   close() {
-    return this.run(0, 0.15 + 0.5 * this.at.open, "power2.inOut");
+    return this.run(0, 0.12 + 0.38 * this.at.open, "power2.inOut");
   }
 
   kill() {
