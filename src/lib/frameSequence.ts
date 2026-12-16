@@ -23,6 +23,7 @@ export class FrameSequence {
   private blobs: (Blob | undefined)[];
   private bitmaps = new Map<number, ImageBitmap>();
   private decoding = new Set<number>();
+  private lost = new Set<number>();
   private ctx: CanvasRenderingContext2D;
   private abort = new AbortController();
   private target = 0;
@@ -60,22 +61,34 @@ export class FrameSequence {
     const worker = async () => {
       while (next < order.length && !this.dead) {
         const i = order[next++];
-        try {
-          const r = await fetch(this.o.src(i), { signal: this.abort.signal });
-          if (!r.ok) continue;
-          this.blobs[i] = await r.blob();
-          if (this.o.lead && i < this.o.lead && this.leadReady()) this.o.onLeadReady?.();
-          if (Math.abs(i - this.target) <= this.win) this.pump();
-        } catch {
-          /* aborted, or one frame failed: its neighbours cover for it */
-        }
+        const blob = await this.fetchFrame(i);
+        if (this.dead) return;
+        if (blob) this.blobs[i] = blob;
+        else this.lost.add(i); // its neighbours cover for it
+        if (this.o.lead && i < this.o.lead && this.leadReady()) this.o.onLeadReady?.();
+        if (Math.abs(i - this.target) <= this.win) this.pump();
       }
     };
     for (let k = 0; k < PARALLEL; k++) void worker();
   }
 
+  /** Busy hosts refuse the odd request, so a frame gets three tries before it is given up. */
+  private async fetchFrame(i: number) {
+    for (let attempt = 0; attempt < 3 && !this.dead; attempt++) {
+      if (attempt) await new Promise((r) => setTimeout(r, 400 * attempt));
+      try {
+        const r = await fetch(this.o.src(i), { signal: this.abort.signal });
+        if (r.ok) return await r.blob();
+      } catch {
+        /* aborted or offline: the loop decides */
+      }
+    }
+    return undefined;
+  }
+
+  /** Every opening frame has arrived, or has been given up on. */
   leadReady() {
-    for (let i = 0; i < (this.o.lead ?? 0); i++) if (!this.blobs[i]) return false;
+    for (let i = 0; i < (this.o.lead ?? 0); i++) if (!this.blobs[i] && !this.lost.has(i)) return false;
     return true;
   }
 
