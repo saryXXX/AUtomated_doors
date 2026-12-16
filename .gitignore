@@ -1,0 +1,10 @@
+.env
+node_modules/
+dist/
+scrollcraft/lab/
+scrollcraft/builds/*/lab/
+scrollcraft/builds/*/reference/*.mp4
+scrollcraft/builds/*/reference/originals/
+scrollcraft/builds/home/render/assets/
+scrollcraft/builds/home/render/out/
+public/media/entrance-reference.png

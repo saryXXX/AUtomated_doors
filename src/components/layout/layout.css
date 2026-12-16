@@ -1,0 +1,46 @@
+@layer components {
+.footer-link {
+  display: inline-block;
+  padding-block: 0.2rem;
+  color: var(--color-on-night);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  transition: text-decoration-color 160ms var(--ease-out-soft), color 160ms var(--ease-out-soft);
+}
+@media (hover: hover) and (pointer: fine) {
+  .footer-link:hover { text-decoration-color: var(--color-brass); }
+}
+
+.demo-notice {
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--color-line);
+  border-left: 1px solid var(--color-brass-deep);
+  background: #fbfaf7;
+  font-size: 0.9rem;
+  color: var(--color-ink-soft);
+  border-radius: var(--radius-sm);
+}
+
+dialog.cart-drawer {
+  margin: 0 0 0 auto;
+  width: min(100%, 28rem);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--color-line);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-e3);
+}
+dialog.cart-drawer[open] { animation: slide-in 280ms var(--ease-out-soft); }
+@keyframes slide-in {
+  from { transform: translateX(24px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.cart-drawer[open] { animation: none; }
+}
+
+}

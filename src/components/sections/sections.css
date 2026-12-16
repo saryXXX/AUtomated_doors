@@ -1,0 +1,127 @@
+@layer components {
+/* ---------- Product families ---------- */
+.fam-stage { display: flex; min-height: 100svh; align-items: center; padding-block: calc(var(--nav-h) + 1.5rem) 2rem; }
+.fam-track { display: flex; align-items: stretch; gap: clamp(1.25rem, 2.6vw, 3rem); padding-inline: var(--gutter); }
+.fam-intro { flex: none; width: min(86vw, 33rem); display: flex; flex-direction: column; justify-content: center; gap: 1.5rem; padding-right: clamp(0rem, 3vw, 3rem); }
+.fam { flex: none; width: min(84vw, 82svh, 62rem); }
+.fam-link { display: grid; gap: 0.35rem; border-radius: var(--radius-sm); }
+.fam-media { display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius-sm); background: var(--color-surface); margin-bottom: 1rem; }
+.fam-img { width: 112%; height: 100%; max-width: none; margin-left: -6%; }
+.fam-row { display: flex; align-items: baseline; justify-content: space-between; gap: 1.5rem; }
+.fam-row > :last-child { flex: none; }
+.fam-name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.35rem, 1.1rem + 0.9vw, 1.9rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color 180ms var(--ease-out-soft);
+}
+.fam-text { color: var(--color-ink-soft); max-width: 34rem; }
+@media (hover: hover) and (pointer: fine) { .fam-link:hover .fam-name { text-decoration-color: var(--color-brass); } }
+@media (min-width: 900px) { .fam-track { width: max-content; } }
+@media (max-width: 899px) {
+  .fam-stage { display: block; min-height: 0; padding-block: var(--section); }
+  .fam-track { overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); padding-bottom: 1rem; }
+  .fam-intro, .fam { scroll-snap-align: start; }
+  .fam-row { display: grid; gap: 0.15rem; }
+}
+@media (min-width: 900px) and (prefers-reduced-motion: reduce) { .fam-track { width: 100%; overflow-x: auto; } }
+
+/* ---------- Industries ---------- */
+.ind { padding-block: var(--section); }
+.ind-list { margin-top: clamp(2.5rem, 6vw, 5rem); }
+.ind-row > a { display: grid; gap: 0.4rem; padding-block: clamp(1.1rem, 2.4vh, 1.75rem); border-top: 1px solid var(--color-line-night); }
+.ind-row:last-child > a { border-bottom: 1px solid var(--color-line-night); }
+.ind-name { font-family: var(--font-display); font-weight: 500; font-size: clamp(1.75rem, 1.1rem + 2.3vw, 3.1rem); line-height: 1.08; letter-spacing: -0.028em; text-wrap: balance; }
+.ind-need { color: var(--color-on-night-soft); max-width: 30rem; }
+.ind-inline { display: block; aspect-ratio: 5 / 4; overflow: hidden; border-radius: var(--radius-sm); margin-bottom: 0.9rem; }
+.ind-inline img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; }
+.ind-stage { display: none; }
+@media (min-width: 900px) {
+  .ind-grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: clamp(2.5rem, 6vw, 7rem); }
+  .ind-inline { display: none; }
+  .ind-stage {
+    display: block;
+    isolation: isolate;
+    position: sticky;
+    top: calc(var(--nav-h) + 1.5rem);
+    height: calc(100svh - var(--nav-h) - 3rem);
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background: var(--color-night-2);
+  }
+  .ind-pic { position: absolute; inset: 0; overflow: hidden; }
+  .ind-pic img { width: 100%; height: 100%; object-fit: cover; }
+  .ind-name { color: #8b918a; transition: color 240ms var(--ease-out-soft), transform 280ms var(--ease-out-soft); }
+  .ind-row.is-active .ind-name { color: var(--color-on-night); transform: translateX(0.75rem); }
+}
+
+/* ---------- Why us ---------- */
+.why-statement { margin-top: 1.25rem; max-width: 19ch; font-family: var(--font-display); font-weight: 600; text-wrap: balance; }
+.why-grid { margin-top: clamp(3.5rem, 9vw, 8rem); display: grid; gap: clamp(2.5rem, 6vw, 7rem); }
+.why-pic { overflow: hidden; border-radius: var(--radius-sm); aspect-ratio: 4 / 5; background: var(--color-night); }
+.why-pic img { width: 100%; height: 112%; max-width: none; margin-top: -7%; object-fit: cover; }
+.why-item { display: grid; gap: 0.4rem; padding-block: clamp(1.4rem, 2.4vw, 2rem); border-top: 1px solid #cfd0c9; }
+.why-item:first-child { border-top: 0; padding-top: 0; }
+.why-item h3 { font-size: clamp(1.3rem, 1.1rem + 0.7vw, 1.7rem); line-height: 1.2; letter-spacing: -0.018em; }
+.why-item p { color: var(--color-ink-soft); max-width: 36rem; }
+@media (min-width: 900px) {
+  .why-grid { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr); align-items: start; }
+  .why-item { padding-block: clamp(1.6rem, 3.4vh, 2.6rem); }
+}
+
+/* ---------- Technology film ---------- */
+.tech-pin { position: relative; height: 100vh; height: 100svh; min-height: 36rem; overflow: hidden; }
+.tech-film, .tech-film img, .tech-film canvas { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.tech-film canvas { opacity: 0; }
+.has-film .tech-film canvas, .has-film .close-film canvas { opacity: 1; }
+.tech-scrim { position: absolute; inset: 0 48% 0 0; background: linear-gradient(90deg, rgb(19 15 11 / 0.94), rgb(19 15 11 / 0.84) 58%, rgb(19 15 11 / 0)); pointer-events: none; }
+.tech-copy { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: center; gap: clamp(1.5rem, 4vh, 3rem); padding-top: var(--nav-h); }
+.tech-copy h2 { max-width: 11ch; }
+.tech-list { max-width: 25rem; }
+.tech-list button { display: block; width: 100%; min-height: 2.75rem; text-align: left; font-family: var(--font-display); font-weight: 600; font-size: 1.12rem; letter-spacing: -0.01em; color: #b3b0a8; transition: color 200ms var(--ease-out-soft); }
+.tech-list .is-active button { color: #fff; }
+.tech-list li > p { display: none; color: #d6d1c7; padding-bottom: 0.9rem; }
+.tech-list .is-active > p { display: block; animation: tech-in 260ms var(--ease-out-soft); }
+@keyframes tech-in { from { opacity: 0; } }
+@media (hover: hover) and (pointer: fine) { .tech-list button:hover { color: #fff; } }
+@media (max-width: 899px) {
+  .tech-film { bottom: auto; height: 54svh; }
+  .tech-scrim { inset: 34svh 0 0 0; background: linear-gradient(180deg, rgb(23 27 25 / 0), var(--color-night) 20svh); }
+  .tech-copy { justify-content: flex-end; padding-top: 0; padding-bottom: 1.5rem; gap: 1rem; }
+  .tech-list { position: relative; min-height: 9.5rem; max-width: none; }
+  /* One system at a time: the film above shows which. */
+  .tech-list li { display: none; }
+  .tech-list li.is-active { display: block; }
+  .tech-list button { font-size: 1.25rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tech-pin { height: auto; }
+  .tech-film { height: 100%; }
+  .tech-scrim { inset: 0; background: rgb(19 15 11 / 0.86); }
+  .tech-list li, .tech-list li > p { display: block; }
+  .tech-list button { color: #fff; }
+  .tech-copy { height: auto; padding-block: calc(var(--nav-h) + 3rem) 4rem; }
+}
+
+/* ---------- Close ---------- */
+.close { position: relative; min-height: 100svh; display: grid; overflow: hidden; }
+.close-film, .close-film img, .close-film canvas { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 60% 50%; }
+.close-film canvas { opacity: 0; }
+.close-scrim { position: absolute; inset: 0 45% 0 0; background: linear-gradient(90deg, rgb(16 20 28 / 0.78), rgb(16 20 28 / 0.6) 55%, rgb(16 20 28 / 0)); pointer-events: none; }
+.close-copy { position: relative; align-self: center; display: grid; justify-items: start; gap: 1.5rem; padding-block: calc(var(--nav-h) + 2rem) 4rem; }
+.close-copy h2 { max-width: 9ch; }
+.close-copy > p { max-width: 24rem; font-size: 1.125rem; color: #e1e3e6; }
+@media (max-width: 899px) {
+  /* Copy on the stone wall, entrance below it: the picture starts lower so the two never overlap. */
+  .close { min-height: max(100svh, 48rem); background: #1d232b; }
+  .close-film { top: 26%; height: 74%; }
+  .close-film img { object-position: 50% 100%; }
+  .close-scrim { inset: 0 0 38% 0; background: linear-gradient(180deg, #1d232b 42%, rgb(29 35 43 / 0.72) 75%, rgb(29 35 43 / 0)); }
+  .close-copy { align-self: start; }
+}
+}

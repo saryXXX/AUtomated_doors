@@ -1,0 +1,180 @@
+@layer components {
+.skip-link {
+  position: fixed;
+  left: 1rem;
+  top: 0.75rem;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  background: var(--color-night);
+  color: var(--color-canvas);
+  border-radius: var(--radius-sm);
+  transform: translateY(-160%);
+  transition: transform 160ms var(--ease-out-soft);
+}
+.skip-link:focus { transform: translateY(0); }
+
+.site-nav {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 50;
+  color: var(--color-ink);
+  background: transparent;
+  border-bottom: 1px solid transparent;
+  transition: background-color 220ms var(--ease-out-soft), border-color 220ms var(--ease-out-soft), box-shadow 220ms var(--ease-out-soft), color 240ms var(--ease-out-soft);
+}
+.site-nav.is-solid {
+  background: rgb(245 244 240 / 0.97);
+  border-bottom-color: var(--color-line);
+}
+/* Over the intro photo: a soft light veil keeps the bar legible without a full-frame overlay. */
+.site-nav:not(.is-solid)::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -2.5rem 0;
+  z-index: -1;
+  background: linear-gradient(to bottom, rgb(245 244 240 / 0.78), rgb(245 244 240 / 0));
+  pointer-events: none;
+}
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 2.75rem;
+  padding: 0 0.8rem;
+  font-size: 0.93rem;
+  font-weight: 500;
+  border-radius: var(--radius-sm);
+  position: relative;
+}
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0.8rem;
+  right: 0.8rem;
+  bottom: 0.45rem;
+  height: 1px;
+  background: var(--color-brass-deep);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 180ms var(--ease-out-soft);
+}
+.nav-link.active::after,
+.nav-link[aria-expanded="true"]::after { transform: scaleX(1); }
+@media (hover: hover) and (pointer: fine) {
+  .nav-link:hover::after { transform: scaleX(1); }
+  .icon-btn:hover { background: rgb(23 27 25 / 0.06); }
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-sm);
+  transition: background-color 140ms var(--ease-out-soft), transform 120ms var(--ease-out-soft);
+}
+.icon-btn:active { transform: scale(0.94); }
+.cart-count {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.2rem;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  padding: 0 0.25rem;
+  border-radius: 999px;
+  background: var(--color-night);
+  color: var(--color-canvas);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.15rem;
+  text-align: center;
+}
+
+.mega {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  background: var(--color-canvas);
+  border-bottom: 1px solid var(--color-line);
+  box-shadow: var(--shadow-e2);
+}
+.mega.is-open { animation: drop 180ms var(--ease-out-soft); }
+@keyframes drop {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+.mega-link {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.75rem 0.9rem;
+  margin-inline: -0.9rem;
+  border-radius: var(--radius-sm);
+  transition: background-color 140ms var(--ease-out-soft);
+}
+@media (hover: hover) and (pointer: fine) {
+  .mega-link:hover { background: var(--color-surface); }
+}
+
+dialog.mobile-menu,
+dialog.search-dialog {
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+dialog.mobile-menu { height: 100dvh; }
+dialog.mobile-menu[open] { animation: sheet 260ms var(--ease-out-soft); }
+@keyframes sheet {
+  from { opacity: 0; transform: translateY(-12px); }
+  to { opacity: 1; transform: none; }
+}
+dialog.search-dialog { border-bottom: 1px solid var(--color-line); }
+dialog.search-dialog[open] { animation: drop 200ms var(--ease-out-soft); }
+dialog::backdrop { background: rgb(23 27 25 / 0.45); }
+
+.mobile-list { display: grid; }
+.mobile-list li {
+  border-bottom: 1px solid var(--color-line);
+  animation: rise 360ms var(--ease-out-soft) both;
+  animation-delay: calc(var(--i) * 45ms + 60ms);
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.mobile-link {
+  display: block;
+  padding: 0.9rem 0;
+  font-family: var(--font-display);
+  font-size: 1.85rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.mobile-link.active { color: var(--color-sage-deep); }
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-list li,
+  dialog[open],
+  .mega.is-open { animation: none !important; }
+}
+
+}
+
+/*
+  Over the dusk entrance (set by DoorIntro while the facade is on screen): light text,
+  a dark veil instead of the light one. Unlayered on purpose, so it can recolour the
+  logo's text-ink utility; it applies only to the transparent bar.
+*/
+.site-nav.on-dark:not(.is-solid) { color: var(--color-on-night); }
+.site-nav.on-dark:not(.is-solid) .text-ink { color: var(--color-on-night); }
+.site-nav.on-dark:not(.is-solid)::before { background: linear-gradient(to bottom, rgb(18 21 19 / 0.7), rgb(18 21 19 / 0)); }
+.site-nav.on-dark:not(.is-solid) .btn-primary { background: var(--color-canvas); color: var(--color-ink); }
+@media (hover: hover) and (pointer: fine) {
+  .site-nav.on-dark:not(.is-solid) .icon-btn:hover { background: rgb(238 237 232 / 0.1); }
+}

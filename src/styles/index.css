@@ -1,0 +1,175 @@
+@import "tailwindcss";
+
+/*
+  Design tokens. Palette from the client spec (to-do.md §2).
+  ink-soft is darkened from the spec's #737873 (4.1:1 on canvas, fails body
+  contrast) to #5F645F (5.5:1). The spec value stays as ink-mute for large text.
+*/
+@theme {
+  --color-canvas: #f5f4f0;
+  --color-surface: #eae9e4;
+  --color-ink: #171918;
+  --color-ink-soft: #5f645f;
+  --color-ink-mute: #737873;
+  --color-sage: #b8c6b0;
+  --color-sage-deep: #47604a;
+  --color-brass: #c7a77a;
+  --color-brass-deep: #7d5f34;
+  --color-night: #171b19;
+  --color-night-2: #202522;
+  --color-on-night: #eeede8;
+  --color-on-night-soft: #a9aea7;
+  --color-line: #dadbd5;
+  --color-line-night: #333a36;
+  --color-danger: #9b2c22;
+
+  --font-display: "Manrope Variable", "Manrope", system-ui, sans-serif;
+  --font-sans: "Inter Variable", "Inter", system-ui, sans-serif;
+
+  --text-display-2xl: clamp(3rem, 1.6rem + 5.6vw, 6.5rem);
+  --text-display-2xl--line-height: 0.96;
+  --text-display-2xl--letter-spacing: -0.035em;
+  --text-display-xl: clamp(2.4rem, 1.5rem + 3.6vw, 4.75rem);
+  --text-display-xl--line-height: 1;
+  --text-display-xl--letter-spacing: -0.03em;
+  --text-display-lg: clamp(1.9rem, 1.4rem + 2vw, 3.25rem);
+  --text-display-lg--line-height: 1.04;
+  --text-display-lg--letter-spacing: -0.025em;
+  --text-display-md: clamp(1.4rem, 1.15rem + 1vw, 2rem);
+  --text-display-md--line-height: 1.12;
+  --text-display-md--letter-spacing: -0.018em;
+
+  --radius-sm: 2px;
+  --radius-md: 4px;
+
+  --ease-out-soft: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-door: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --shadow-e1: 0 1px 2px rgb(23 27 25 / 0.06), 0 2px 6px rgb(23 27 25 / 0.05);
+  --shadow-e2: 0 4px 10px rgb(23 27 25 / 0.07), 0 12px 28px rgb(23 27 25 / 0.08);
+  --shadow-e3: 0 10px 24px rgb(23 27 25 / 0.1), 0 30px 60px rgb(23 27 25 / 0.12);
+}
+
+@layer base {
+  :root {
+    --gutter: clamp(1.25rem, 0.6rem + 3vw, 3.5rem);
+    --section: clamp(4.5rem, 2.5rem + 8vw, 10rem);
+    --nav-h: 4.5rem;
+    color-scheme: light;
+    accent-color: var(--color-sage-deep);
+    caret-color: var(--color-sage-deep);
+    scrollbar-color: var(--color-ink-mute) var(--color-surface);
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    font-feature-settings: "cv11", "ss01";
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+  ::selection { background: var(--color-sage); color: var(--color-ink); }
+  a { text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
+  :focus-visible {
+    outline: 2px solid var(--color-sage-deep);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  .on-night :focus-visible { outline-color: var(--color-sage); }
+  img { max-width: 100%; }
+  [hidden] { display: none !important; }
+}
+
+@layer components {
+  .wrap { width: 100%; max-width: 92rem; margin-inline: auto; padding-inline: var(--gutter); }
+  .section { padding-block: var(--section); }
+  .measure { max-width: 62ch; }
+  .tnum { font-variant-numeric: tabular-nums; }
+
+  /* One restrained label style. Used sparingly, never above every heading. */
+  .label {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .on-night {
+    background: var(--color-night);
+    color: var(--color-on-night);
+    /* Light-on-dark compensation: a touch more leading and tracking. */
+    line-height: 1.66;
+    letter-spacing: 0.005em;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 3rem;
+    padding: 0 1.35rem;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    font-size: 0.95rem;
+    white-space: nowrap;
+    border: 1px solid transparent;
+    transition: transform 140ms var(--ease-out-soft), background-color 160ms var(--ease-out-soft),
+      color 160ms var(--ease-out-soft), border-color 160ms var(--ease-out-soft);
+  }
+  .btn:active:not(:disabled) { transform: translateY(1px) scale(0.985); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--color-night); color: var(--color-canvas); }
+  .btn-sage { background: var(--color-sage); color: var(--color-ink); }
+  .btn-ghost { border-color: currentColor; color: inherit; background: transparent; }
+  .btn-quiet { padding-inline: 0.25rem; min-height: 2.75rem; text-decoration: underline; text-decoration-color: var(--color-brass); }
+  @media (hover: hover) and (pointer: fine) {
+    .btn-primary:hover:not(:disabled) { background: #2a312d; }
+    .btn-sage:hover:not(:disabled) { background: #c9d5c2; }
+    .btn-ghost:hover:not(:disabled) { background: rgb(23 27 25 / 0.06); }
+    .on-night .btn-ghost:hover:not(:disabled), .btn-ghost.is-light:hover:not(:disabled) { background: rgb(245 244 240 / 0.1); }
+    .btn-quiet:hover { text-decoration-color: currentColor; }
+  }
+
+  .field {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid #b9bbb3;
+    border-radius: var(--radius-sm);
+    background: #fbfaf7;
+    color: var(--color-ink);
+    transition: border-color 140ms var(--ease-out-soft);
+  }
+  .field:hover { border-color: var(--color-ink-mute); }
+  .field[aria-invalid="true"] { border-color: var(--color-danger); }
+  textarea.field { min-height: 8rem; resize: vertical; }
+
+  /* Hairline with a brass tick: the site's one ornament. */
+  .rule-brass { height: 1px; background: linear-gradient(90deg, var(--color-brass) 0 2.5rem, var(--color-line) 2.5rem); }
+
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; }
+}

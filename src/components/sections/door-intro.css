@@ -1,0 +1,74 @@
+@layer components {
+/*
+  Layers, back to front: film (canvas, with a high-resolution still over its first and
+  last frame), headline scrim, headline, opening caption, veil (first paint only).
+*/
+.intro { position: relative; background: #10131a; }
+.intro-stage { position: relative; height: 100vh; height: 100svh; min-height: 34rem; overflow: hidden; color: var(--color-on-night); }
+.intro-film { position: absolute; inset: 0; will-change: transform; }
+.intro-film canvas,
+.intro-film img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 58%; }
+.still-end { opacity: 0; }
+@media (max-aspect-ratio: 9/10) {
+  .intro-film canvas, .intro-film img { object-position: 50% 50%; }
+}
+
+/* Headline: sits on the oak wall, left. The scrim covers only that column. */
+.hero-scrim {
+  position: absolute;
+  inset: 0 34% 0 0;
+  opacity: 0;
+  background: linear-gradient(90deg, rgb(20 13 8 / 0.8), rgb(20 13 8 / 0.62) 42%, rgb(20 13 8 / 0));
+  pointer-events: none;
+}
+.hero-copy {
+  position: absolute;
+  inset: auto 0 clamp(2.5rem, 9vh, 6.5rem) 0;
+  visibility: hidden;
+  opacity: 0;
+}
+.hero-copy h1 { outline: none; font-weight: 600; }
+.hero-line { display: block; overflow: hidden; padding-block: 0.06em 0.14em; margin-block: -0.06em -0.14em; }
+.hero-line > span { display: block; }
+.hero-copy > p { margin-top: 1.6rem; max-width: 31rem; font-size: 1.125rem; line-height: 1.62; color: #ece4d8; }
+.hero-ctas { margin-top: 2.1rem; display: flex; flex-wrap: wrap; gap: 0.75rem; }
+@media (max-width: 899px) {
+  .hero-scrim { inset: 38% 0 0 0; background: linear-gradient(0deg, rgb(20 13 8 / 0.9), rgb(20 13 8 / 0.74) 55%, rgb(20 13 8 / 0)); }
+  .hero-copy { bottom: clamp(1.5rem, 5vh, 3rem); }
+  .hero-copy > p { margin-top: 1.1rem; font-size: 1.03rem; }
+  .hero-ctas { margin-top: 1.5rem; }
+}
+
+/* Opening caption: one quiet line on the paving. */
+.intro-foot { position: absolute; inset: auto 0 0 0; }
+.foot-scrim { position: absolute; inset: -4rem 0 0 0; background: linear-gradient(0deg, rgb(14 17 25 / 0.82), rgb(14 17 25 / 0)); pointer-events: none; }
+.intro-foot-row { position: relative; display: flex; align-items: center; gap: 2rem; padding-block: 1rem 1.5rem; }
+.intro-phrase { overflow: hidden; font-family: var(--font-display); font-weight: 500; font-size: clamp(1.15rem, 0.9rem + 0.9vw, 1.75rem); letter-spacing: -0.015em; line-height: 1.25; }
+.intro-phrase > span { display: block; }
+.intro-hint { margin-left: auto; font-size: 0.9rem; color: #c9ccd2; }
+.intro-skip {
+  min-height: 2.75rem;
+  padding-inline: 0.25rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--color-brass);
+  text-underline-offset: 0.35em;
+  transition: text-decoration-color 160ms var(--ease-out-soft);
+}
+.intro-skip:focus-visible, .hero-copy :focus-visible { outline-color: var(--color-sage); }
+@media (hover: hover) and (pointer: fine) { .intro-skip:hover { text-decoration-color: currentColor; } }
+@media (max-width: 899px) {
+  .intro-foot-row { flex-wrap: wrap; gap: 0.25rem 1.5rem; padding-bottom: 1rem; }
+  .intro-phrase { width: 100%; font-size: 1.35rem; }
+  .intro-hint { margin-left: 0; }
+  .intro-skip { margin-left: auto; }
+}
+
+.intro-veil { position: absolute; inset: 0; z-index: 3; background: #0c0e13; opacity: 0; pointer-events: none; }
+
+/* Reduced motion: arrived, nothing moves. */
+.intro.is-static .still-open, .intro.is-static canvas, .intro.is-static .intro-foot { display: none; }
+.intro.is-static .still-end, .intro.is-static .hero-scrim { opacity: 1; }
+.intro.is-static .hero-copy { opacity: 1; visibility: visible; }
+}
