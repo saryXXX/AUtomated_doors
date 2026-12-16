@@ -212,3 +212,6 @@ lets them close. (The LED version of this is superseded.)
   (4.2 s to open, 6 s to close), from 111 frames spaced evenly along their travel.
 - "Solutions by industry ... like automated door get opened and closed": a rendered door pair (`render/leaves.js`) closes on one
   picture, the next appears behind the satin glass, and the leaves open onto it. On phones each sector has its own door.
+- "it happenes ssooo quicly that we dont get to see the door animation": the industries section is now pinned (0.9 vh per sector
+  on desktop, 0.75 on phones) and a door always completes its cycle. Scroll speed is never changed. This puts two pinned
+  scenes (products, industries) next to each other, against the usual rule, at the user's request.
