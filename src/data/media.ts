@@ -6,6 +6,8 @@ import { asset } from "../lib/asset";
 export const FILM = {
   entrance: { desktop: { dir: asset("media/film/entrance-d"), count: 160 }, mobile: { dir: asset("media/film/entrance-m"), count: 120 } },
   tech: { desktop: { dir: asset("media/film/tech-d"), count: 121 }, mobile: { dir: asset("media/film/tech-m"), count: 85 } },
+  /** The street behind the navigation: 24 frames from one entrance to the next. */
+  street: { desktop: { dir: asset("media/film/street-d"), count: 121 }, mobile: { dir: asset("media/film/street-m"), count: 121 } },
   close: { desktop: { dir: asset("media/film/close-d"), count: 111 } },
 } as const;
 

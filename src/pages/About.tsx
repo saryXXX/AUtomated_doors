@@ -2,13 +2,8 @@ import { asset } from "../lib/asset";
 import { Link } from "react-router-dom";
 import { PageHeader } from "../components/layout/Layout";
 import { company } from "../data/company";
+import { services } from "../data/services";
 import { useTitle } from "../hooks/useTitle";
-
-const services = [
-  { title: "Sale", body: "Automatic door systems, operators, sensors and access control, specified for the opening and the building." },
-  { title: "Installation", body: "Survey, fitting and commissioning, so the entrance works on the day it opens." },
-  { title: "Maintenance", body: "Planned servicing and repair to keep every door moving safely for years." },
-];
 
 export default function About() {
   useTitle("About us");
@@ -21,7 +16,7 @@ export default function About() {
       <div className="wrap pb-[var(--section)]">
         <ul className="grid gap-10 border-t border-line pt-10 md:grid-cols-3">
           {services.map((s) => (
-            <li key={s.title} className="grid content-start gap-3">
+            <li key={s.id} id={s.id} className="grid content-start gap-3 scroll-mt-28">
               <div className="rule-brass" />
               <h2 className="text-display-md">{s.title}</h2>
               <p className="text-ink-soft">{s.body}</p>

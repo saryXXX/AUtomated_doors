@@ -13,7 +13,7 @@ const portal = (g, met, M, w, h, { d = 0.2, t = 0.07, head = 0.2 } = {}) => {
 };
 
 /** Each returns { move(k) } with k from 0 (shut) to 1 (open), and the framing height. */
-const B = {
+export const B = {
   sliding(g, M) {
     const w = 3.3, h = 2.35, gl = glass(), lw = w / 4 + 0.03; portal(g, M.bronze, M, w, h); const L = [];
     for (const k of [-1, 1]) { const f = leaf(lw, h, M.bronze, gl); f.position.set(k * w * 0.375, 0.01, -0.045); g.add(f); const l = leaf(lw, h, M.bronze, gl); dots(l, lw, 11); l.position.set(0, 0.014, 0.04); g.add(l); L.push([l, k]); }

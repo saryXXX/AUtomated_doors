@@ -223,3 +223,10 @@ lets them close. (The LED version of this is superseded.)
   72 frames, illustrative models) zooms in, turns once around while it opens and closes, then passes the camera as the lights
   dip and the next one lights up. Pinned, 0.9 vh per family on desktop and 0.75 on phones. Drag turns the door by hand.
   Keyboard focus moves the stage to the focused family. Reduced motion shows the eight families as a plain picture list.
+- "do smthing renovative something really cool and revolutioary with the menu bar", then "it shows the same things as the elements of
+  the home page ... the others are like just blend no animation": the navigation is one street at dusk with six entrances, in the
+  order of the six links (path-traced, `render/street.js`, 24 frames between entrances). Moving along the bar walks the camera
+  down the street and each entrance opens on arrival: lobby, showroom, accessible door, loading bay, workshop, reception.
+  The bar is a door header with a lit carriage on its track; the panel opens and closes with two glass leaves (0.7 s on purpose,
+  never blocks a click). Phones drag the street to walk it. Enter opens, arrows walk the list, Escape returns.
+  Reduced motion: no leaves, the picture changes at once. The places are illustrative, not the company's premises.
