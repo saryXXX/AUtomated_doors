@@ -38,7 +38,7 @@ export function TechFilm() {
           onFirstDraw: () => root.current?.classList.add("has-film"),
         });
         // Fetch only once the visitor is on the way here.
-        if (!savesData()) ScrollTrigger.create({ trigger: root.current, start: "top 250%", once: true, onEnter: () => seq.load(true) });
+        if (!savesData()) ScrollTrigger.create({ trigger: root.current, start: "top 250%", once: true, onEnter: () => seq.load() });
 
         const head = { t: 0 };
         const tl = gsap.timeline({ defaults: { ease: "none" } }).to(head, {
