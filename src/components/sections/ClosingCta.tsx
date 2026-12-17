@@ -7,8 +7,10 @@ import { FILM } from "../../data/media";
 import "./sections.css";
 
 /** Seconds for a full opening and a full closing. The doors keep this pace however fast the visitor scrolls. */
-const OPEN_TIME = 4.2;
-const CLOSE_TIME = 6;
+const OPEN_TIME = 2.8;
+const CLOSE_TIME = 4;
+/** Scroll distance the section holds still for, so a brisk wheel does not run past the opening. Short screens get a minimum. */
+const hold = () => Math.max(window.innerHeight * 1.6, 1500);
 
 /** The close resolves the opening: the same building, the same doors, opening once more and holding. */
 export function ClosingCta() {
@@ -38,10 +40,23 @@ export function ClosingCta() {
         if (!savesData()) ScrollTrigger.create({ trigger: root.current, start: "top 220%", once: true, onEnter: () => seq.load() });
         ScrollTrigger.create({
           trigger: root.current,
-          start: "top 50%",
-          end: "max",
-          onToggle: (self) => {
-            here = self.isActive;
+          start: "top top",
+          end: () => `+=${hold()}`,
+          pin: true,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+        });
+        ScrollTrigger.create({
+          trigger: root.current,
+          // The section has all but arrived: the visitor sees the doors shut, then sees them open.
+          start: "top 18%",
+          // Only going back up closes them. At the very end of the page they stay open.
+          onEnter: () => {
+            here = true;
+            run();
+          },
+          onLeaveBack: () => {
+            here = false;
             run();
           },
         });

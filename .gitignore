@@ -8,3 +8,9 @@ scrollcraft/builds/*/reference/originals/
 scrollcraft/builds/home/render/assets/
 scrollcraft/builds/home/render/out/
 public/media/entrance-reference.png
+.env.*
+!.env.example
+.claude/settings.local.json
+*.log
+.DS_Store
+Thumbs.db
