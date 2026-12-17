@@ -24,6 +24,9 @@ export class FrameSequence {
   private bitmaps = new Map<number, ImageBitmap>();
   private decoding = new Set<number>();
   private resting = false;
+  private complete = false;
+  /** The film on screen. While it is still downloading, the others wait their turn. */
+  private static onStage: FrameSequence | null = null;
   private lost = new Set<number>();
   private ctx: CanvasRenderingContext2D;
   private abort = new AbortController();
@@ -43,9 +46,10 @@ export class FrameSequence {
   }
 
   /** Begin downloading. Safe to call more than once. */
-  load() {
+  load(first = false) {
     if (this.started) return;
     this.started = true;
+    if (first) FrameSequence.onStage = this; // the visitor is heading here: ahead of the rest
     const order: number[] = [];
     const seen = new Set<number>();
     const add = (i: number) => {
@@ -61,6 +65,8 @@ export class FrameSequence {
     let next = 0;
     const worker = async () => {
       while (next < order.length && !this.dead) {
+        while (this.mustWait()) await new Promise((r) => setTimeout(r, 120));
+        if (next >= order.length || this.dead) return;
         const i = order[next++];
         const blob = await this.fetchFrame(i);
         if (this.dead) return;
@@ -70,7 +76,14 @@ export class FrameSequence {
         if (Math.abs(i - this.target) <= this.win) this.pump();
       }
     };
-    for (let k = 0; k < PARALLEL; k++) void worker();
+    void Promise.all(Array.from({ length: PARALLEL }, worker)).then(() => {
+      this.complete = true;
+    });
+  }
+
+  private mustWait() {
+    const s = FrameSequence.onStage;
+    return !this.dead && s !== null && s !== this && s.started && !s.complete && !s.dead;
   }
 
   /** Busy hosts refuse the odd request, so a frame gets three tries before it is given up. */
@@ -99,6 +112,7 @@ export class FrameSequence {
    */
   seek(t: number, blend = false) {
     this.resting = false;
+    if (this.started) FrameSequence.onStage = this;
     const f = Math.min(1, Math.max(0, t)) * (this.o.count - 1);
     const i = Math.round(f);
     this.mix = blend ? f : null;
@@ -123,6 +137,7 @@ export class FrameSequence {
 
   destroy() {
     this.dead = true;
+    if (FrameSequence.onStage === this) FrameSequence.onStage = null;
     this.abort.abort();
     this.bitmaps.forEach((b) => b.close());
     this.bitmaps.clear();

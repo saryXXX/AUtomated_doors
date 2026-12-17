@@ -176,11 +176,11 @@ export function ProductTurntable() {
             const big = spin(cat.id, "d");
             return (
               <div key={cat.id} className="spin-layer" style={{ visibility: i ? "hidden" : "visible" }}>
-                <img className="spin-edge" src={big.edge} alt="" width={4} height={560} loading="lazy" decoding="async" />
+                <img className="spin-edge" src={big.edge} alt="" width={4} height={560} loading={i ? "lazy" : "eager"} fetchPriority="high" decoding="async" />
                 <div className="spin-body">
                   <picture>
                     <source media="(max-width: 899px)" srcSet={spin(cat.id, "m").still} />
-                    <img src={big.still} alt="" width={1400} height={1120} loading="lazy" decoding="async" draggable={false} />
+                    <img src={big.still} alt="" width={1400} height={1120} loading={i ? "lazy" : "eager"} fetchPriority="high" decoding="async" draggable={false} />
                   </picture>
                   <canvas />
                 </div>

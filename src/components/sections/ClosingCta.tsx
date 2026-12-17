@@ -37,7 +37,7 @@ export function ClosingCta() {
           onLeadReady: () => run(),
           onFirstDraw: () => root.current?.classList.add("has-film"),
         });
-        if (!savesData()) ScrollTrigger.create({ trigger: root.current, start: "top 220%", once: true, onEnter: () => seq.load() });
+        if (!savesData()) ScrollTrigger.create({ trigger: root.current, start: "top 220%", once: true, onEnter: () => seq.load(true) });
         ScrollTrigger.create({
           trigger: root.current,
           start: "top top",
