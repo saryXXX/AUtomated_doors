@@ -10,6 +10,15 @@ def add(src, dst, vf=None, q=80, avif=False):
     c = ["ffmpeg", "-v", "error", "-y", "-i", src] + (["-vf", vf] if vf else [])
     c += ["-frames:v", "1", "-c:v", "libaom-av1", "-still-picture", "1", "-crf", str(q), "-cpu-used", "4", "-pix_fmt", "yuv420p10le"] if avif else ["-c:v", "libwebp", "-quality", str(q), "-compression_level", "6", "-preset", "photo"]
     jobs.append(c + [dst])
+def edge(src, dst):
+    """The wall and floor at the side of the set, without the plinth's light ring, to carry on behind the text."""
+    import numpy as np; from PIL import Image
+    c = np.asarray(Image.open(src).convert("RGB"), float)[:, 12:36].mean(1)
+    k = np.ones(25) / 25; c = np.stack([np.convolve(np.pad(c[:, i], 12, "edge"), k, "valid") for i in range(3)], 1)
+    top = int(len(c) * .72); h = int(c[:top].sum(1).argmax())  # the horizon glow
+    c[h:] = np.minimum.accumulate(c[h:], 0)
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    Image.fromarray(np.repeat(c[:, None].round().astype("uint8"), 4, 1)).resize((4, 560), Image.BOX).save(dst, lossless=True)
 for d, o, q in [("film-d", "entrance-d", 70), ("film-m", "entrance-m", 68), ("tech-d", "tech-d", 72), ("tech-m", "tech-m", 70), ("close-even", "close-d", 72)]:
     for f in sorted(glob.glob(f"out/{d}/f*.png")): add(f, f"film/{o}/{os.path.basename(f)[1:4]}.webp", q=q)
 for k, n in [("t0000", "open"), ("t1000", "end")]:
@@ -24,6 +33,11 @@ src["retail"] = (f"{STK}/glass-doors-exit.jpg", "crop=ih*0.8:ih:(iw-ih*0.8)/2:0"
 for n, (f, c) in src.items():
     for w, h in ((1280, 1600), (800, 1000)): add(f, f"industries/{n}-{1600 if w == 1280 else 800}.webp", (c + "," if c else "") + f"scale={w}:{h}:flags=lanczos", 80)
 add("out/port/carriage.png", "sections/carriage-1200.webp", q=82)
+for d in glob.glob("out/spin/*"):  # turntables, plus the colour of the set at the film's edge
+    n = os.path.basename(d)
+    for f in sorted(glob.glob(f"{d}/f*.png")):
+        i = os.path.basename(f)[1:4]; add(f, f"spin/{n}-d/{i}.webp", q=72); add(f, f"spin/{n}-m/{i}.webp", "scale=900:-2:flags=lanczos", 66)
+    if os.path.exists(f"{d}/f000.png"): edge(f"{d}/f000.png", f"{PUB}/spin/{n}-edge.webp")
 def run(c):
     r = sp.run(c, capture_output=True, text=True)
     if r.returncode: print(c[-1], r.stderr[:300])

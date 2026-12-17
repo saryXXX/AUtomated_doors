@@ -9,6 +9,14 @@ export const FILM = {
   close: { desktop: { dir: asset("media/film/close-d"), count: 111 } },
 } as const;
 
+/** Turntable film of one product per family: a full turn and a full working cycle, so it loops. */
+export const SPIN_FRAMES = 72;
+export const spin = (family: string, size: "d" | "m") => ({
+  dir: asset(`media/spin/${family}-${size}`),
+  still: asset(`media/spin/${family}-${size}/000.webp`),
+  edge: asset(`media/spin/${family}-edge.webp`),
+});
+
 /** Studio render of a product, by slug. */
 export const productRender = (slug: string) => ({
   src: asset(`media/products/${slug}-800.webp`),

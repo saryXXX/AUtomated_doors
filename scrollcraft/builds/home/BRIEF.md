@@ -215,3 +215,11 @@ lets them close. (The LED version of this is superseded.)
 - "it happenes ssooo quicly that we dont get to see the door animation": the industries section is now pinned (0.9 vh per sector
   on desktop, 0.75 on phones) and a door always completes its cycle. Scroll speed is never changed. This puts two pinned
   scenes (products, industries) next to each other, against the usual rule, at the user's request.
+- "make sliightlyy faster and it gets starting when the user gets to that section": the closing doors open in 2.8 s (4 s to close),
+  start when the section has arrived, and the section is pinned for 1.6 vh (at least 1500 px) so a brisk wheel still sees the opening. They no longer shut at the very bottom of the page. Desktop only;
+  phones show the still picture.
+- "make like an epic animation that like zoomz in and shows the doors in like a full 3d view with a 360 spin and with nice
+  effects": the product rail is replaced by a turntable. One freestanding door per family (path-traced, `render/spin.js`,
+  72 frames, illustrative models) zooms in, turns once around while it opens and closes, then passes the camera as the lights
+  dip and the next one lights up. Pinned, 0.9 vh per family on desktop and 0.75 on phones. Drag turns the door by hand.
+  Keyboard focus moves the stage to the focused family. Reduced motion shows the eight families as a plain picture list.

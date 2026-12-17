@@ -23,6 +23,7 @@ export class FrameSequence {
   private blobs: (Blob | undefined)[];
   private bitmaps = new Map<number, ImageBitmap>();
   private decoding = new Set<number>();
+  private resting = false;
   private lost = new Set<number>();
   private ctx: CanvasRenderingContext2D;
   private abort = new AbortController();
@@ -97,6 +98,7 @@ export class FrameSequence {
    * slow time-based move runs at the screen's own rate instead of the film's.
    */
   seek(t: number, blend = false) {
+    this.resting = false;
     const f = Math.min(1, Math.max(0, t)) * (this.o.count - 1);
     const i = Math.round(f);
     this.mix = blend ? f : null;
@@ -105,10 +107,18 @@ export class FrameSequence {
       this.pump();
       return;
     }
-    if (i === this.target && this.drawn === i) return;
+    if (i === this.target && this.drawn === i && this.bitmaps.has(i)) return;
     this.target = i;
     this.paint();
     this.pump();
+  }
+
+  /** Off stage: keep the frame on the canvas and the downloads, free the decoded neighbours. */
+  rest() {
+    if (this.resting) return;
+    this.resting = true;
+    this.bitmaps.forEach((b) => b.close());
+    this.bitmaps.clear();
   }
 
   destroy() {
@@ -120,7 +130,7 @@ export class FrameSequence {
 
   /** Decode the frames nearest the playhead first, and drop the ones left behind. */
   private pump() {
-    if (this.dead) return;
+    if (this.dead || this.resting) return;
     for (const [i, b] of this.bitmaps) {
       if (Math.abs(i - this.target) > this.win * 1.6 && i !== this.drawn) {
         b.close();
@@ -134,7 +144,7 @@ export class FrameSequence {
         this.decoding.add(i);
         createImageBitmap(blob)
           .then((b) => {
-            if (this.dead) return b.close();
+            if (this.dead || this.resting) return b.close();
             this.bitmaps.set(i, b);
             if (!this.paintMix()) this.paint();
           })
