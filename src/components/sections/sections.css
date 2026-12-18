@@ -123,7 +123,7 @@
   /* Copy on the stone wall, entrance below it: the picture starts lower so the two never overlap. */
   .close { min-height: max(100svh, 48rem); background: #1d232b; }
   .close-film { top: 26%; height: 74%; }
-  .close-film img { object-position: 50% 100%; }
+  .close-film img, .close-film canvas { object-position: 50% 100%; }
   .close-scrim { inset: 0 0 38% 0; background: linear-gradient(180deg, #1d232b 42%, rgb(29 35 43 / 0.72) 75%, rgb(29 35 43 / 0)); }
   .close-copy { align-self: start; }
 }

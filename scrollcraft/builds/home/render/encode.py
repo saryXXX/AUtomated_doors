@@ -19,7 +19,7 @@ def edge(src, dst):
     c[h:] = np.minimum.accumulate(c[h:], 0)
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     Image.fromarray(np.repeat(c[:, None].round().astype("uint8"), 4, 1)).resize((4, 560), Image.BOX).save(dst, lossless=True)
-for d, o, q in [("film-d", "entrance-d", 70), ("film-m", "entrance-m", 68), ("tech-d", "tech-d", 72), ("tech-m", "tech-m", 70), ("close-even", "close-d", 72), ("street-d", "street-d", 70), ("street-m", "street-m", 68)]:
+for d, o, q in [("film-d", "entrance-d", 70), ("film-m", "entrance-m", 68), ("tech-d", "tech-d", 72), ("tech-m", "tech-m", 70), ("close-even", "close-d", 72), ("close-mfilm", "close-m", 70), ("street-d", "street-d", 70), ("street-m", "street-m", 68)]:
     for f in sorted(glob.glob(f"out/{d}/f*.png")): add(f, f"film/{o}/{os.path.basename(f)[1:4]}.webp", q=q)
 for k, n in [("t0000", "open"), ("t1000", "end")]:
     s = f"out/still-d/{k}.png"

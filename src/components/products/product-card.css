@@ -83,3 +83,39 @@
 
 
 }
+
+/* Phone mosaic: three small cards a row, picture, name and price only. Unlayered so it can
+   override the card's utility classes. Tapping a card still opens it; the 3D view stays. */
+@media (max-width: 639px) {
+  .is-dense .product-card-media { aspect-ratio: 1; }
+  .is-dense .card-body { gap: 0.25rem; padding: 0.5rem 0.5rem 0.625rem; }
+  .is-dense .card-cat, .is-dense .card-summary, .is-dense .card-more, .is-dense .card-actions { display: none; }
+  .is-dense .product-card h3 {
+    font-size: 0.8125rem;
+    line-height: 1.2;
+    letter-spacing: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .is-dense .card-foot { padding-top: 0.125rem; }
+  .is-dense .card-foot .tnum, .is-dense .card-foot .text-sm { font-size: 0.75rem; line-height: 1.25; }
+  .is-dense .card-3d { top: 0.3rem; right: 0.3rem; min-height: 2.25rem; padding-inline: 0.55rem; }
+  .is-dense .card-3d-label { display: none; }
+}
+
+@layer components {
+.view-switch { display: inline-flex; padding: 2px; border: 1px solid var(--color-line); border-radius: var(--radius-sm); background: var(--color-canvas); }
+.view-switch button {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.25rem;
+  border-radius: var(--radius-sm);
+  color: var(--color-ink-soft);
+  transition: background-color 140ms var(--ease-out-soft), color 140ms var(--ease-out-soft), transform 120ms var(--ease-out-soft);
+}
+.view-switch button[aria-pressed="true"] { background: var(--color-night); color: var(--color-canvas); }
+.view-switch button:active { transform: scale(0.94); }
+}

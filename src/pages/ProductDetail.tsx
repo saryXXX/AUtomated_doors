@@ -53,7 +53,7 @@ function Gallery({ product }: { product: Product }) {
             onClick={() => setActive(i)}
             className={`aspect-[4/3] w-24 overflow-hidden rounded-sm border bg-surface transition-colors duration-150 ${i === active ? "border-ink" : "border-line hover:border-ink-mute"}`}
           >
-            <span className="pointer-events-none block h-full w-full ">{v.render(true)}</span>
+            <span aria-hidden="true" className="pointer-events-none block h-full w-full">{v.render(true)}</span>
           </button>
         ))}
       </div>
@@ -107,7 +107,6 @@ export default function ProductDetail() {
 
         <div className="grid content-start gap-6">
           <div className="grid gap-3">
-            <p className="text-sm text-ink-soft">{cat.name}</p>
             <h1 className="text-display-lg">{product.name}</h1>
             <p className="measure text-lg text-ink-soft">{product.description}</p>
           </div>

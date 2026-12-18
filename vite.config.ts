@@ -1,11 +1,69 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import fs from "node:fs";
+import path from "node:path";
+import { pages, siteName, type PageMeta } from "./src/data/seo";
+
+const BASE = process.env.BASE_PATH || "/";
+/** The public address, e.g. https://name.github.io/repo/. Without it, no absolute links or sitemap. */
+const SITE = (process.env.SITE_URL || "").replace(/\/?$/, "/").replace(/^\/$/, "");
+const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/**
+ * One real HTML file per page, so each address answers "found" (not GitHub Pages' 404 fallback)
+ * and carries its own title, description, canonical address and link preview. The app then
+ * starts as usual. Also writes 404.html, sitemap.xml and robots.txt.
+ */
+function pageFiles() {
+  let out = "dist";
+  const head = (p: PageMeta | null) => {
+    const title = p?.title ? `${p.title} | ${siteName}` : p ? siteName : `Page not found | ${siteName}`;
+    const desc = p?.description ?? "This page does not exist.";
+    const url = p && SITE ? `${SITE}${p.path ? `${p.path}/` : ""}` : "";
+    const tags = [
+      `<title>${esc(title)}</title>`,
+      `<meta name="description" content="${esc(desc)}" />`,
+      !p || !p.index ? `<meta name="robots" content="noindex" />` : "",
+      url ? `<link rel="canonical" href="${url}" />` : "",
+      `<meta property="og:site_name" content="${esc(siteName)}" />`,
+      `<meta property="og:title" content="${esc(title)}" />`,
+      `<meta property="og:description" content="${esc(desc)}" />`,
+      `<meta property="og:type" content="${p?.path.startsWith("products/") ? "product" : "website"}" />`,
+      url ? `<meta property="og:url" content="${url}" />` : "",
+      p?.image && SITE ? `<meta property="og:image" content="${SITE}${p.image}" />` : "",
+      `<meta name="twitter:card" content="${p?.image ? "summary_large_image" : "summary"}" />`,
+    ];
+    return tags.filter(Boolean).join("\n    ");
+  };
+  return {
+    name: "page-files",
+    apply: "build" as const,
+    configResolved(c: { build: { outDir: string }; root: string }) {
+      out = path.resolve(c.root, c.build.outDir);
+    },
+    closeBundle() {
+      const shell = fs.readFileSync(path.join(out, "index.html"), "utf8");
+      const strip = shell.replace(/\s*<title>[\s\S]*?<\/title>/, "").replace(/\s*<meta name="description"[^>]*>/, "");
+      const write = (file: string, p: PageMeta | null) => {
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        fs.writeFileSync(file, strip.replace("</head>", `    ${head(p)}\n  </head>`));
+      };
+      for (const p of pages) write(path.join(out, p.path, "index.html"), p);
+      write(path.join(out, "404.html"), null);
+      if (SITE) {
+        const urls = pages.filter((p) => p.index).map((p) => `  <url><loc>${SITE}${p.path ? `${p.path}/` : ""}</loc></url>`);
+        fs.writeFileSync(path.join(out, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`);
+        fs.writeFileSync(path.join(out, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`);
+      }
+    },
+  };
+}
 
 export default defineConfig({
   // Set by the GitHub Pages workflow, where the site lives in a sub-folder.
-  base: process.env.BASE_PATH || "/",
-  plugins: [react(), tailwindcss()],
+  base: BASE,
+  plugins: [react(), tailwindcss(), pageFiles()],
   build: {
     rolldownOptions: {
       output: {

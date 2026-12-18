@@ -51,24 +51,24 @@ export function ProductCard({ product }: { product: Product }) {
       <div ref={media} className="product-card-media">
         <ProductVisual product={product} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 46vw, 92vw" className="product-card-img h-full w-full" />
         <button type="button" className="card-3d" onClick={() => setViewing(true)} aria-label={`3D view of ${product.name}`}>
-          <Rotate3d size={16} aria-hidden="true" /> 3D view
+          <Rotate3d size={16} aria-hidden="true" /> <span className="card-3d-label">3D view</span>
         </button>
       </div>
       {viewing && <ProductViewer product={product} card={media.current!} onClose={() => setViewing(false)} />}
-      <div className="flex flex-1 flex-col gap-2 p-5 pt-4">
-        <p className="text-sm text-ink-soft">{cat.name}</p>
+      <div className="card-body flex flex-1 flex-col gap-2 p-5 pt-4">
+        <p className="card-cat text-sm text-ink-soft">{cat.name}</p>
         <h3 className="font-display text-xl leading-tight font-semibold tracking-[-0.015em]">
           <Link to={`/products/${product.slug}`} className="card-link">
             {product.name}
           </Link>
         </h3>
-        <p className="text-[0.95rem] text-ink-soft">{product.summary}</p>
-        <div className="mt-auto flex items-end justify-between gap-3 pt-4">
+        <p className="card-summary text-[0.95rem] text-ink-soft">{product.summary}</p>
+        <div className="card-foot mt-auto flex items-end justify-between gap-3 pt-4">
           <div className="grid gap-0.5">
             <PriceTag product={product} />
-            <span className="text-sm font-semibold underline decoration-brass underline-offset-4">View details</span>
+            <span className="card-more text-sm font-semibold underline decoration-brass underline-offset-4">View details</span>
           </div>
-          <div className="relative z-10 flex gap-1">
+          <div className="card-actions relative z-10 flex gap-1">
             <button
               type="button"
               className={`card-icon ${wished ? "is-on" : ""}`}

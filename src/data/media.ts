@@ -8,7 +8,7 @@ export const FILM = {
   tech: { desktop: { dir: asset("media/film/tech-d"), count: 121 }, mobile: { dir: asset("media/film/tech-m"), count: 85 } },
   /** The street behind the navigation: 24 frames from one entrance to the next. */
   street: { desktop: { dir: asset("media/film/street-d"), count: 121 }, mobile: { dir: asset("media/film/street-m"), count: 121 } },
-  close: { desktop: { dir: asset("media/film/close-d"), count: 111 } },
+  close: { desktop: { dir: asset("media/film/close-d"), count: 111 }, mobile: { dir: asset("media/film/close-m"), count: 56 } },
 } as const;
 
 /** Turntable film of one product per family: a full turn and a full working cycle, so it loops. */

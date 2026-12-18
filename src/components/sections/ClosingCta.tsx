@@ -9,8 +9,8 @@ import "./sections.css";
 /** Seconds for a full opening and a full closing. The doors keep this pace however fast the visitor scrolls. */
 const OPEN_TIME = 2.8;
 const CLOSE_TIME = 4;
-/** Scroll distance the section holds still for, so a brisk wheel does not run past the opening. Short screens get a minimum. */
-const hold = () => Math.max(window.innerHeight * 1.6, 1500);
+/** Scroll distance the section holds still for, so a brisk wheel or swipe does not run past the opening. Short screens get a minimum. */
+const hold = (phone: boolean) => (phone ? Math.max(window.innerHeight * 1.2, 900) : Math.max(window.innerHeight * 1.6, 1500));
 
 /** The close resolves the opening: the same building, the same doors, opening once more and holding. */
 export function ClosingCta() {
@@ -19,8 +19,10 @@ export function ClosingCta() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add(MQ.desktop, () => {
-        const film = FILM.close.desktop;
+      // Phones get their own upright film of the same doors, framed for a tall screen.
+      mm.add({ desktop: MQ.desktop, phone: MQ.mobile }, (mctx) => {
+        const { phone } = mctx.conditions as { phone: boolean };
+        const film = phone ? FILM.close.mobile : FILM.close.desktop;
         const head = { t: 0 };
         let here = false;
         const run = () => {
@@ -41,7 +43,7 @@ export function ClosingCta() {
         ScrollTrigger.create({
           trigger: root.current,
           start: "top top",
-          end: () => `+=${hold()}`,
+          end: () => `+=${hold(phone)}`,
           pin: true,
           anticipatePin: 1,
           invalidateOnRefresh: true,

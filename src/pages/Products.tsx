@@ -1,8 +1,8 @@
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Flip } from "gsap/Flip";
 import { gsap, ScrollTrigger, useGSAP, MQ } from "../lib/motion";
 import { Link, useSearchParams } from "react-router-dom";
-import { X } from "lucide-react";
+import { Grid3x3, Square, X } from "lucide-react";
 import { products } from "../data/products";
 import { categories, categoryById } from "../data/categories";
 import { ProductCard } from "../components/products/ProductCard";
@@ -41,6 +41,28 @@ export default function Products() {
     gsap.killTweensOf(items);
     gsap.set(items, { opacity: 1, clearProps: "transform" });
     before.current = Flip.getState(items);
+  };
+  // Phones can show the catalogue as a list or as a mosaic of three small cards a row.
+  const [dense, setDense] = useState(() => localStorage.getItem("products-view") === "mosaic");
+  const dealt = useRef(false);
+  const layout = (next: boolean) => {
+    if (next === dense) return;
+    localStorage.setItem("products-view", next ? "mosaic" : "list");
+    const items = grid.current ? gsap.utils.toArray<HTMLElement>(grid.current.children) : [];
+    if (!moves() || !items.length) return setDense(next);
+    // The cards are gathered up, then dealt out again in the new layout.
+    ScrollTrigger.getAll().forEach((t) => items.includes(t.trigger as HTMLElement) && t.kill());
+    gsap.killTweensOf(items);
+    gsap.to(items, {
+      opacity: 0,
+      scale: 0.96,
+      duration: 0.14,
+      ease: "power1.out",
+      onComplete: () => {
+        dealt.current = true;
+        setDense(next);
+      },
+    });
   };
   const clear = () => {
     snap();
@@ -90,6 +112,16 @@ export default function Products() {
     },
     { scope: grid },
   );
+
+  useLayoutEffect(() => {
+    if (!dealt.current || !grid.current) return;
+    dealt.current = false;
+    gsap.fromTo(
+      grid.current.children,
+      { opacity: 0, scale: 0.9, y: 14 },
+      { opacity: 1, scale: 1, y: 0, duration: 0.45, ease: "expo.out", stagger: { each: 0.025, from: "start" }, clearProps: "transform", onComplete: () => ScrollTrigger.refresh() },
+    );
+  }, [dense]);
 
   const key = list.map((p) => p.slug).join();
   useLayoutEffect(() => {
@@ -174,6 +206,14 @@ export default function Products() {
               <span className="tnum font-semibold text-ink">{list.length}</span> {list.length === 1 ? "product" : "products"}
             </h2>
             <div className="flex items-center gap-4">
+              <div role="group" aria-label="Layout" className="view-switch sm:hidden">
+                <button type="button" aria-pressed={!dense} aria-label="One product a row" onClick={() => layout(false)}>
+                  <Square size={16} aria-hidden="true" />
+                </button>
+                <button type="button" aria-pressed={dense} aria-label="Three products a row" onClick={() => layout(true)}>
+                  <Grid3x3 size={16} aria-hidden="true" />
+                </button>
+              </div>
               {compareCount > 0 && (
                 <Link to="/compare" className="btn-quiet text-sm font-semibold">
                   Compare ({compareCount})
@@ -204,7 +244,7 @@ export default function Products() {
           )}
 
           {list.length ? (
-            <ul ref={grid} className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            <ul ref={grid} className={`grid sm:grid-cols-2 sm:gap-5 xl:grid-cols-3 ${dense ? "is-dense grid-cols-3 gap-2" : "gap-5"}`}>
               {list.map((p) => (
                 <li key={p.slug} className="flex" data-flip-id={p.slug}>
                   <ProductCard product={p} />
