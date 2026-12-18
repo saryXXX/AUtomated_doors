@@ -15,6 +15,8 @@ export interface SequenceOptions {
   /** Opening frames fetched early, complete, for a move that plays on its own. */
   lead?: number;
   onLeadReady?: () => void;
+  /** The last frame leads back into the first, as in a full turn of a turntable. */
+  loop?: boolean;
 }
 
 const PARALLEL = 6;
@@ -72,12 +74,37 @@ export class FrameSequence {
         if (blob) this.blobs[i] = blob;
         else this.lost.add(i); // its neighbours cover for it
         if (this.o.lead && i < this.o.lead && this.leadReady()) this.o.onLeadReady?.();
-        if (Math.abs(i - this.target) <= this.win) this.pump();
+        if (this.dist(i, this.target) <= this.win) this.pump();
       }
     };
     void Promise.all(Array.from({ length: PARALLEL }, worker)).then(() => {
       FrameSequence.loading.delete(this);
     });
+  }
+
+  /** Frames apart, the short way round when the film loops. */
+  private dist(a: number, b: number) {
+    const d = Math.abs(a - b);
+    return this.o.loop ? Math.min(d, this.o.count - d) : d;
+  }
+
+  private wrap(i: number) {
+    const n = this.o.count;
+    return this.o.loop ? ((i % n) + n) % n : i;
+  }
+
+  /**
+   * For a looping film: `turn` is a position in turns (any number, 1 is the whole film), always
+   * mixed between neighbouring frames so the motion runs at the screen's rate, not the film's.
+   */
+  seekTurn(turn: number) {
+    this.resting = false;
+    const n = this.o.count;
+    const f = (((turn % 1) + 1) % 1) * n;
+    this.mix = f;
+    this.target = Math.round(f) % n;
+    if (!this.paintMix()) this.paint();
+    this.pump();
   }
 
   private mustWait() {
@@ -152,13 +179,13 @@ export class FrameSequence {
   private pump() {
     if (this.dead || this.resting) return;
     for (const [i, b] of this.bitmaps) {
-      if (Math.abs(i - this.target) > this.win * 1.6 && i !== this.drawn) {
+      if (this.dist(i, this.target) > this.win * 1.6 && i !== this.drawn && !this.mixing(i)) {
         b.close();
         this.bitmaps.delete(i);
       }
     }
     for (let d = 0; d <= this.win && this.decoding.size < 4; d++) {
-      for (const i of d ? [this.target + d, this.target - d] : [this.target]) {
+      for (const i of (d ? [this.target + d, this.target - d] : [this.target]).map((k) => this.wrap(k))) {
         const blob = this.blobs[i];
         if (!blob || this.bitmaps.has(i) || this.decoding.has(i)) continue;
         this.decoding.add(i);
@@ -177,14 +204,21 @@ export class FrameSequence {
     }
   }
 
+  /** The two frames being mixed are never dropped mid-mix. */
+  private mixing(i: number) {
+    if (this.mix === null) return false;
+    const lo = Math.floor(this.mix) % this.o.count;
+    return i === lo || i === this.wrap(lo + 1);
+  }
+
   private paintMix() {
     if (this.mix === null) return false;
-    const lo = Math.floor(this.mix);
+    const lo = Math.floor(this.mix) % this.o.count;
     const a = this.bitmaps.get(lo);
-    const b = this.bitmaps.get(Math.min(lo + 1, this.o.count - 1));
+    const b = this.bitmaps.get(this.o.loop ? (lo + 1) % this.o.count : Math.min(lo + 1, this.o.count - 1));
     if (!a || !b) return false;
     this.draw(a);
-    const k = this.mix - lo;
+    const k = this.mix - Math.floor(this.mix);
     if (k > 0.004) {
       this.ctx.globalAlpha = k;
       this.ctx.drawImage(b, 0, 0);
@@ -210,14 +244,43 @@ export class FrameSequence {
   /** Paint the decoded frame closest to the playhead, never a blank. */
   private paint() {
     let best = -1;
-    for (const i of this.bitmaps.keys()) if (best < 0 || Math.abs(i - this.target) < Math.abs(best - this.target)) best = i;
+    for (const i of this.bitmaps.keys()) if (best < 0 || this.dist(i, this.target) < this.dist(best, this.target)) best = i;
     if (best < 0 || best === this.drawn) return;
-    if (this.drawn >= 0 && Math.abs(best - this.target) > Math.abs(this.drawn - this.target)) return;
+    if (this.drawn >= 0 && this.dist(best, this.target) > this.dist(this.drawn, this.target)) return;
     this.draw(this.bitmaps.get(best)!);
     this.drawn = best;
   }
 }
 
 /** Skip the film for visitors who asked the browser to save data. */
-export const savesData = () => !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+type Connection = { saveData?: boolean; effectiveType?: string };
+const connection = () => (navigator as Navigator & { connection?: Connection }).connection;
+
+/**
+ * Data Saver is on, or the connection is 2G: films are skipped and their stills shown instead.
+ * Browsers without the Network Information API (Safari, Firefox) report nothing, so they get films.
+ */
+export const savesData = () => {
+  const c = connection();
+  return !!c?.saveData || c?.effectiveType === "2g" || c?.effectiveType === "slow-2g";
+};
+
+/** A 3G-class connection or worse: large films use their lighter set, and wait until the visitor engages. */
+export const slowNet = () => savesData() || connection()?.effectiveType === "3g";
+
+/**
+ * Resolves when the visitor first scrolls, touches, clicks or presses a key, or after `ms`,
+ * so a large download never competes with the page's own first paint and code.
+ */
+export const whenEngaged = (ms: number) =>
+  new Promise<void>((resolve) => {
+    const events = ["scroll", "wheel", "pointerdown", "touchstart", "keydown"] as const;
+    const done = () => {
+      clearTimeout(timer);
+      events.forEach((e) => window.removeEventListener(e, done, true));
+      resolve();
+    };
+    const timer = setTimeout(done, ms);
+    events.forEach((e) => window.addEventListener(e, done, { capture: true, passive: true }));
+  });
 export const pad3 = (i: number) => String(i).padStart(3, "0");

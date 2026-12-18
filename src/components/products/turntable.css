@@ -1,0 +1,15 @@
+@layer components {
+.turntable { position: relative; overflow: hidden; background: #141412; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.turntable.is-held { cursor: grabbing; }
+.turntable > img, .turntable > canvas { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.turntable > canvas { opacity: 0; }
+.turntable.has-film > canvas { opacity: 1; }
+.turntable:focus-visible { outline: 2px solid var(--color-sage); outline-offset: -4px; }
+}
+@layer components {
+.quote-door { display: grid; gap: 0.6rem; margin-bottom: 1rem; }
+.quote-door .turntable { aspect-ratio: 5 / 4; border-radius: var(--radius-sm); box-shadow: var(--shadow-e2); animation: door-in 420ms var(--ease-out-soft); }
+@keyframes door-in { from { opacity: 0; transform: scale(0.97); } }
+@media (prefers-reduced-motion: reduce) { .quote-door .turntable { animation: door-fade 200ms linear; } }
+@keyframes door-fade { from { opacity: 0; } }
+}

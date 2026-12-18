@@ -19,6 +19,19 @@ export const spin = (family: string, size: "d" | "m") => ({
   edge: asset(`media/spin/${family}-edge.webp`),
 });
 
+/** Each catalogue product's own turntable film. Products shown by a family film on the home page share it. */
+const SPIN_OF: Record<string, string> = {
+  "bi-parting-sliding-door": "sliding",
+  "telescopic-bi-parting-door": "telescopic",
+  "hermetic-sliding-door": "hermetic",
+  "swing-door-operator-set": "swing",
+  "three-wing-revolving-door": "revolving",
+  "high-speed-roll-door": "industrial",
+  "sliding-door-operator": "operators",
+  "radar-motion-sensor": "access-sensors",
+};
+export const productSpin = (slug: string, size: "d" | "m") => spin(SPIN_OF[slug] ?? slug, size);
+
 /** Studio render of a product, by slug. */
 export const productRender = (slug: string) => ({
   src: asset(`media/products/${slug}-800.webp`),

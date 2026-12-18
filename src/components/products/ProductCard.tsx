@@ -1,11 +1,15 @@
 import { Link } from "react-router-dom";
-import { Heart, GitCompareArrows } from "lucide-react";
+import { useRef, useState } from "react";
+import { Heart, GitCompareArrows, Rotate3d } from "lucide-react";
 import type { Product } from "../../types";
 import { categoryById } from "../../data/categories";
 import { ProductVisual } from "./ProductVisual";
 import { formatPrice } from "../../lib/format";
 import { useShop, COMPARE_MAX } from "../../context/store";
+import { ProductViewer } from "./ProductViewer";
 import "./product-card.css";
+
+const tilts = () => matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches;
 
 export function PriceTag({ product }: { product: Product }) {
   if (product.purchase === "quote" || product.priceMinor == null) {
@@ -21,12 +25,36 @@ export function ProductCard({ product }: { product: Product }) {
   const compareFull = useShop((s) => s.compare.length >= COMPARE_MAX);
   const toggleWishlist = useShop((s) => s.toggleWishlist);
   const toggleCompare = useShop((s) => s.toggleCompare);
+  const media = useRef<HTMLDivElement>(null);
+  const [viewing, setViewing] = useState(false);
+
+  // The card leans toward the pointer and a light follows it across the picture.
+  const lean = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType !== "mouse" || !tilts()) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width;
+    const y = (e.clientY - r.top) / r.height;
+    const st = e.currentTarget.style;
+    st.setProperty("--ry", `${(x - 0.5) * 7}deg`);
+    st.setProperty("--rx", `${(0.5 - y) * 5}deg`);
+    st.setProperty("--mx", `${x * 100}%`);
+    st.setProperty("--my", `${y * 100}%`);
+  };
+  const settle = (e: React.PointerEvent<HTMLElement>) => {
+    const st = e.currentTarget.style;
+    st.setProperty("--ry", "0deg");
+    st.setProperty("--rx", "0deg");
+  };
 
   return (
-    <article className="product-card">
-      <div className="product-card-media">
+    <article className="product-card" onPointerMove={lean} onPointerLeave={settle}>
+      <div ref={media} className="product-card-media">
         <ProductVisual product={product} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 46vw, 92vw" className="product-card-img h-full w-full" />
+        <button type="button" className="card-3d" onClick={() => setViewing(true)} aria-label={`3D view of ${product.name}`}>
+          <Rotate3d size={16} aria-hidden="true" /> 3D view
+        </button>
       </div>
+      {viewing && <ProductViewer product={product} card={media.current!} onClose={() => setViewing(false)} />}
       <div className="flex flex-1 flex-col gap-2 p-5 pt-4">
         <p className="text-sm text-ink-soft">{cat.name}</p>
         <h3 className="font-display text-xl leading-tight font-semibold tracking-[-0.015em]">

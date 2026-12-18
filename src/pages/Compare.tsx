@@ -1,6 +1,9 @@
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { PageHeader } from "../components/layout/Layout";
-import { ProductVisual } from "../components/products/ProductVisual";
+import { Turntable, makeSync } from "../components/products/Turntable";
+import { MQ } from "../lib/motion";
+import "./compare.css";
 import { PriceTag } from "../components/products/ProductCard";
 import { productBySlug } from "../data/products";
 import { categoryById } from "../data/categories";
@@ -13,6 +16,21 @@ export default function Compare() {
   const toggle = useShop((s) => s.toggleCompare);
   const items = compare.map((s) => productBySlug[s]).filter(Boolean);
   const labels = [...new Set(items.flatMap((p) => p.specs.map((s) => s.label)))];
+  // One turn shared by every product on the page: drag any of them and they all turn, at the same angle.
+  const sync = useMemo(() => makeSync(), []);
+  const [diffOnly, setDiffOnly] = useState(false);
+  const still = window.matchMedia(MQ.reduced).matches;
+
+  const NOT = "Not listed";
+  const rows = [
+    { label: "Family", values: items.map((p) => categoryById[p.category].name), cells: items.map((p) => categoryById[p.category].name) as React.ReactNode[] },
+    { label: "Price", values: items.map((p) => (p.purchase === "quote" || p.priceMinor == null ? "quote" : String(p.priceMinor))), cells: items.map((p) => <PriceTag key={p.slug} product={p} />) },
+    ...labels.map((label) => {
+      const values = items.map((p) => p.specs.find((s) => s.label === label)?.value ?? NOT);
+      return { label, values, cells: values.map((v) => (v === NOT ? <span className="text-ink-soft">{NOT}</span> : v)) as React.ReactNode[] };
+    }),
+  ].map((r) => ({ ...r, same: r.values.every((v) => v === r.values[0]) }));
+  const differing = rows.filter((r) => !r.same).length;
 
   if (items.length < 2) {
     return (
@@ -25,34 +43,36 @@ export default function Compare() {
   return (
     <>
       <PageHeader title="Compare products" />
+      <div className="wrap mb-6 flex flex-wrap items-center justify-between gap-4">
+        <label className="compare-switch">
+          <input type="checkbox" role="switch" checked={diffOnly} onChange={(e) => setDiffOnly(e.target.checked)} />
+          <span aria-hidden="true" className="compare-switch-track" />
+          Show differences only <span className="tnum text-ink-soft">({differing} of {rows.length} rows differ)</span>
+        </label>
+        <p className="text-sm text-ink-soft">Drag any product to turn them all together.</p>
+      </div>
       <div className="wrap overflow-x-auto pb-[var(--section)]">
-        <table className="w-full min-w-[40rem] border-collapse text-left">
+        <table className="w-full min-w-[40rem] table-fixed border-collapse text-left">
           <caption className="sr-only">Specification comparison</caption>
           <thead>
             <tr>
               <th scope="col" className="w-48 align-bottom text-sm font-semibold text-ink-soft">Product</th>
-              {items.map((p) => (
+              {items.map((p, i) => (
                 <th key={p.slug} scope="col" className="px-4 pb-4 align-bottom font-normal">
-                  <div className="mb-3 aspect-[4/3] overflow-hidden rounded-sm bg-surface"><ProductVisual product={p} sizes="320px" alt="" /></div>
+                  <Turntable slug={p.slug} size="m" sync={sync} auto={i === 0 && !still ? 14 : 0} label={`${p.name}, turning with the others`} className="compare-stage mb-3" />
                   <Link to={`/products/${p.slug}`} className="font-display text-lg font-semibold hover:underline">{p.name}</Link>
                   <button type="button" className="btn-quiet mt-1 block text-sm" onClick={() => toggle(p.slug)}>Remove</button>
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-line border-y border-line">
-            <tr>
-              <th scope="row" className="py-3 pr-4 text-ink-soft font-normal">Family</th>
-              {items.map((p) => <td key={p.slug} className="px-4 py-3">{categoryById[p.category].name}</td>)}
-            </tr>
-            <tr>
-              <th scope="row" className="py-3 pr-4 text-ink-soft font-normal">Price</th>
-              {items.map((p) => <td key={p.slug} className="px-4 py-3"><PriceTag product={p} /></td>)}
-            </tr>
-            {labels.map((label) => (
-              <tr key={label}>
-                <th scope="row" className="py-3 pr-4 text-ink-soft font-normal">{label}</th>
-                {items.map((p) => <td key={p.slug} className="px-4 py-3">{p.specs.find((s) => s.label === label)?.value ?? <span className="text-ink-soft">Not listed</span>}</td>)}
+          <tbody className={`divide-y divide-line border-y border-line ${diffOnly ? "is-diff" : ""}`}>
+            {rows.map((r) => (
+              <tr key={r.label} className={r.same ? "is-same" : "is-diff-row"} hidden={diffOnly && r.same}>
+                <th scope="row" className="py-3 pr-4 font-normal text-ink-soft">{r.label}</th>
+                {r.cells.map((c, i) => (
+                  <td key={items[i].slug} className="px-4 py-3">{c}</td>
+                ))}
               </tr>
             ))}
           </tbody>

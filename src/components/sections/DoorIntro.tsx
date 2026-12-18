@@ -3,7 +3,7 @@ import { useRef } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { gsap, ScrollTrigger, useGSAP, MQ, EASE_OPERATOR } from "../../lib/motion";
-import { FrameSequence, pad3, savesData } from "../../lib/frameSequence";
+import { FrameSequence, pad3, savesData, slowNet, whenEngaged } from "../../lib/frameSequence";
 import { FILM } from "../../data/media";
 import "./door-intro.css";
 
@@ -68,9 +68,12 @@ export function DoorIntro() {
         };
 
         if (!savesData()) {
-          // Let the opening still win the network first.
-          if (document.readyState === "complete") seq.load();
-          else window.addEventListener("load", () => seq.load(), { once: true });
+          // Let the opening still win the network first. On a phone or a slow connection the
+          // film then waits for the visitor's first move (or a moment of rest), so it never
+          // competes with the rest of the page.
+          const start = () => (portrait || slowNet() ? whenEngaged(2500).then(() => seq.load()) : seq.load());
+          if (document.readyState === "complete") start();
+          else window.addEventListener("load", start, { once: true });
         }
 
         // Arrival: the building comes up out of the dark, then the words.

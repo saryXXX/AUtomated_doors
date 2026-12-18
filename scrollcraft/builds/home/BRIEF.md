@@ -230,3 +230,15 @@ lets them close. (The LED version of this is superseded.)
   The bar is a door header with a lit carriage on its track; the panel opens and closes with two glass leaves (0.7 s on purpose,
   never blocks a click). Phones drag the street to walk it. Enter opens, arrows walk the list, Escape returns.
   Reduced motion: no leaves, the picture changes at once. The places are illustrative, not the company's premises.
+
+## Products, quote and compare pages (Dec 2026)
+
+User request, verbatim: "now i need you to work on the rest of the pages image displays and animations like tthe products page i need it to have some nice pop up animation something 3d spinnig etc u can be creative abt it also do something creative with the request invoice page aswell as the comparaison page"
+
+These are listing and form pages (rule 04), so no pinning, no scrub, no scroll-jacking. Motion is entrance, response to the visitor's own action, or a product they turn themselves.
+
+- **Products (listing):** cards rise into place once as they scroll into view; when a filter changes, cards glide to their new places (GSAP Flip) and new ones pop in. On a mouse, a card leans toward the pointer and a light follows it across the picture. Every card has a "3D view" button: the picture grows out of the card into a studio where the product turns, works (doors open, sensor lights show) and can be dragged or turned with the arrow keys. Closing puts it back into its card. On phones the price and the next step stay pinned at the bottom of the popup.
+- **Request a quote (form):** on wide screens the chosen family stands beside the form and turns in when the category changes; when the request is saved it turns and opens. Nothing is added on phones, so the form stays light. The saved message stays honest ("saved in this browser", not "sent").
+- **Compare:** the compared products turn side by side at the same angle; dragging any of them turns all. "Show differences only" hides rows where every product agrees, and rows that agree step back in colour.
+- **Assets:** six more turntable films rendered locally (single-leaf sliding door, swing door operator, presence safety sensor, safety light beam, key switch, program selector), so all 14 catalogue products have their own. No paid services.
+- **Reduced motion:** no rise, Flip, lean, auto-turn or zoom; the popup fades, and every product still turns by drag or keys.

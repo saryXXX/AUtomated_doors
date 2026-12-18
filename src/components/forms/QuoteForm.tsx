@@ -20,11 +20,16 @@ export function QuoteForm({
   initialCategory = "",
   initialRequirements = "",
   items = [],
+  onCategory,
+  onSaved,
 }: {
   variant?: "quote" | "contact";
   initialCategory?: string;
   initialRequirements?: string;
   items?: CartLine[];
+  /** Told when the chosen category changes, and when the request is saved or a new one started. */
+  onCategory?: (category: string) => void;
+  onSaved?: (saved: boolean) => void;
 }) {
   const id = useId();
   const formRef = useRef<HTMLFormElement>(null);
@@ -58,11 +63,12 @@ export function QuoteForm({
       return;
     }
     setSaved(saveQuote({ ...f, category: f.category || (isQuote ? "" : "General enquiry"), items }));
+    onSaved?.(true);
   };
 
   if (saved) {
     return (
-      <div className="grid gap-5 rounded-sm border border-line bg-[#fbfaf7] p-6 md:p-8" role="status" aria-live="polite">
+      <div className="grid content-start gap-5 self-start rounded-sm border border-line bg-[#fbfaf7] p-6 md:p-8" role="status" aria-live="polite">
         <h2 className="font-display text-2xl">{isQuote ? "Request saved" : "Message saved"}</h2>
         <p className="measure text-ink-soft">
           Your {isQuote ? "request" : "message"} is saved in this browser. Online sending is not connected yet, so the team has not received it. Reference{" "}
@@ -72,7 +78,7 @@ export function QuoteForm({
           <Link to="/products" className="btn btn-primary">
             Back to products
           </Link>
-          <button type="button" className="btn btn-ghost" onClick={() => setSaved(null)}>
+          <button type="button" className="btn btn-ghost" onClick={() => (setSaved(null), onSaved?.(false), onCategory?.(initialCategory))}>
             Send another
           </button>
         </div>
@@ -146,6 +152,7 @@ export function QuoteForm({
               name="category"
               className="field"
               defaultValue={initialCategory}
+              onChange={(e) => onCategory?.(e.target.value)}
               aria-invalid={errors.category ? true : undefined}
               aria-describedby={errors.category ? `${id}-category-err` : undefined}
               required

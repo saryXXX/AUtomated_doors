@@ -7,7 +7,7 @@ import { spin, SPIN_FRAMES } from "../../data/media";
 import { ProductVisual } from "../products/ProductVisual";
 import { PriceTag } from "../products/ProductCard";
 import { gsap, ScrollTrigger, useGSAP, MQ } from "../../lib/motion";
-import { FrameSequence, pad3, savesData } from "../../lib/frameSequence";
+import { FrameSequence, pad3, savesData, slowNet } from "../../lib/frameSequence";
 import "./product-turntable.css";
 
 const featured = categories.map((c) => ({ cat: c, product: products.find((p) => p.category === c.id)! })).filter((f) => f.product);
@@ -39,7 +39,7 @@ export function ProductTurntable() {
         const stage = root.current!.querySelector<HTMLElement>(".spin-stage")!;
         const arrive = { k: 0 };
         const layers = gsap.utils.toArray<HTMLElement>(".spin-layer").map((el, i) => {
-          const dir = spin(featured[i].cat.id, desktop ? "d" : "m").dir;
+          const dir = spin(featured[i].cat.id, desktop && !slowNet() ? "d" : "m").dir;
           const body = el.querySelector<HTMLElement>(".spin-body")!;
           return {
             el,

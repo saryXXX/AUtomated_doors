@@ -1,4 +1,6 @@
-import { useMemo } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
+import { Flip } from "gsap/Flip";
+import { gsap, ScrollTrigger, useGSAP, MQ } from "../lib/motion";
 import { Link, useSearchParams } from "react-router-dom";
 import { X } from "lucide-react";
 import { products } from "../data/products";
@@ -8,6 +10,8 @@ import { DemoNotice, PageHeader } from "../components/layout/Layout";
 import { useShop } from "../context/store";
 import { useTitle } from "../hooks/useTitle";
 import type { CategoryId, PurchaseMode } from "../types";
+
+gsap.registerPlugin(Flip);
 
 type Sort = "relevance" | "name" | "price-asc" | "price-desc";
 
@@ -25,8 +29,26 @@ export default function Products() {
   const sort = (params.get("sort") as Sort | null) ?? "relevance";
   const compareCount = useShop((s) => s.compare.length);
   useTitle(q ? `Search: ${q}` : "Products");
+  const grid = useRef<HTMLUListElement>(null);
+  const before = useRef<Flip.FlipState | null>(null);
+  const moves = () => !window.matchMedia(MQ.reduced).matches;
+  // Remember where every card is before the list changes, so the cards can travel to their new places.
+  const snap = () => {
+    if (!grid.current || !moves()) return;
+    // Filtering is the visitor asking for the cards, so any still waiting to rise are shown at once.
+    const items = gsap.utils.toArray<HTMLElement>(grid.current.children);
+    ScrollTrigger.getAll().forEach((t) => items.includes(t.trigger as HTMLElement) && t.kill());
+    gsap.killTweensOf(items);
+    gsap.set(items, { opacity: 1, clearProps: "transform" });
+    before.current = Flip.getState(items);
+  };
+  const clear = () => {
+    snap();
+    setParams({}, { replace: true });
+  };
 
   const update = (key: string, value: string | null) => {
+    snap();
     const next = new URLSearchParams(params);
     if (value) next.set(key, value);
     else next.delete(key);
@@ -53,6 +75,39 @@ export default function Products() {
     }
     return out;
   }, [q, selected, mode, sort]);
+
+  // The catalogue rises into place as it scrolls into view.
+  useGSAP(
+    () => {
+      if (!moves() || !grid.current) return;
+      const items = gsap.utils.toArray<HTMLElement>(grid.current.children);
+      gsap.set(items, { opacity: 0, y: 48, scale: 0.94, rotateX: 8, transformPerspective: 1200, transformOrigin: "50% 100%" });
+      ScrollTrigger.batch(items, {
+        start: "top 92%",
+        once: true,
+        onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, scale: 1, rotateX: 0, duration: 0.9, ease: "expo.out", stagger: 0.07, overwrite: true }),
+      });
+    },
+    { scope: grid },
+  );
+
+  const key = list.map((p) => p.slug).join();
+  useLayoutEffect(() => {
+    const state = before.current;
+    before.current = null;
+    if (!state || !grid.current) return;
+    const items = gsap.utils.toArray<HTMLElement>(grid.current.children);
+    Flip.from(state, {
+      targets: items,
+      duration: 0.65,
+      ease: "power3.inOut",
+      stagger: 0.025,
+      absolute: true,
+      nested: true,
+      onEnter: (els) => gsap.fromTo(els, { opacity: 0, scale: 0.9, y: 24 }, { opacity: 1, scale: 1, y: 0, rotateX: 0, duration: 0.6, ease: "expo.out", delay: 0.15, stagger: 0.04 }),
+      onComplete: () => ScrollTrigger.refresh(),
+    });
+  }, [key]);
 
   const activeFilters = selected.length + (mode ? 1 : 0) + (q ? 1 : 0);
 
@@ -107,7 +162,7 @@ export default function Products() {
           </fieldset>
 
           {activeFilters > 0 && (
-            <button type="button" className="btn-quiet text-sm font-semibold" onClick={() => setParams({}, { replace: true })}>
+            <button type="button" className="btn-quiet text-sm font-semibold" onClick={clear}>
               Clear all filters
             </button>
           )}
@@ -149,9 +204,9 @@ export default function Products() {
           )}
 
           {list.length ? (
-            <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            <ul ref={grid} className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
               {list.map((p) => (
-                <li key={p.slug} className="flex">
+                <li key={p.slug} className="flex" data-flip-id={p.slug}>
                   <ProductCard product={p} />
                 </li>
               ))}
@@ -161,7 +216,7 @@ export default function Products() {
               <p className="font-display text-2xl">Nothing matches those filters.</p>
               <p className="text-ink-soft">Try fewer filters, or describe the opening in a quotation request and we will suggest a system.</p>
               <div className="flex gap-3">
-                <button type="button" className="btn btn-ghost" onClick={() => setParams({}, { replace: true })}>
+                <button type="button" className="btn btn-ghost" onClick={clear}>
                   Clear filters
                 </button>
                 <Link to="/quote" className="btn btn-primary">

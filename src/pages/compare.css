@@ -1,0 +1,38 @@
+@layer components {
+.compare-stage { aspect-ratio: 5 / 4; border-radius: var(--radius-sm); box-shadow: var(--shadow-e2); }
+/* Rows where every product agrees step back, so the differences carry the eye. */
+.is-same td { color: var(--color-ink-soft); }
+.is-diff-row td { font-weight: 500; }
+tbody.is-diff tr { animation: row-in 260ms var(--ease-out-soft) both; }
+@keyframes row-in { from { opacity: 0; transform: translateY(4px); } }
+
+.compare-switch { position: relative; display: inline-flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; cursor: pointer; font-weight: 600; }
+.compare-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.compare-switch-track {
+  position: relative;
+  flex: none;
+  width: 2.75rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  background: var(--color-ink-mute);
+  transition: background-color 160ms var(--ease-out-soft);
+}
+.compare-switch-track::after {
+  content: "";
+  position: absolute;
+  top: 0.1875rem;
+  left: 0.1875rem;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 999px;
+  background: var(--color-canvas);
+  box-shadow: 0 1px 2px rgb(23 27 25 / 0.25);
+  transition: transform 180ms var(--ease-out-soft);
+}
+.compare-switch input:checked + .compare-switch-track { background: var(--color-sage-deep); }
+.compare-switch input:checked + .compare-switch-track::after { transform: translateX(1.25rem); }
+.compare-switch input:focus-visible + .compare-switch-track { outline: 2px solid var(--color-sage-deep); outline-offset: 2px; }
+.compare-switch:active .compare-switch-track::after { transform: scale(0.92); }
+.compare-switch input:checked:active + .compare-switch-track::after { transform: translateX(1.25rem) scale(0.92); }
+@media (prefers-reduced-motion: reduce) { tbody.is-diff tr { animation: none; } }
+}

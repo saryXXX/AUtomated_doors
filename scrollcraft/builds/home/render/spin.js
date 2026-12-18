@@ -58,6 +58,44 @@ export const B = {
     const n = 22, sh = top / n; for (let i = 0; i < n; i++) { const s = new THREE.Group(), win = i >= 10 && i <= 13; if (win) { box(s, cur, 0.26, sh + 0.001, 0.012, -w / 2 + 0.15, 0, 0); box(s, cur, 0.26, sh + 0.001, 0.012, w / 2 - 0.15, 0, 0); const v = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.54, sh), glass({ roughness: 0.06, color: 0xe6efe8 })); s.add(v); } else box(s, cur, w - 0.04, sh + 0.001, 0.012, 0, 0, 0); if (i % 5 === 4 || i === 9) box(s, M.anod, w - 0.04, 0.034, 0.03, 0, 0, 0, { bevel: 0.006 }); if (!i) box(s, M.rubber, w - 0.04, 0.09, 0.055, 0, -sh / 2 + 0.045, 0, { bevel: 0.015 }); g.add(s); S.push([s, sh * (i + 0.5)]); }
     return { h: 3.3, w: w + 0.6, move: (o) => S.forEach(([s, y]) => (s.position.y = Math.min(top + 0.28, y + o * 2.3))) };
   },
+  "single-leaf-sliding-door"(g, M) {
+    const w = 2.5, h = 2.34, gl = glass(); portal(g, M.anod, M, w, h); const f = leaf(w / 2 + 0.03, h, M.anod, gl); f.position.set(w / 4, 0.01, -0.045); g.add(f);
+    const l = leaf(w / 2 + 0.04, h, M.anod, gl); dots(l, w / 2, 9); l.position.set(-w / 4, 0.014, 0.04); g.add(l);
+    return { h: 2.55, w, move: (o) => (l.position.x = -w / 4 + o * (w / 2 - 0.06)) };
+  },
+  "swing-door-operator"(g, M) {
+    const G = new THREE.Group(); box(G, M.anod, 0.7, 0.085, 0.12, 0, 0, 0, { bevel: 0.012 }); for (const k of [-1, 1]) box(G, M.black, 0.014, 0.088, 0.123, k * 0.35, 0, 0, { bevel: 0.01 });
+    box(G, M.black, 0.7, 0.002, 0.1205, 0, -0.028, 0); cyl(G, glow(0x9dff8a, 8), 0.003, 0.002, 0.3, 0, 0.0605, "z", 20);
+    const arm = new THREE.Group(); arm.position.set(0.04, -0.05, 0.02); G.add(arm); cyl(arm, M.steel, 0.016, 0.028, 0, 0, 0); const a1 = box(arm, M.steel, 0.3, 0.011, 0.03, 0.14, -0.014, 0, { bevel: 0.004 }); cyl(arm, M.steel, 0.013, 0.034, 0.28, -0.02, 0);
+    const a2 = new THREE.Group(); a2.position.set(0.28, -0.03, 0); arm.add(a2); box(a2, M.steel, 0.27, 0.011, 0.026, 0.13, 0, 0, { bevel: 0.004 }); box(a2, M.steel, 0.07, 0.04, 0.03, 0.26, -0.01, 0, { bevel: 0.005 });
+    G.position.set(0, 1.12, 0.16); G.scale.setScalar(2.6); g.add(G); box(g, phys({ color: 0x8f8a80, roughness: 0.8 }), 2.0, 1.45, 0.08, 0, 0.725, -0.04, { bevel: 0.01 });
+    return { h: 1.7, w: 2.6, eye: 1.6, move: (o) => { arm.rotation.y = -0.2 - o * 1.1; a2.rotation.y = 0.3 + o * 1.6; } };
+  },
+  "presence-safety-sensor"(g, M) {
+    const G = new THREE.Group(); box(G, M.anod, 0.34, 0.034, 0.03, 0, 0, 0, { bevel: 0.006 }); box(G, phys({ color: 0x040404, roughness: 0.05, clearcoat: 1 }), 0.3, 0.02, 0.006, 0, 0.001, 0.0135, { bevel: 0.0025 });
+    for (let i = 0; i < 12; i++) cyl(G, phys({ color: 0x25120f, roughness: 0.12 }), 0.004, 0.002, -0.125 + i * 0.0228, 0.001, 0.0166, "z", 24); box(G, glow(0xff7a5c, 8), 0.005, 0.002, 0.001, 0.146, 0.001, 0.0167); for (const k of [-1, 1]) box(G, M.black, 0.006, 0.035, 0.031, k * 0.17, 0, 0, { bevel: 0.006 });
+    cyl(G, M.steel, 0.004, 0.06, 0, -0.045, -0.006); cyl(G, M.black, 0.03, 0.004, 0, -0.075, -0.006); G.scale.setScalar(8); G.position.y = 0.62; g.add(G); return { h: 1.05, w: 3, eye: 1.4, move() {} };
+  },
+  "safety-light-beam"(g, M) {
+    for (const [x, r] of [[-0.75, 0.25], [0.75, -0.25 + Math.PI]]) { const G = new THREE.Group(); cyl(G, M.steel, 0.013, 0.008, 0, 0.024, 0.026, "z", 64); cyl(G, M.black, 0.0105, 0.05, 0, 0.024, 0, "z", 64); cyl(G, glow(0xff4a30, 6), 0.0082, 0.002, 0, 0.024, 0.0302, "z", 48);
+      for (let i = 0; i < 8; i++) cyl(G, M.black, 0.0113, 0.0014, 0, 0.024, 0.016 - i * 0.004, "z", 48); cyl(G, M.steel, 0.0165, 0.006, 0, 0.024, 0.012, "z", 6); box(G, M.anod, 0.05, 0.004, 0.034, 0, 0.002, 0.006, { bevel: 0.001 }); box(G, M.anod, 0.05, 0.046, 0.003, 0, 0.024, 0.0075, { bevel: 0.001 });
+      G.scale.setScalar(14); G.position.set(x, 0.32, 0); G.rotation.y = x < 0 ? Math.PI / 2 : -Math.PI / 2; g.add(G); box(g, phys({ color: 0x2a2c2a, roughness: 0.5 }), 0.18, 0.32, 0.18, x, 0.16, 0, { bevel: 0.01 }); }
+    const beam = box(g, glow(0xff4a30, 3), 1.08, 0.004, 0.004, 0, 0.655, 0); return { h: 0.9, w: 2.3, eye: 1.3, move: (o) => (beam.scale.x = 0.02 + 0.98 * o) };
+  },
+  "key-switch"(g, M) {
+    const G = new THREE.Group(), br = phys({ color: 0xc6c7c3, metalness: 1, roughness: 0.34 }); box(G, br, 0.085, 0.085, 0.01, 0, 0, 0.005, { bevel: 0.004 }); cyl(G, M.steel, 0.019, 0.008, 0, 0.004, 0.013, "z", 64); const key = new THREE.Group(); key.position.set(0, 0.004, 0.0135); G.add(key);
+    cyl(key, M.brass, 0.0135, 0.0085, 0, 0, 0, "z", 64); box(key, M.steel, 0.0022, 0.009, 0.03, 0, 0, 0.0165, { bevel: 0.0005 }); const bow = new THREE.Mesh(new THREE.TorusGeometry(0.0115, 0.0035, 16, 48), M.steel); bow.rotation.y = Math.PI / 2; bow.position.set(0, 0, 0.0425); bow.scale.set(1, 1, 0.5); key.add(bow);
+    for (const [x, y] of [[-1, 1], [1, -1]]) cyl(G, M.steel, 0.0034, 0.002, x * 0.034, y * 0.034, 0.0105, "z", 32); const led = phys({ color: 0x000000, emissive: 0x9dff8a, emissiveIntensity: 0 }); cyl(G, led, 0.0018, 0.001, 0, 0.031, 0.0105, "z", 20);
+    G.scale.setScalar(10); G.position.y = 1.0; g.add(G); const st = phys({ color: 0x8f8a80, roughness: 0.8 }); box(g, st, 0.95, 1.0, 0.06, 0, 0.5, -0.03, { bevel: 0.01 }); box(g, st, 0.95, 0.5, 0.06, 0, 1.25, -0.03, { bevel: 0.01 });
+    return { h: 1.5, w: 2.4, eye: 1.5, move: (o) => { key.rotation.z = -o * Math.PI / 2; led.emissiveIntensity = o > 0.5 ? 9 : 0; } };
+  },
+  "program-selector"(g, M) {
+    const G = new THREE.Group(); box(G, M.black, 0.085, 0.085, 0.011, 0, 0, 0.0055, { bevel: 0.005 }); box(G, phys({ color: 0x08090a, roughness: 0.1, clearcoat: 1 }), 0.072, 0.072, 0.002, 0, 0, 0.0112, { bevel: 0.0009 });
+    const knob = new THREE.Group(); knob.position.z = 0.018; G.add(knob); cyl(knob, M.anod, 0.0175, 0.012, 0, 0, 0, "z", 96); for (let i = 0; i < 48; i++) { const a = (i / 48) * 6.2832; const t = box(knob, M.anod, 0.0011, 0.0011, 0.01, Math.cos(a) * 0.0176, Math.sin(a) * 0.0176, 0); t.rotation.z = a; } const mk = box(knob, glow(0xf6efe4, 3), 0.0016, 0.008, 0.0004, 0, 0.0078, 0.0061);
+    const L = []; for (let i = 0; i < 5; i++) { const a = Math.PI / 2 + (i - 2) * 0.55; const m = phys({ color: 0x000000, emissive: 0x9dff8a, emissiveIntensity: 0.3 }); cyl(G, m, 0.0022, 0.0006, Math.cos(a) * 0.0268, Math.sin(a) * 0.0268, 0.0124, "z", 24); L.push([m, a]); }
+    G.scale.setScalar(10); G.position.y = 1.0; g.add(G); const st = phys({ color: 0x8f8a80, roughness: 0.8 }); box(g, st, 0.95, 1.5, 0.06, 0, 0.75, -0.03, { bevel: 0.01 });
+    return { h: 1.5, w: 2.4, eye: 1.5, move: (o) => { const k = Math.round(o * 4); knob.rotation.z = -(k - 2) * 0.55; L.forEach(([m], i) => (m.emissiveIntensity = i === 4 - k ? 9 : 0.3)); } };
+  },
   operators(g, M) {
     const G = new THREE.Group(), u = driveUnit(M, { len: 1.5, cover: 1, sensor: false }); u.position.y = 0.36; G.add(u);
     for (const x of [-0.5, 0.5]) { cyl(G, M.steel, 0.012, 0.37, x, 0.185, -0.03); cyl(G, M.black, 0.06, 0.012, x, 0.006, -0.03); } G.scale.setScalar(2.1); g.add(G); return { h: 1.15, w: 3.2, eye: 1.5, move() {} };

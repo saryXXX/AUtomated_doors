@@ -17,6 +17,37 @@
   border-bottom: 1px solid var(--color-line);
   color: var(--color-ink);
 }
+/* A light that follows the pointer across the picture. */
+.product-card-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 30%), rgb(255 255 255 / 0.22), transparent 55%);
+  opacity: 0;
+  transition: opacity 220ms var(--ease-out-soft);
+  pointer-events: none;
+}
+.card-3d {
+  position: absolute;
+  z-index: 2;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  padding-inline: 0.8rem;
+  border-radius: var(--radius-sm);
+  background: rgb(23 27 25 / 0.82);
+  color: var(--color-on-night);
+  font-size: 0.875rem;
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgb(23 27 25 / 0.18);
+  transition: transform 140ms var(--ease-out-soft), background-color 140ms var(--ease-out-soft);
+}
+.card-3d:active { transform: scale(0.97); }
+.card-3d:focus-visible { outline-color: var(--color-sage); outline-offset: 2px; }
+.card-3d svg { transition: transform 300ms var(--ease-out-soft); }
 .product-card-img { transition: transform 280ms var(--ease-out-soft); }
 /* The whole card is the link target; icon buttons sit above it. */
 .card-link::after {
@@ -40,7 +71,11 @@
 .card-icon:disabled { opacity: 0.4; cursor: not-allowed; }
 
 @media (hover: hover) and (pointer: fine) {
-  .product-card:hover { transform: translateY(-3px); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), var(--shadow-e2); }
+  .product-card { transition: transform 260ms var(--ease-out-soft), box-shadow 220ms var(--ease-out-soft); }
+  .product-card:hover { transform: perspective(1100px) translateY(-4px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), var(--shadow-e3); }
+  .product-card:hover .product-card-media::after { opacity: 1; }
+  .card-3d:hover { background: rgb(23 27 25 / 0.95); }
+  .card-3d:hover svg { transform: rotate(-30deg); }
   .product-card:hover .product-card-img { transform: scale(1.03); }
   .card-icon:hover:not(:disabled):not(.is-on) { background: var(--color-surface); }
 }

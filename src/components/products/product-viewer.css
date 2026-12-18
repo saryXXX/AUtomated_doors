@@ -1,0 +1,114 @@
+@layer components {
+html:has(dialog.viewer[open]) { overflow: hidden; }
+dialog.viewer {
+  --dim: 1;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(100% - 2rem, 76rem);
+  height: min(100svh - 2rem, 44rem);
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: transparent;
+  color: var(--color-ink);
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(19rem, 1fr);
+}
+dialog.viewer:not([open]) { display: none; }
+/* The dimming is drawn by the dialog itself so it can fade with the zoom. */
+dialog.viewer::before {
+  content: "";
+  position: fixed;
+  inset: -50vmax;
+  z-index: -1;
+  background: rgb(17 20 18 / 0.72);
+  opacity: var(--dim);
+  pointer-events: none;
+}
+dialog.viewer::backdrop { background: transparent; }
+
+.viewer-stage {
+  position: relative;
+  overflow: hidden;
+  background-color: #141412;
+  background-size: cover;
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  box-shadow: 0 10px 24px rgb(10 12 11 / 0.3), 0 30px 60px rgb(10 12 11 / 0.35);
+}
+.viewer-stage .turntable { position: absolute; inset: 0; background: transparent; }
+.viewer-stage .turntable > img, .viewer-stage .turntable > canvas { object-fit: contain; }
+.viewer-from { position: absolute; inset: 0; pointer-events: none; }
+.viewer-from img { width: 100%; height: 100%; object-fit: cover; }
+.viewer-hint {
+  position: absolute;
+  left: var(--space-5, 1.25rem);
+  bottom: var(--space-5, 1.25rem);
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: rgb(17 20 18 / 0.6);
+  color: var(--color-on-night);
+  font-size: 0.875rem;
+  letter-spacing: 0.01em;
+  pointer-events: none;
+}
+.viewer-info {
+  display: grid;
+  align-content: center;
+  gap: 1rem;
+  padding: clamp(1.5rem, 3vw, 3rem);
+  overflow-y: auto;
+  background: var(--color-canvas);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  box-shadow: 0 10px 24px rgb(10 12 11 / 0.2), 0 30px 60px rgb(10 12 11 / 0.25);
+}
+.viewer-buy { display: grid; gap: 1rem; }
+.viewer-specs { display: grid; gap: 0; margin-block: 0.25rem; border-top: 1px solid var(--color-line); }
+.viewer-specs > div { display: grid; grid-template-columns: 8.5rem 1fr; gap: 1rem; padding-block: 0.55rem; border-bottom: 1px solid var(--color-line); font-size: 0.925rem; }
+.viewer-specs dt { color: var(--color-ink-soft); }
+.viewer-close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-canvas);
+  border: 1px solid var(--color-line);
+  color: var(--color-ink);
+  transition: background-color 140ms var(--ease-out-soft), transform 120ms var(--ease-out-soft);
+}
+.viewer-close:active { transform: scale(0.94); }
+@media (hover: hover) and (pointer: fine) {
+  .viewer-close:hover { background: var(--color-surface); }
+}
+
+@media (max-width: 767px) {
+  dialog.viewer {
+    width: 100%;
+    height: 100dvh;
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 52%) minmax(0, 1fr);
+  }
+  .viewer-stage, .viewer-info { border-radius: 0; }
+  .viewer-info { align-content: start; padding: 1.25rem 1.25rem 2rem; gap: 0.75rem; }
+  .viewer-info h2 { font-size: 1.6rem; }
+  .viewer-specs > div { grid-template-columns: 7rem 1fr; }
+  /* On a phone the price and the next step stay in reach while the details scroll. */
+  .viewer-info { padding-bottom: 0; }
+  .viewer-buy {
+    position: sticky;
+    bottom: 0;
+    gap: 0.5rem;
+    margin-inline: -1.25rem;
+    padding: 0.75rem 1.25rem 1rem;
+    background: var(--color-canvas);
+    box-shadow: 0 -8px 16px rgb(23 27 25 / 0.06);
+    border-top: 1px solid var(--color-line);
+  }
+}
+}
