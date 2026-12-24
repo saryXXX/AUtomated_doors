@@ -1,6 +1,8 @@
 import { useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { categories } from "../../data/categories";
+import { company } from "../../data/company";
+import { ONLINE, sendRequest } from "../../lib/requests";
 import { productBySlug } from "../../data/products";
 import { useShop } from "../../context/store";
 import type { CartLine, QuoteRequest } from "../../types";
@@ -12,8 +14,8 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /**
  * Quote request (and, with variant="contact", a general message).
- * There is no backend yet: submissions are stored in this browser only, and the
- * confirmation says so. Replace `submit` with an API call when one exists.
+ * On the site GAAP's server publishes, it is sent to the server and lands in the dashboard.
+ * The GitHub Pages copy has no server: there it is kept in this browser, and the confirmation says so.
  */
 export function QuoteForm({
   variant = "quote",
@@ -36,6 +38,11 @@ export function QuoteForm({
   const saveQuote = useShop((s) => s.saveQuote);
   const [errors, setErrors] = useState<Errors>({});
   const [saved, setSaved] = useState<QuoteRequest | null>(null);
+  const [sending, setSending] = useState(false);
+  const [problem, setProblem] = useState("");
+  const shownAt = useRef(Date.now());
+  // The form is replaced by the confirmation: move focus to it, so keyboard and screen reader users land on the answer.
+  const focusOnShow = (el: HTMLHeadingElement | null) => el?.focus();
   const isQuote = variant === "quote";
 
   const validate = (f: Fields): Errors => {
@@ -51,8 +58,10 @@ export function QuoteForm({
     return e;
   };
 
-  const submit = (ev: React.FormEvent<HTMLFormElement>) => {
+  const submit = async (ev: React.FormEvent<HTMLFormElement>) => {
     ev.preventDefault();
+    if (sending) return;
+    setProblem("");
     const data = new FormData(ev.currentTarget);
     const f = Object.fromEntries(["name", "company", "email", "phone", "location", "category", "requirements", "message"].map((k) => [k, String(data.get(k) ?? "")])) as Fields;
     const errs = validate(f);
@@ -62,23 +71,57 @@ export function QuoteForm({
       formRef.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
       return;
     }
-    setSaved(saveQuote({ ...f, category: f.category || (isQuote ? "" : "General enquiry"), items }));
-    onSaved?.(true);
+    const record = { ...f, category: f.category || (isQuote ? "" : "General enquiry"), items };
+    if (!ONLINE) {
+      setSaved(saveQuote(record));
+      onSaved?.(true);
+      return;
+    }
+    setSending(true);
+    const r = await sendRequest({
+      ...f, kind: variant, locale: "en", items: items.map((l) => ({ slug: l.slug, qty: l.qty })),
+      product: new URLSearchParams(location.search).get("product") ?? undefined,
+      path: location.pathname, w: window.innerWidth, website: String(data.get("website") ?? ""), elapsed: Date.now() - shownAt.current,
+    });
+    setSending(false);
+    if (r.ok) {
+      setSaved(saveQuote({ ...record, ref: r.ref }));
+      onSaved?.(true);
+    } else if (r.reason === "fields") {
+      setErrors(r.errors as Errors);
+      formRef.current?.querySelector<HTMLElement>(`[name="${Object.keys(r.errors)[0]}"]`)?.focus();
+    } else {
+      setProblem(r.reason === "busy"
+        ? `Several requests were already sent from this connection. Please try again in an hour, or call us on ${company.phone}.`
+        : `Your ${isQuote ? "request" : "message"} could not be sent. Check your connection and try again, or call us on ${company.phone}. What you typed is still in the form.`);
+    }
   };
 
   if (saved) {
     return (
       <div className="grid content-start gap-5 self-start rounded-sm border border-line bg-[#fbfaf7] p-6 md:p-8" role="status" aria-live="polite">
-        <h2 className="font-display text-2xl">{isQuote ? "Request saved" : "Message saved"}</h2>
-        <p className="measure text-ink-soft">
-          Your {isQuote ? "request" : "message"} is saved in this browser. Online sending is not connected yet, so the team has not received it. Reference{" "}
-          <span className="tnum font-semibold text-ink">{saved.id.slice(0, 8).toUpperCase()}</span>.
-        </p>
+        {saved.ref ? (
+          <>
+            <h2 ref={focusOnShow} tabIndex={-1} className="font-display text-2xl outline-none">{isQuote ? "Request sent" : "Message sent"}</h2>
+            <p className="measure text-ink-soft">
+              The GAAP team has received your {isQuote ? "request" : "message"} and will reply by email to <span className="font-semibold text-ink">{saved.email}</span>. Your reference is{" "}
+              <span className="tnum font-semibold text-ink">{saved.ref}</span>.
+            </p>
+          </>
+        ) : (
+          <>
+            <h2 ref={focusOnShow} tabIndex={-1} className="font-display text-2xl outline-none">{isQuote ? "Request saved" : "Message saved"}</h2>
+            <p className="measure text-ink-soft">
+              Your {isQuote ? "request" : "message"} is saved in this browser. This copy of the site cannot send it, so the team has not received it. Call us on {company.phone}, quoting reference{" "}
+              <span className="tnum font-semibold text-ink">{saved.id.slice(0, 8).toUpperCase()}</span>.
+            </p>
+          </>
+        )}
         <div className="flex flex-wrap gap-3">
           <Link to="/products" className="btn btn-primary">
             Back to products
           </Link>
-          <button type="button" className="btn btn-ghost" onClick={() => (setSaved(null), onSaved?.(false), onCategory?.(initialCategory))}>
+          <button type="button" className="btn btn-ghost" onClick={() => ((shownAt.current = Date.now()), setSaved(null), onSaved?.(false), onCategory?.(initialCategory))}>
             Send another
           </button>
         </div>
@@ -175,11 +218,32 @@ export function QuoteForm({
         </>
       )}
       {field("message", isQuote ? "Additional message" : "Message", { textarea: true, required: !isQuote })}
+      {/* Only bots fill this in. Off screen and out of the tab order; screen readers skip it. */}
+      <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
+        <label>
+          Leave this field empty
+          <input type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" />
+        </label>
+      </div>
+      {problem && (
+        <p className="measure rounded-sm border border-danger/40 bg-danger/5 p-4 text-sm font-medium text-danger" role="alert">
+          {problem}
+        </p>
+      )}
       <div className="flex flex-wrap items-center gap-4 pt-2">
-        <button type="submit" className="btn btn-primary">
+        <button type="submit" className="btn btn-primary" disabled={sending} aria-busy={sending || undefined}>
           {isQuote ? "Request a quote" : "Send message"}
         </button>
-        <p className="text-sm text-ink-soft">Saved in this browser until online sending is connected.</p>
+        <p className="text-sm text-ink-soft">
+          {ONLINE ? (
+            <>
+              {sending ? "Sending. " : ""}We use these details only to answer you.{" "}
+              <Link to="/legal#privacy" className="underline underline-offset-4">Privacy</Link>
+            </>
+          ) : (
+            "This copy of the site keeps requests in your browser."
+          )}
+        </p>
       </div>
     </form>
   );

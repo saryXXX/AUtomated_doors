@@ -1,0 +1,121 @@
+# The whole stack on one machine, same images as the cluster:
+#   cp .env.example .env   then fill in the two secrets (the file says how)
+#   docker compose up --build
+#   docker compose exec api node src/cli.ts create-user you@example.tn "Your Name" admin
+# Site: http://localhost:8080   Dashboard: http://localhost:8080/admin/   (WEB_PORT in .env changes 8080)
+# Test mailbox (profile "mail"): http://localhost:8025
+# Every container: read-only file system, no capabilities, no privilege escalation.
+
+x-hardened: &hardened
+  read_only: true
+  cap_drop: [ALL]
+  security_opt:
+    - no-new-privileges:true
+  restart: unless-stopped
+
+x-app: &app
+  <<: *hardened
+  image: gaap-app:local
+  environment:
+    DATABASE_URL: postgresql://gaap:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/gaap
+    APP_KEY: ${APP_KEY:?set APP_KEY in .env}
+    SITE_URL: ${SITE_URL:-http://localhost:8080/}
+    # Which code is running. A new value makes the publisher rebuild the site with it.
+    CODE_VERSION: ${CODE_VERSION:-local}
+    # Email for request replies and alerts. Empty: the dashboard says sending is not set up.
+    SMTP_URL: ${SMTP_URL:-}
+    MAIL_FROM: ${MAIL_FROM:-}
+    NOTIFY_TO: ${NOTIFY_TO:-}
+  tmpfs:
+    - /tmp
+
+services:
+  db:
+    <<: *hardened
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: gaap
+      POSTGRES_DB: gaap
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - db:/var/lib/postgresql
+    tmpfs:
+      - /var/run/postgresql
+      - /tmp
+    # Postgres starts as root to fix folder ownership, then drops to its own user.
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "gaap", "-d", "gaap"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    <<: *app
+    command: ["node_modules/.bin/prisma", "migrate", "deploy"]
+    restart: "no"
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    <<: *app
+    # Built once here; migrate and publisher run the same image.
+    build:
+      context: .
+      target: app
+      args:
+        CODE_VERSION: ${CODE_VERSION:-local}
+    volumes:
+      - media:/media
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8787/readyz"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  publisher:
+    <<: *app
+    command: ["node", "src/publisher.ts"]
+    volumes:
+      - site:/site
+      - media:/media:ro
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  web:
+    <<: *hardened
+    image: gaap-web:local
+    build:
+      context: .
+      target: web
+    ports:
+      - "${WEB_PORT:-8080}:8080"
+    volumes:
+      - site:/site:ro
+    tmpfs:
+      - /data
+      - /config
+      - /tmp
+    depends_on:
+      api: { condition: service_healthy }
+
+  # A test mailbox for this computer: catches every email the dashboard sends, delivers none.
+  # Only with COMPOSE_PROFILES=mail (npm run dashboard sets it). Never on a server.
+  mail:
+    <<: *hardened
+    image: axllent/mailpit:v1.35.1
+    profiles: [mail]
+    user: "65534:65534"
+    ports:
+      - "127.0.0.1:${MAIL_UI_PORT:-8025}:8025"
+    tmpfs:
+      - /tmp
+    environment:
+      MP_MAX_MESSAGES: "500"
+
+volumes:
+  db:
+  media:
+  site:

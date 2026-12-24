@@ -1,0 +1,8 @@
+# Settings that are not secret. CI replaces gaap.example with the domain from the SITE_URL variable.
+# After changing them: kubectl -n gaap rollout restart deploy/api deploy/publisher, then Publish in the dashboard.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gaap-config
+data:
+  SITE_URL: https://gaap.example/

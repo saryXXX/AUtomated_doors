@@ -1,0 +1,22 @@
+# GAAP on one k3s server:
+#   web        Caddy: the published site, the photo library, and a gateway to the API
+#   api        admin dashboard, visit counter, uploads, render queue (applies migrations before it starts)
+#   publisher  builds the site from the catalogue and switches it live
+#   postgres   the database, with a nightly dump by backup
+# The namespace and the secrets are created once by setup-server.sh, so the CI account needs no
+# cluster-wide rights and never sees a password.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: gaap
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: gaap
+resources:
+  - config.yaml
+  - storage.yaml
+  - web
+  - api
+  - publisher
+  - postgres
+  - backup
+  - network

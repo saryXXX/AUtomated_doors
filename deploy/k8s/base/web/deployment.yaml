@@ -1,0 +1,80 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  # Replace pods one at a time, never dropping below full strength: no downtime during a release.
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels: {}
+  template:
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway # one-node clusters still schedule both copies
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: gaap-web
+      terminationGracePeriodSeconds: 20
+      containers:
+        - name: web
+          image: gaap-web # replaced by CI with the exact image digest
+          env:
+            - { name: API_UPSTREAM, value: "api:8787" }
+          ports:
+            - name: http
+              containerPort: 8080
+          startupProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 2
+            failureThreshold: 15
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 20
+            failureThreshold: 3
+          lifecycle:
+            # Let the ingress stop sending traffic before the server shuts down.
+            preStop:
+              sleep:
+                seconds: 5
+          resources:
+            requests:
+              cpu: 25m
+              memory: 48Mi
+            limits:
+              memory: 192Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - { name: data, mountPath: /data }
+            - { name: config, mountPath: /config }
+            - { name: tmp, mountPath: /tmp }
+            - { name: site, mountPath: /site, readOnly: true }
+      volumes:
+        - { name: data, emptyDir: { sizeLimit: 16Mi } }
+        - { name: config, emptyDir: { sizeLimit: 16Mi } }
+        - { name: tmp, emptyDir: { sizeLimit: 64Mi } }
+        # The releases the publisher writes; /site/current is the live one.
+        - name: site
+          persistentVolumeClaim: { claimName: site, readOnly: true }

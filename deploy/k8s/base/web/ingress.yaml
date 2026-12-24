@@ -1,0 +1,25 @@
+# HTTPS for the domain and www. The certificate comes from Let's Encrypt through cert-manager.
+# http to https and www to the bare domain are handled by the web server, so this stays controller-neutral.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: web
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts: [gaap.example, www.gaap.example]
+      secretName: web-tls
+  rules:
+    - host: gaap.example
+      http: &backend
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web
+                port: { name: http }
+    - host: www.gaap.example
+      http: *backend

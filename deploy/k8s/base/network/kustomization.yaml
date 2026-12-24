@@ -1,0 +1,10 @@
+# Who may talk to whom. Kept apart from the components on purpose: their label transformers
+# (includeSelectors) would rewrite the from/to selectors below to point at the component itself.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - web.yaml
+  - api.yaml
+  - publisher.yaml
+  - postgres.yaml
+  - backup.yaml

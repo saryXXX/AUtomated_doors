@@ -1,0 +1,207 @@
+name: Deploy
+
+# main -> both images built, run together and scanned -> pushed to ghcr.io -> rolling update on the k3s server
+# -> the live site reports the new commit -> rollback if anything fails.
+# Stays switched off until the repository variable VPS_HOST exists (see deploy/README.md).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, tag or commit to deploy. An older commit puts that version back.
+        default: main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false # never cut a release off halfway
+
+jobs:
+  images:
+    if: vars.VPS_HOST != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      app: ${{ steps.out.outputs.app }}
+      web: ${{ steps.out.outputs.web }}
+      sha: ${{ steps.out.outputs.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+      - name: Names
+        run: |
+          [ -n "${{ vars.SITE_URL }}" ] || { echo "::error::Set the SITE_URL repository variable"; exit 1; }
+          {
+            echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}"
+            echo "SHA=$(git rev-parse HEAD)"
+            echo "DBIP_MONTH=$(date -u +%Y-%m)"
+          } >> "$GITHUB_ENV"
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Build once, test those exact images, then publish them.
+      - name: Build the app image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          target: app
+          load: true
+          tags: gaap-app:local
+          build-args: |
+            CODE_VERSION=${{ env.SHA }}
+            VCS_REF=${{ env.SHA }}
+            DBIP_MONTH=${{ env.DBIP_MONTH }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Build the web image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          target: web
+          load: true
+          tags: gaap-web:local
+          build-args: VCS_REF=${{ env.SHA }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Run the stack locked down and smoke test it
+        run: bash scripts/stack-test.sh
+      - name: Vulnerability scan, app image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: gaap-app:local
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: Vulnerability scan, web image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: gaap-web:local
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: Publish the app image
+        id: app
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          target: app
+          push: true
+          tags: |
+            ${{ env.IMAGE }}/app:${{ env.SHA }}
+            ${{ env.IMAGE }}/app:latest
+          build-args: |
+            CODE_VERSION=${{ env.SHA }}
+            VCS_REF=${{ env.SHA }}
+            DBIP_MONTH=${{ env.DBIP_MONTH }}
+          cache-from: type=gha
+          provenance: mode=max
+          sbom: true
+      - name: Publish the web image
+        id: web
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          target: web
+          push: true
+          tags: |
+            ${{ env.IMAGE }}/web:${{ env.SHA }}
+            ${{ env.IMAGE }}/web:latest
+          build-args: VCS_REF=${{ env.SHA }}
+          cache-from: type=gha
+          provenance: mode=max
+          sbom: true
+      - id: out
+        run: |
+          {
+            echo "app=$IMAGE/app@${{ steps.app.outputs.digest }}"
+            echo "web=$IMAGE/web@${{ steps.web.outputs.digest }}"
+            echo "sha=$SHA"
+          } >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: images
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment:
+      name: production
+      url: ${{ vars.SITE_URL }}
+    env:
+      SITE_URL: ${{ vars.SITE_URL }}
+      APP: ${{ needs.images.outputs.app }}
+      WEB: ${{ needs.images.outputs.web }}
+      SHA: ${{ needs.images.outputs.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+
+      - name: SSH access
+        env:
+          KEY: ${{ secrets.VPS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+          HOST: ${{ vars.VPS_HOST }}
+          USER_NAME: ${{ vars.VPS_USER || 'deploy' }}
+          PORT: ${{ vars.VPS_PORT || '22' }}
+        run: |
+          [ -n "$KEY" ] && [ -n "$KNOWN_HOSTS" ] || { echo "::error::Set the VPS_SSH_KEY and VPS_KNOWN_HOSTS secrets"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy
+          chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf 'Host vps\n  HostName %s\n  User %s\n  Port %s\n  IdentityFile ~/.ssh/deploy\n  IdentitiesOnly yes\n  StrictHostKeyChecking yes\n  ConnectTimeout 20\n' \
+            "$HOST" "$USER_NAME" "$PORT" > ~/.ssh/config
+
+      - name: Render the manifests for these images and this domain
+        run: |
+          domain=$(echo "$SITE_URL" | sed -E 's#^https?://([^/]+).*#\1#; s#^www\.##')
+          kubectl kustomize deploy/k8s/overlays/production \
+            | sed -E "s#^(\s+(- )?image: )gaap-app\$#\1$APP#; s#^(\s+(- )?image: )gaap-web\$#\1$WEB#; s#gaap\.example#$domain#g" > rendered.yaml
+          ! grep -nE 'image: gaap-(app|web)$' rendered.yaml || { echo "::error::an image placeholder was not replaced"; exit 1; }
+          grep -nE 'image:|host:|SITE_URL' rendered.yaml
+
+      - name: Roll out
+        id: rollout
+        run: |
+          ssh vps 'kubectl --kubeconfig ~/.kube/config -n gaap apply -f -' < rendered.yaml
+          # shellcheck disable=SC2029 # the resource names are meant to expand here
+          for r in statefulset/postgres deploy/api deploy/publisher deploy/web; do
+            ssh vps "kubectl --kubeconfig ~/.kube/config -n gaap rollout status $r --timeout=300s"
+          done
+
+      # The publisher rebuilds the site when the code changes; the release is live once version.json names this commit.
+      - name: Check the live site
+        id: live
+        run: |
+          for _ in $(seq 1 60); do
+            code=$(curl -fsSL --max-time 15 "${SITE_URL%/}/version.json" | sed -nE 's/.*"code":"([^"]+)".*/\1/p' || true)
+            if [ "$code" = "$SHA" ]; then
+              bash scripts/smoke.sh "$SITE_URL" && exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::$SITE_URL does not serve the new release (version.json code: ${code:-none})"; exit 1
+
+      # Puts the previous images back. Database migrations stay applied, which is why they must be
+      # compatible with the release before them (deploy/README.md).
+      - name: Roll back
+        if: failure() && (steps.rollout.outcome == 'failure' || steps.live.outcome == 'failure')
+        run: |
+          # shellcheck disable=SC2029 # the deployment names are meant to expand here
+          for d in web api publisher; do
+            ssh vps "kubectl --kubeconfig ~/.kube/config -n gaap rollout undo deploy/$d"
+          done
+          # shellcheck disable=SC2029
+          for d in web api publisher; do
+            ssh vps "kubectl --kubeconfig ~/.kube/config -n gaap rollout status deploy/$d --timeout=300s"
+          done

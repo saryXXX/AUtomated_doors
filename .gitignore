@@ -14,3 +14,13 @@ public/media/entrance-reference.png
 *.log
 .DS_Store
 Thumbs.db
+
+# admin backend
+.data/
+dist-admin/
+server/geo/*.mmdb
+server/src/generated/
+render/agent.config.json
+render/.work/
+__pycache__/
+*.pyc

@@ -1,0 +1,12 @@
+# k3s's Traefik: keep the visitor's own address (Local), so the visit counter can place it on the map.
+# Applied once by setup-server.sh.
+apiVersion: helm.cattle.io/v1
+kind: HelmChartConfig
+metadata:
+  name: traefik
+  namespace: kube-system
+spec:
+  valuesContent: |-
+    service:
+      spec:
+        externalTrafficPolicy: Local

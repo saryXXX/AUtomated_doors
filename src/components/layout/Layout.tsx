@@ -4,6 +4,7 @@ import { Navbar } from "../navigation/Navbar";
 import { Footer } from "./Footer";
 import { CartDrawer } from "./CartDrawer";
 import { ScrollTrigger } from "../../lib/motion";
+import { trackView } from "../../lib/track";
 import "./layout.css";
 
 function useRouteScroll() {
@@ -13,6 +14,7 @@ function useRouteScroll() {
   // home intro jumps to the hero on return visits). Skipped on first load,
   // where the browser already starts at the top.
   useLayoutEffect(() => {
+    trackView();
     if (first.current) {
       first.current = false;
       if (!hash) return;

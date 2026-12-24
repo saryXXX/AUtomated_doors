@@ -1,0 +1,62 @@
+# The site, imported by the Caddyfile. Three sources:
+#   /api/*, /admin*, /media/u/*   the API (dashboard, visit counter, uploaded photos and renders)
+#   /media/*                      films and photos baked into this image
+#   everything else               the release the publisher switched live, /site/current
+# Pages are served the way GitHub Pages did: /products -> 308 /products/ -> products/index.html,
+# unknown paths -> 404.html with status 404.
+
+encode zstd gzip
+
+@api path /api/* /admin /admin/* /media/u/*
+handle @api {
+	# Caddy appends the visitor's address to X-Forwarded-For; the API trusts private ranges only.
+	reverse_proxy {$API_UPSTREAM} {
+		header_up -Server
+	}
+}
+
+handle /media/* {
+	root * /static
+	file_server
+}
+
+handle {
+	root * /site/current
+	file_server
+}
+
+handle_errors 404 {
+	root * /site/current
+	rewrite * /404.html
+	file_server
+}
+
+# Security headers. The page loads nothing from other sites, so the policy is strict.
+# style-src needs 'unsafe-inline' for style attributes in the markup; scripts stay 'self' only.
+# The JSON-LD blocks are data, not scripts, so script-src does not apply to them.
+# "?" keeps a policy the API set itself (the dashboard has its own).
+header {
+	Strict-Transport-Security "max-age=31536000; includeSubDomains"
+	X-Content-Type-Options "nosniff"
+	Referrer-Policy "strict-origin-when-cross-origin"
+	Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+	Cross-Origin-Opener-Policy "same-origin"
+	?Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+	-Server
+}
+
+# Caching. Built files carry a content hash in their name, so they never change.
+@hashed path /assets/*
+header @hashed Cache-Control "public, max-age=31536000, immutable"
+
+# Films and photos keep their names between releases: cache a day, then revalidate quietly.
+# Uploads (/media/u/) get their caching from the API.
+@media {
+	path /media/* /favicon.svg
+	not path /media/u/*
+}
+header @media Cache-Control "public, max-age=86400, stale-while-revalidate=604800"
+
+# Pages always revalidate, so a release shows up on the next visit.
+@pages path *.html */ /sitemap.xml /robots.txt /version.json
+header @pages ?Cache-Control "no-cache"

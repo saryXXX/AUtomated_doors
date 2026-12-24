@@ -1,3 +1,4 @@
+import { track } from "../lib/track";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { CartLine, QuoteRequest } from "../types";
@@ -30,14 +31,16 @@ export const useShop = create<ShopState>()(
       compare: [],
       quotes: [],
       cartOpen: false,
-      addToCart: (slug, qty = 1) =>
+      addToCart: (slug, qty = 1) => {
+        track("cart", slug);
         set((s) => {
           const line = s.cart.find((l) => l.slug === slug);
           const cart = line
             ? s.cart.map((l) => (l.slug === slug ? { ...l, qty: clampQty(l.qty + qty) } : l))
             : [...s.cart, { slug, qty: clampQty(qty) }];
           return { cart, cartOpen: true };
-        }),
+        });
+      },
       setQty: (slug, qty) => set((s) => ({ cart: s.cart.map((l) => (l.slug === slug ? { ...l, qty: clampQty(qty) } : l)) })),
       removeFromCart: (slug) => set((s) => ({ cart: s.cart.filter((l) => l.slug !== slug) })),
       clearCart: () => set({ cart: [] }),

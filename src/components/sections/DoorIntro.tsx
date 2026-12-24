@@ -209,7 +209,7 @@ export function DoorIntro() {
               <span>perfected.</span>
             </span>
           </h1>
-          <p>Intelligent automatic door systems designed to connect spaces, elevate experiences, and redefine accessibility.</p>
+          <p>Automatic doors made, installed and maintained by GAAP in Sousse, Tunisia.</p>
           <div className="hero-ctas">
             <Link to="/solutions" className="btn btn-sage">
               Explore our solutions <ArrowRight size={18} aria-hidden="true" />
@@ -224,7 +224,7 @@ export function DoorIntro() {
           <div className="foot-scrim" aria-hidden="true" />
           <div className="wrap intro-foot-row">
             <p className="intro-phrase">
-              <span>Engineering seamless movement.</span>
+              <span>GAAP Portes Automatiques, Sousse.</span>
             </p>
             <span className="intro-hint">Scroll to enter</span>
             <button type="button" className="intro-skip" onClick={skip}>

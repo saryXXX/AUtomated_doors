@@ -1,0 +1,7 @@
+# Production on the k3s server. CI swaps the image placeholders gaap-web and gaap-app for the
+# digests it just built and tested, and replaces gaap.example with the domain from SITE_URL.
+# By hand: kubectl kustomize deploy/k8s/overlays/production | sed ... (see deploy/README.md)
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base

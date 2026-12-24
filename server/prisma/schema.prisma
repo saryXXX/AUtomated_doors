@@ -1,0 +1,354 @@
+// GAAP admin: accounts, catalogue, media, publishing, visits, audit trail.
+// Change this file, then `npm run db:migrate -- --name what-changed` to create a migration.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "ts" // Node runs the TypeScript directly
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  admin
+  editor
+  viewer
+}
+
+enum MediaKind {
+  photo // an uploaded photo
+  spin // drag-to-spin frames, from turntable photos or a Blender render
+  film // a Blender video of a product's 3D door
+  clip // a Blender video of an uploaded photo's camera move
+}
+
+enum MediaStatus {
+  queued
+  processing
+  ready
+  failed
+}
+
+enum JobStatus {
+  queued
+  running
+  done
+  failed
+}
+
+enum PublishStatus {
+  queued
+  building
+  live
+  failed
+}
+
+enum RenderKind {
+  spin // a product's parametric 3D door: a full turn with the door opening and closing
+  clip // an uploaded photo given a camera move
+}
+
+enum RenderStatus {
+  queued
+  rendering
+  done
+  failed
+  cancelled
+}
+
+enum EventKind {
+  view
+  quote
+  cart
+  spin
+}
+
+enum Device {
+  phone
+  tablet
+  desktop
+}
+
+enum RequestKind {
+  quote
+  contact
+}
+
+enum RequestStatus {
+  new
+  in_progress
+  replied
+  won
+  lost
+  spam
+}
+
+enum RequestEventType {
+  received
+  note
+  reply
+  status
+  assign
+}
+
+enum MailStatus {
+  queued
+  sent
+  failed
+}
+
+model User {
+  id                 String    @id @default(uuid(7)) @db.Uuid
+  email              String    @unique
+  name               String
+  role               Role
+  passwordHash       String    @map("password_hash")
+  mustChangePassword Boolean   @default(true) @map("must_change_password")
+  /// Encrypted with APP_KEY (src/lib/crypto.ts).
+  totpSecret         Bytes?    @map("totp_secret")
+  totpEnabled        Boolean   @default(false) @map("totp_enabled")
+  /// The last accepted 30-second step: a code works once.
+  totpLastStep       Int       @default(0) @map("totp_last_step")
+  failedLogins       Int       @default(0) @map("failed_logins")
+  lockedUntil        DateTime? @map("locked_until") @db.Timestamptz
+  disabled           Boolean   @default(false)
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  lastLoginAt        DateTime? @map("last_login_at") @db.Timestamptz
+
+  sessions  Session[]
+  products  Product[]
+  media     MediaAsset[]
+  publishes Publish[]
+  audit     AuditEntry[]
+  renders   RenderJob[]
+  agents    RenderAgent[]
+  assigned  Request[]      @relation("RequestAssignee")
+  requestEvents RequestEvent[] @relation("RequestEventAuthor")
+
+  @@map("users")
+}
+
+model Session {
+  /// SHA-256 of the cookie token. The token itself is never stored.
+  id         Bytes    @id
+  userId     String   @map("user_id") @db.Uuid
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mfaPassed  Boolean  @default(false) @map("mfa_passed")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
+  lastSeenAt DateTime @default(now()) @map("last_seen_at") @db.Timestamptz
+  expiresAt  DateTime @map("expires_at") @db.Timestamptz
+  userAgent  String?  @map("user_agent")
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model Product {
+  slug        String       @id
+  position    Int
+  /// The product as the site reads it; validated by src/catalogue.ts.
+  data        Json
+  updatedAt   DateTime     @default(now()) @map("updated_at") @db.Timestamptz
+  updatedById String?      @map("updated_by") @db.Uuid
+  updatedBy   User?        @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+  media       MediaAsset[]
+  renders     RenderJob[]
+
+  @@map("products")
+}
+
+model MediaAsset {
+  id          String      @id @default(uuid(7)) @db.Uuid
+  kind        MediaKind
+  status      MediaStatus @default(queued)
+  productSlug String?     @map("product_slug")
+  product     Product?    @relation(fields: [productSlug], references: [slug], onDelete: SetNull, onUpdate: Cascade)
+  meta        Json        @default("{}")
+  error       String?
+  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz
+  createdById String?     @map("created_by") @db.Uuid
+  createdBy   User?       @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([productSlug])
+  @@map("media_assets")
+}
+
+/// Background work, claimed with FOR UPDATE SKIP LOCKED (src/jobs.ts).
+model Job {
+  id        Int       @id @default(autoincrement())
+  kind      String
+  payload   Json
+  status    JobStatus @default(queued)
+  attempts  Int       @default(0)
+  runAfter  DateTime  @default(now()) @map("run_after") @db.Timestamptz
+  lockedAt  DateTime? @map("locked_at") @db.Timestamptz
+  error     String?
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  @@map("jobs")
+}
+
+model Publish {
+  id            Int           @id @default(autoincrement())
+  status        PublishStatus @default(queued)
+  reason        String
+  requestedById String?       @map("requested_by") @db.Uuid
+  requestedBy   User?         @relation(fields: [requestedById], references: [id], onDelete: SetNull)
+  requestedAt   DateTime      @default(now()) @map("requested_at") @db.Timestamptz
+  startedAt     DateTime?     @map("started_at") @db.Timestamptz
+  finishedAt    DateTime?     @map("finished_at") @db.Timestamptz
+  codeVersion   String?       @map("code_version")
+  contentHash   String?       @map("content_hash")
+  release       String?
+  log           String?
+
+  @@map("publishes")
+}
+
+/// Visits. No IP address, no cookie: `visitor` is a hash of IP + browser with a salt that changes
+/// every day and is then deleted, so a visitor is counted once a day but never followed.
+model Event {
+  id       BigInt    @id @default(autoincrement())
+  ts       DateTime  @default(now()) @db.Timestamptz
+  kind     EventKind
+  path     String
+  product  String?
+  category String?
+  referrer String?
+  country  String?
+  region   String?
+  city     String?
+  device   Device?
+  visitor  Bytes
+
+  @@index([ts])
+  @@index([product, ts])
+  @@map("events")
+}
+
+model DailySalt {
+  day  DateTime @id @db.Date
+  salt Bytes
+
+  @@map("daily_salts")
+}
+
+model AuditEntry {
+  id     Int      @id @default(autoincrement())
+  ts     DateTime @default(now()) @db.Timestamptz
+  userId String?  @map("user_id") @db.Uuid
+  user   User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action String
+  target String?
+  detail Json?
+
+  @@index([ts(sort: Desc)])
+  @@map("audit_log")
+}
+
+/// A PC with Blender and a graphics card that renders for the site. It signs in with a token
+/// (only its SHA-256 is stored) and can only take render jobs and hand in results.
+model RenderAgent {
+  id          String      @id @default(uuid(7)) @db.Uuid
+  name        String
+  tokenHash   Bytes       @unique @map("token_hash")
+  disabled    Boolean     @default(false)
+  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz
+  lastSeenAt  DateTime?   @map("last_seen_at") @db.Timestamptz
+  /// Blender version and graphics card, as the agent reports them.
+  info        Json?
+  createdById String?     @map("created_by") @db.Uuid
+  createdBy   User?       @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  jobs        RenderJob[]
+
+  @@map("render_agents")
+}
+
+model RenderJob {
+  id          Int          @id @default(autoincrement())
+  kind        RenderKind
+  status      RenderStatus @default(queued)
+  productSlug String?      @map("product_slug")
+  product     Product?     @relation(fields: [productSlug], references: [slug], onDelete: SetNull, onUpdate: Cascade)
+  /// spin: the door parameters. clip: the photo asset and motion.
+  input       Json
+  /// What was produced: media paths, frame count, duration.
+  output      Json?
+  progress    Int          @default(0)
+  agentId     String?      @map("agent_id") @db.Uuid
+  agent       RenderAgent? @relation(fields: [agentId], references: [id], onDelete: SetNull)
+  attempts    Int          @default(0)
+  error       String?
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  claimedAt   DateTime?    @map("claimed_at") @db.Timestamptz
+  heartbeatAt DateTime?    @map("heartbeat_at") @db.Timestamptz
+  finishedAt  DateTime?    @map("finished_at") @db.Timestamptz
+  createdById String?      @map("created_by") @db.Uuid
+  createdBy   User?        @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([status, id])
+  @@map("render_jobs")
+}
+
+/// A quote or contact request sent from the site. Personal data: only editors and admins see it.
+model Request {
+  id           String        @id @default(uuid(7)) @db.Uuid
+  /// What the visitor and the team quote to each other, e.g. GAAP-7K3M9P.
+  ref          String        @unique
+  kind         RequestKind
+  status       RequestStatus @default(new)
+  /// The language the visitor wrote in; replies go out in it.
+  locale       String        @default("en")
+  name         String
+  company      String?
+  email        String
+  phone        String?
+  location     String?
+  category     String?
+  requirements String?
+  message      String?
+  /// [{ slug, name, qty }] as sent, with product names as they were then.
+  items        Json          @default("[]")
+  /// Every product the request names: cart items and the product page it started from.
+  products     String[]
+  sourcePath   String?       @map("source_path")
+  country      String?
+  region       String?
+  city         String?
+  device       Device?
+  /// The visit counter's daily visitor code, to show what this visitor looked at before asking.
+  visitor      Bytes?
+  assigneeId   String?       @map("assignee_id") @db.Uuid
+  assignee     User?         @relation("RequestAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  firstReplyAt DateTime?     @map("first_reply_at") @db.Timestamptz
+  closedAt     DateTime?     @map("closed_at") @db.Timestamptz
+  events       RequestEvent[]
+
+  @@index([createdAt(sort: Desc)])
+  @@index([status, createdAt])
+  @@index([email])
+  @@map("requests")
+}
+
+/// The history of a request: received, notes, replies (with their email state), status and assignment changes.
+model RequestEvent {
+  id        Int              @id @default(autoincrement())
+  requestId String           @map("request_id") @db.Uuid
+  request   Request          @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  type      RequestEventType
+  authorId  String?          @map("author_id") @db.Uuid
+  author    User?            @relation("RequestEventAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  body      String?
+  data      Json?
+  mail      MailStatus?
+  mailError String?          @map("mail_error")
+  createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([requestId, id])
+  @@map("request_events")
+}

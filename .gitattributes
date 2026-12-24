@@ -1,0 +1,7 @@
+# Server scripts and configs run on Linux: keep Unix line endings whatever the checkout machine.
+*.sh      text eol=lf
+*.caddy   text eol=lf
+Caddyfile text eol=lf
+*.yml     text eol=lf
+*.yaml    text eol=lf
+Dockerfile text eol=lf

@@ -28,7 +28,7 @@ export default function Products() {
   const mode = (params.get("buy") as PurchaseMode | null) ?? null;
   const sort = (params.get("sort") as Sort | null) ?? "relevance";
   const compareCount = useShop((s) => s.compare.length);
-  useTitle(q ? `Search: ${q}` : "Products");
+  useTitle(q ? `Search: ${q}` : "Automatic doors, operators and sensors");
   const grid = useRef<HTMLUListElement>(null);
   const before = useRef<Flip.FlipState | null>(null);
   const moves = () => !window.matchMedia(MQ.reduced).matches;

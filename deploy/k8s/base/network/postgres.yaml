@@ -1,0 +1,20 @@
+# Only the API (and its migrations), the publisher and the backup job may connect. The database connects to nothing.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: postgres
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: gaap-postgres
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values: [gaap-api, gaap-publisher, gaap-backup]
+      ports:
+        - port: postgres
+  egress: []

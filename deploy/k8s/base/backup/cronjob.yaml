@@ -1,0 +1,64 @@
+# A database dump every night, kept 14 days on the backups volume.
+# Restore: pg_restore --clean --if-exists -h postgres -U gaap -d gaap /backups/gaap-YYYYMMDD-HHMM.dump
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: db-backup
+spec:
+  schedule: "30 2 * * *"
+  timeZone: Africa/Tunis
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 1800
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: gaap-backup
+        spec:
+          restartPolicy: OnFailure
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 70
+            runAsGroup: 70
+            fsGroup: 70
+            fsGroupChangePolicy: OnRootMismatch
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: dump
+              image: postgres:18-alpine
+              command:
+                - sh
+                - -c
+                - |
+                  set -eu
+                  f=/backups/gaap-$(date +%Y%m%d-%H%M).dump
+                  pg_dump -h postgres -U gaap -d gaap --format=custom --file="$f.part"
+                  mv "$f.part" "$f"
+                  find /backups -name 'gaap-*.dump' -mtime +13 -delete
+                  ls -lh /backups
+              env:
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef: { name: gaap-db, key: password }
+              resources:
+                requests: { cpu: 50m, memory: 64Mi }
+                limits: { memory: 256Mi }
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              volumeMounts:
+                - { name: backups, mountPath: /backups }
+                - { name: tmp, mountPath: /tmp }
+          volumes:
+            - name: backups
+              persistentVolumeClaim: { claimName: backups }
+            - { name: tmp, emptyDir: { sizeLimit: 64Mi } }

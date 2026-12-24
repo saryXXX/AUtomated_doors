@@ -6,6 +6,8 @@ import { categoryById } from "../data/categories";
 import { industryById } from "../data/industries";
 import { DoorDrawing } from "../components/products/DoorDrawing";
 import { ProductVisual } from "../components/products/ProductVisual";
+import { LoopVideo, MotionPhoto } from "../components/products/ProductMedia";
+import { asset } from "../lib/asset";
 import { PriceTag, ProductCard } from "../components/products/ProductCard";
 import { QtyStepper } from "../components/ui/QtyStepper";
 import { DemoNotice } from "../components/layout/Layout";
@@ -14,14 +16,26 @@ import { useTitle } from "../hooks/useTitle";
 import NotFound from "./NotFound";
 import type { Product } from "../types";
 
-type View = { key: string; label: string; render: (thumb?: boolean) => React.ReactNode };
+type View = { key: string; label: string; render: (thumb?: boolean, active?: boolean) => React.ReactNode };
 
 function Gallery({ product }: { product: Product }) {
   const views: View[] = [
+    ...(product.film
+      ? [{
+          key: "film",
+          label: "3D turntable film",
+          render: (thumb = false, active = false) =>
+            thumb ? <img src={asset(product.film!.poster)} alt="" className="h-full w-full object-cover" width={product.film!.width} height={product.film!.height} loading="lazy" />
+              : <LoopVideo video={product.film!} active={active} label={`${product.name}, turning while the door opens and closes`} />,
+        }]
+      : []),
     ...(product.photos ?? []).map((ph, i) => ({
       key: `photo-${i}`,
       label: ph.alt,
-      render: () => <img src={ph.src} alt={ph.alt} className="h-full w-full object-cover" width={1200} height={900} />,
+      render: (thumb = false, active = false) =>
+        thumb ? <img src={asset(ph.src)} alt="" className="h-full w-full object-cover" width={ph.width ?? 1200} height={ph.height ?? 900} loading="lazy" />
+          : ph.clip ? <LoopVideo video={ph.clip} active={active} label={ph.alt} />
+          : <MotionPhoto photo={ph} active={active} sizes="(min-width: 1024px) 52vw, 92vw" eager={i === 0} />,
     })),
     ...(product.photos?.length ? [] : [{ key: "render", label: "Illustrative render", render: (thumb = false) => <ProductVisual product={product} sizes={thumb ? "96px" : "(min-width: 1024px) 52vw, 92vw"} eager /> }]),
     { key: "elevation", label: "Elevation drawing", render: () => <DoorDrawing kind={product.drawing} title={`${product.name}, elevation drawing`} className="h-full w-full p-[6%]" /> },
@@ -37,7 +51,7 @@ function Gallery({ product }: { product: Product }) {
       <div className="relative aspect-[4/3] overflow-hidden rounded-sm border border-line bg-surface">
         {views.map((v, i) => (
           <div key={v.key} className={`absolute inset-0 transition-[opacity,transform] duration-300 ease-[var(--ease-out-soft)] ${i === active ? "opacity-100" : "pointer-events-none scale-[0.985] opacity-0"}`} aria-hidden={i !== active}>
-            {v.render()}
+            {v.render(false, i === active)}
           </div>
         ))}
       </div>

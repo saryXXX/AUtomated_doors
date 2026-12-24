@@ -2,19 +2,33 @@
  * Company facts. PRODUCTION CONTENT ONLY.
  * Every null field is unknown and is hidden in the UI until filled in.
  * Do not put invented values here (see .claude/rules/01-design-floor.md).
+ *
+ * Sources (public listings, Dec 2026, to be confirmed by GAAP): the company's Facebook page
+ * "GAAP Portes Automatiques | Sousse" (facebook.com/GAAP.DOORS), Ween.tn and Barka.tn.
+ * Only facts given by at least two of them are used. Not used because the listings disagree
+ * or only one gives them: the exact map position, opening hours, a second mobile number.
  */
 export const company = {
-  /** Working wordmark until the real brand name and logo are supplied. */
-  name: "Automatic Entrance Systems",
-  shortName: "AES",
-  isPlaceholderName: true,
-  /** From the client brief: what the company does. */
-  description: "Sale, installation and maintenance of automatic door systems for retail, healthcare, hospitality, transport, offices and industry.",
+  /** The brand as the company signs it. */
+  name: "GAAP",
+  /** The public trading name, used in page titles and search results. */
+  fullName: "GAAP Portes Automatiques",
+  /** As registered in the Ween.tn listing. */
+  legalName: "General Agencement et Amenagement Professionel",
+  shortName: "GAAP",
+  /** Follows the name in the home page title. */
+  tagline: "Automatic doors in Sousse, Tunisia",
+  isPlaceholderName: false,
+  /** Facebook: "Fabrication, Ventes & installation des portes automatiques"; maintenance from the client brief. */
+  description: "Manufacture, sale, installation and maintenance of automatic doors in Sousse, Tunisia, for retail, healthcare, hospitality, transport, offices and industry.",
   email: null as string | null,
-  phone: null as string | null,
-  address: null as string | null,
+  phone: "+216 73 320 125",
+  address: "Zone Industrielle Sidi Abdelhamid, 4000 Sousse, Tunisia",
+  /** The same address in parts, for search engines. */
+  postal: { street: "Zone Industrielle Sidi Abdelhamid", postalCode: "4000", locality: "Sousse", country: "TN" },
   hours: null as string | null,
-  social: [] as { label: string; href: string }[],
+  social: [{ label: "Facebook", href: "https://www.facebook.com/GAAP.DOORS/" }] as { label: string; href: string }[],
+  /** Demo catalogue prices are in euros until the real price list (in dinars, if so) is supplied. */
   currency: "EUR",
   locale: "en-GB",
 };

@@ -16,6 +16,8 @@ concurrency:
 
 jobs:
   build:
+    # The github.io preview stops updating once the VPS is set up (repository variable VPS_HOST).
+    if: vars.VPS_HOST == ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -28,6 +30,10 @@ jobs:
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
           # The public address, for canonical links, link previews and the sitemap.
+          SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+      - run: npm run check
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
           SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
       - uses: actions/upload-pages-artifact@v3
         with:

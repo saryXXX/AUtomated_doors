@@ -1,4 +1,6 @@
 import { asset } from "../lib/asset";
+import { productBySlug } from "./products";
+import type { Video } from "../types";
 /**
  * Image and film manifest. Everything here is a computer-generated render made for
  * this site (scrollcraft/builds/home/render). None of it shows a real installation.
@@ -30,7 +32,15 @@ const SPIN_OF: Record<string, string> = {
   "sliding-door-operator": "operators",
   "radar-motion-sensor": "access-sensors",
 };
-export const productSpin = (slug: string, size: "d" | "m") => spin(SPIN_OF[slug] ?? slug, size);
+/** A product's turntable: its own Blender render when one was made in the dashboard, else its family's. */
+export const productSpin = (slug: string, size: "d" | "m") => {
+  const own = productBySlug[slug]?.spin;
+  if (own) return { dir: asset(`${own.dir}/${size}`), still: asset(`${own.dir}/${size}/000.webp`), edge: asset(own.edge), count: own.count };
+  return { ...spin(SPIN_OF[slug] ?? slug, size), count: SPIN_FRAMES };
+};
+
+/** Site paths of a rendered video, resolved against the address the site is served from. */
+export const videoSources = (v: Video) => ({ mp4: asset(v.mp4), webm: asset(v.webm), poster: asset(v.poster) });
 
 /** Studio render of a product, by slug. */
 export const productRender = (slug: string) => ({

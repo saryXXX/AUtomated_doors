@@ -1,0 +1,51 @@
+# Builds the site when someone presses Publish, and on start when the site code changed.
+# Exactly one copy: Recreate stops the old one (after it finishes a build in progress) before the new one starts.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: publisher
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: {}
+  template:
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000 # "node" in the image
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      terminationGracePeriodSeconds: 180
+      containers:
+        - name: publisher
+          image: gaap-app # replaced by CI with the exact image digest
+          command: [node, src/publisher.ts]
+          envFrom:
+            - secretRef: { name: gaap-app }
+            - configMapRef: { name: gaap-config }
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { memory: 1Gi } # a site build peaks near 460 MiB
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - { name: site, mountPath: /site }
+            - { name: media, mountPath: /media, readOnly: true } # the build checks uploaded media exists
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: site
+          persistentVolumeClaim: { claimName: site }
+        - name: media
+          persistentVolumeClaim: { claimName: media, readOnly: true }
+        - { name: tmp, emptyDir: { sizeLimit: 512Mi } }

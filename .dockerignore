@@ -1,0 +1,24 @@
+# Only what the build needs goes into the image build.
+**/node_modules
+dist
+.git
+.github
+.claude
+scrollcraft
+deploy/k8s
+deploy/server
+deploy/README.md
+*.md
+.env
+.env.*
+*.log
+Dockerfile
+compose.yaml
+.dockerignore
+dist-admin
+.data
+render
+server/geo
+server/src/generated
+admin/node_modules
+to-do.md

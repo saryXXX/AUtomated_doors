@@ -33,6 +33,51 @@ export interface Category {
 /** standard: fixed price, add to cart. quote: configured system, request a quote. */
 export type PurchaseMode = "standard" | "quote";
 
+/** A video rendered by Blender, in two formats so every browser plays one. Paths are relative to the site root. */
+export interface Video {
+  asset: string;
+  mp4: string;
+  webm: string;
+  poster: string;
+  width: number;
+  height: number;
+  seconds: number;
+}
+
+/** How a photo moves on the page: toward its focal point, across it, out from it, or not at all. */
+export type PhotoMotion = "push-in" | "drift" | "reveal" | "still";
+
+export interface Photo {
+  /** Default size (path relative to the site root). */
+  src: string;
+  alt: string;
+  srcSet?: string;
+  width?: number;
+  height?: number;
+  /** Where the subject is, 0..1 from the top left. */
+  focal?: { x: number; y: number };
+  motion?: PhotoMotion;
+  /** Camera-move clip rendered from this photo. */
+  clip?: Video;
+}
+
+export interface Spin {
+  asset: string;
+  /** Holds d/000.webp... (desktop) and m/000.webp... (phone). */
+  dir: string;
+  count: number;
+  edge: string;
+}
+
+export interface DoorModel {
+  type: "sliding" | "telescopic" | "hermetic" | "swing" | "revolving" | "industrial";
+  widthMm: number;
+  heightMm: number;
+  finish: string;
+  glazing: string;
+  marking: boolean;
+}
+
 export interface Spec {
   label: string;
   value: string;
@@ -48,8 +93,14 @@ export interface Product {
   summary: string;
   description: string;
   drawing: DrawingKind;
-  /** Optional real photographs. The studio render is used when none exist. */
-  photos?: { src: string; alt: string }[];
+  /** Real photographs, uploaded in the dashboard. The studio render is used when none exist. */
+  photos?: Photo[];
+  /** Turntable frames rendered in Blender from `door`. Without one, the family's studio turntable is used. */
+  spin?: Spin;
+  /** The 3D door settings the turntable was rendered from. */
+  door?: DoorModel;
+  /** Blender film: one full turn while the door opens and closes. Loops. */
+  film?: Video;
   specs: Spec[];
   industries: IndustryId[];
   /** Sample data for layout. Must be replaced before launch. */
@@ -101,4 +152,6 @@ export interface QuoteRequest {
   requirements: string;
   message: string;
   items: CartLine[];
+  /** The server's reference, when the request reached GAAP. */
+  ref?: string;
 }

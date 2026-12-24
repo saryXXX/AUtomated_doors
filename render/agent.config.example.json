@@ -1,0 +1,5 @@
+{
+  "server": "https://gaap.example",
+  "token": "paste the token shown when the agent was added under Render agents",
+  "samples": 64
+}

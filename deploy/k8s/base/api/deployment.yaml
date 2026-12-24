@@ -1,0 +1,85 @@
+# The admin API. Database migrations run first, in an init container from the same image:
+# a release whose migration fails never starts, and the running copy keeps serving.
+# Migrations must stay compatible with the release before them (add, then remove later), so a rollback works.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels: {}
+  template:
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000 # "node" in the image
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      terminationGracePeriodSeconds: 30
+      initContainers:
+        - name: migrate
+          image: gaap-app
+          command: [node_modules/.bin/prisma, migrate, deploy]
+          envFrom:
+            - secretRef: { name: gaap-app }
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits: { memory: 512Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+      containers:
+        - name: api
+          image: gaap-app # replaced by CI with the exact image digest
+          ports:
+            - name: http
+              containerPort: 8787
+          envFrom:
+            - secretRef: { name: gaap-app } # DATABASE_URL, APP_KEY
+            - configMapRef: { name: gaap-config }
+          startupProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:
+            httpGet: { path: /readyz, port: http } # also checks the database
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 20
+            failureThreshold: 3
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 5
+          resources:
+            requests: { cpu: 50m, memory: 192Mi }
+            limits: { memory: 1Gi } # photo processing
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - { name: media, mountPath: /media }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: media
+          persistentVolumeClaim: { claimName: media }
+        - { name: tmp, emptyDir: { sizeLimit: 512Mi } }

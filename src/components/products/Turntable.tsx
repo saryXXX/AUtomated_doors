@@ -1,7 +1,8 @@
 import { useEffect, useRef } from "react";
 import { gsap, useGSAP, MQ } from "../../lib/motion";
 import { FrameSequence, pad3, savesData } from "../../lib/frameSequence";
-import { productSpin, SPIN_FRAMES } from "../../data/media";
+import { productSpin } from "../../data/media";
+import { track } from "../../lib/track";
 import "./turntable.css";
 
 /** A turn that several turntables follow, so products can be compared at the same angle. 1 is one full turn. */
@@ -40,7 +41,7 @@ export function Turntable({
   const root = useRef<HTMLDivElement>(null);
   const own = useRef<TurnSync>(sync ?? makeSync(target ?? 0));
   const turnTo = useRef<(t: number) => void>(() => {});
-  const { dir, still: poster } = productSpin(slug, size);
+  const { dir, still: poster, count } = productSpin(slug, size);
 
   useGSAP(
     () => {
@@ -50,7 +51,7 @@ export function Turntable({
       const seq = new FrameSequence({
         canvas: el.querySelector("canvas")!,
         src: (i) => `${dir}/${pad3(i)}.webp`,
-        count: SPIN_FRAMES,
+        count,
         window: 14,
         loop: true,
         onFirstDraw: () => {
@@ -79,6 +80,7 @@ export function Turntable({
       const down = (e: PointerEvent) => {
         if (e.button) return;
         id = e.pointerId;
+        track("spin", slug);
         S.rest = Infinity;
         x0 = e.clientX;
         from = S.turn;
@@ -117,7 +119,7 @@ export function Turntable({
         el.classList.remove("has-film");
       };
     },
-    { dependencies: [dir], scope: root },
+    { dependencies: [dir, count], scope: root },
   );
 
   useEffect(() => {
