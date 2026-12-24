@@ -32,7 +32,7 @@ x-app: &app
 services:
   db:
     <<: *hardened
-    image: postgres:18-alpine
+    image: postgres:19-alpine
     environment:
       POSTGRES_USER: gaap
       POSTGRES_DB: gaap
