@@ -49,9 +49,9 @@ jobs:
     steps:
       - id: deployment
         continue-on-error: true
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
       - if: steps.deployment.outcome == 'failure'
         run: sleep 30
       - id: retry
         if: steps.deployment.outcome == 'failure'
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
