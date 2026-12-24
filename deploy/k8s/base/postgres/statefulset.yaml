@@ -24,7 +24,7 @@ spec:
       terminationGracePeriodSeconds: 60 # time for a clean shutdown
       containers:
         - name: postgres
-          image: postgres:18-alpine
+          image: postgres:19-alpine
           ports:
             - name: postgres
               containerPort: 5432
