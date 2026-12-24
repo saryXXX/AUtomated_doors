@@ -15,6 +15,7 @@ import statsRoutes from "./routes/stats.ts";
 import renderRoutes from "./routes/render.ts";
 import requestRoutes from "./routes/requests.ts";
 import { prisma } from "./db.ts";
+import { frenchMessages } from "./lib/say.ts";
 
 const ADMIN_CSP = [
   "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:",
@@ -37,6 +38,15 @@ export async function buildApp() {
     if (!req.url.startsWith("/api/")) return;
     if (!sameOrigin(req)) return reply.code(403).send({ error: "Blocked: not sent from the admin app." });
     await loadUser(req);
+  });
+  // Messages in the asker's language: the dashboard says x-gaap-lang, the site's forms say locale.
+  // Works on a copy, so no cached object is ever changed.
+  app.addHook("preSerialization", async (req, _reply, payload) => {
+    const fr = req.headers["x-gaap-lang"] === "fr" || (req.body as { locale?: unknown } | undefined)?.locale === "fr";
+    if (!fr || !payload || typeof payload !== "object") return payload;
+    const copy = JSON.parse(JSON.stringify(payload));
+    frenchMessages(copy);
+    return copy;
   });
   app.addHook("onSend", async (req, reply) => {
     reply.header("x-content-type-options", "nosniff").header("referrer-policy", "same-origin").header("x-robots-tag", "noindex, nofollow");

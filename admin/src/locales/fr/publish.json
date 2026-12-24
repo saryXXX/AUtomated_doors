@@ -1,0 +1,27 @@
+{
+  "title": "Publier",
+  "intro": "Génère le site à partir des produits enregistrés et le met en ligne en une seule étape. Si la génération ou ses vérifications échouent, le site actuel reste inchangé.",
+  "notStarted": "Publication non lancée.",
+  "busy": "Publication en cours",
+  "now": "Publier maintenant",
+  "waiting": "En attente de mise en ligne",
+  "liveSince": "En ligne depuis le {{when}}.",
+  "liveNever": "Jamais publié.",
+  "changed": "modifié le {{when}}",
+  "allLive": "Tout ce qui est enregistré est en ligne.",
+  "recent": "Publications récentes",
+  "col": {
+    "started": "Lancée le",
+    "status": "Statut",
+    "by": "Par",
+    "finished": "Terminée le"
+  },
+  "status": {
+    "queued": "En attente",
+    "building": "Génération en cours",
+    "live": "En ligne",
+    "failed": "Échec"
+  },
+  "log": "Détail de l’erreur",
+  "automatic": "Automatique"
+}

@@ -1,0 +1,110 @@
+{
+  "title": "Visites",
+  "intro": "Comptées sur le propre serveur de GAAP, sans cookies. Les jours suivent l’heure de Tunisie.",
+  "notCounted": "Non comptés\u00a0: les robots, les navigateurs automatisés et tout navigateur connecté à ce tableau de bord, y compris celui-ci. Pour voir votre propre visite, ouvrez le site dans une fenêtre de navigation privée.",
+  "period": "Période",
+  "presets": { "7": "7 jours", "30": "30 jours", "90": "90 jours", "365": "12 mois" },
+  "export": "Exporter en CSV",
+  "updating": "Mise à jour",
+  "loading": "Chargement",
+  "kpi": {
+    "visitors": "Visiteurs",
+    "views": "Pages vues",
+    "productViews": "Fiches produit vues",
+    "quotes": "Demandes de devis",
+    "carts": "Ajouts au panier",
+    "spins": "Portes tournées à la main"
+  },
+  "compare": "Évolution par rapport aux {{days}} jours précédents.",
+  "daily": "Visiteurs et pages vues par jour",
+  "col": {
+    "day": "Jour",
+    "visitors": "Visiteurs",
+    "views": "Pages vues",
+    "product": "Produit",
+    "category": "Catégorie",
+    "viewsShort": "Vues",
+    "turned": "Tournées",
+    "cart": "Panier",
+    "quotes": "Devis",
+    "country": "Pays",
+    "governorate": "Gouvernorat",
+    "site": "Site",
+    "device": "Appareil",
+    "page": "Page",
+    "quoteRequests": "Demandes de devis",
+    "messages": "Messages",
+    "requests": "Demandes",
+    "pageVisitors": "Visiteurs de la fiche",
+    "per100": "Demandes pour 100 visiteurs",
+    "place": "Lieu",
+    "status": "Statut"
+  },
+  "detail": {
+    "views": "vues",
+    "visitors": "visiteurs",
+    "turned": "tournées à la main",
+    "quoteRequests": "demandes de devis",
+    "openedPage": "personnes ont ouvert la fiche",
+    "per100": "demandes pour 100 visiteurs"
+  },
+  "products": { "title": "Produits les plus consultés", "note": "Pages vues de chaque fiche produit" },
+  "categories": { "title": "Catégories les plus consultées", "note": "Pages vues des fiches produit et des catégories" },
+  "countries": { "title": "Visiteurs par pays", "note": "Tunisie et étranger" },
+  "tunisia": {
+    "title": "Visiteurs en Tunisie",
+    "note": "Par gouvernorat",
+    "empty": "Aucun visiteur de Tunisie avec un gouvernorat connu sur cette période."
+  },
+  "referrers": {
+    "title": "D’où viennent les visiteurs",
+    "note": "Le site qui a renvoyé vers GAAP, pour les visites qui n’ont pas commencé ici",
+    "empty": "Aucune visite depuis d’autres sites sur cette période."
+  },
+  "devices": {
+    "title": "Appareils",
+    "note": "Selon la largeur d’écran",
+    "cities": "Villes",
+    "phone": "Téléphone",
+    "desktop": "Ordinateur",
+    "tablet": "Tablette",
+    "unknown": "Inconnu"
+  },
+  "pages": "Pages les plus vues",
+  "sources": "Les lieux sont déduits de l’adresse réseau du visiteur, avec IP to City Lite de DB-IP (CC BY 4.0, db-ip.com). Ils sont approximatifs. Limites des gouvernorats\u00a0: geoBoundaries (CC BY 4.0).",
+  "duration": { "none": "Aucune pour l’instant", "min": "{{n}} min", "h": "{{n}} h", "days": "{{n}} jours" },
+  "rq": {
+    "title": "Demandes de devis et messages",
+    "intro": "Envoyés depuis les formulaires du site. Les indésirables sont exclus de tous les chiffres, sauf de leur propre total.",
+    "kpi": {
+      "requests": "Demandes",
+      "quotes": "Demandes de devis",
+      "messages": "Messages",
+      "answered": "Répondues",
+      "median": "Première réponse (médiane)",
+      "won": "Gagnées"
+    },
+    "compare": "Évolution par rapport aux {{days}} jours précédents. {{lost}} perdues, {{spam}} classées indésirables.",
+    "daily": { "title": "Demandes par jour", "empty": "Aucune demande sur cette période pour l’instant." },
+    "products": {
+      "title": "Produits demandés",
+      "note": "Demandes de devis citant chaque produit, à côté des personnes qui ont ouvert sa fiche",
+      "empty": "Aucune demande de devis n’a cité de produit sur cette période."
+    },
+    "categories": {
+      "title": "Catégories demandées",
+      "note": "La catégorie choisie dans le formulaire de devis",
+      "empty": "Aucune demande de devis sur cette période."
+    },
+    "places": {
+      "title": "D’où viennent les demandes",
+      "note": "Approximatif, d’après l’adresse réseau",
+      "empty": "Aucune demande sur cette période."
+    },
+    "statuses": {
+      "title": "Où en sont-elles",
+      "note": "Demandes de cette période, selon leur statut actuel",
+      "empty": "Aucune demande sur cette période."
+    }
+  }
+}

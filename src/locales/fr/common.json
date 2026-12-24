@@ -1,0 +1,90 @@
+{
+  "nav": {
+    "home": "Accueil",
+    "products": "Produits",
+    "solutions": "Solutions",
+    "industries": "Secteurs",
+    "about": "À propos",
+    "contact": "Contact",
+    "mainLabel": "Principale",
+    "mobileLabel": "Mobile",
+    "menu": "Menu",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu"
+  },
+  "cta": {
+    "quote": "Demander un devis",
+    "contactExperts": "Contacter nos experts",
+    "browseProducts": "Voir les produits",
+    "addToCart": "Ajouter au panier"
+  },
+  "shop": {
+    "cart": "Panier",
+    "wishlist": "Favoris",
+    "compare": "Comparer",
+    "search": "Rechercher",
+    "priceOnQuote": "Sur devis",
+    "orderDirect": "Commande directe"
+  },
+  "demo": {
+    "title": "Catalogue de démonstration.",
+    "body": "Les produits, caractéristiques et prix sont des données d’exemple pour la mise en page et les essais, pas des offres réelles."
+  },
+  "lang": {
+    "switchTo": "English",
+    "switchLabel": "Read this page in English"
+  },
+  "close": "Fermer",
+  "skipToContent": "Aller au contenu",
+  "menu": {
+    "products": {
+      "line": "Systèmes de portes, opérateurs et capteurs.",
+      "all": "Découvrir nos produits"
+    },
+    "solutions": {
+      "line": "Partez de ce que l’entrée doit accomplir."
+    },
+    "industries": {
+      "line": "Chaque bâtiment attend autre chose de son entrée.",
+      "all": "Tous les secteurs"
+    },
+    "about": {
+      "line": "Notre métier, de la première visite technique à la maintenance planifiée."
+    },
+    "contact": {
+      "line": "Une question sur une porte, un chantier ou une intervention."
+    }
+  },
+  "search": {
+    "label": "Rechercher des produits",
+    "placeholder": "Portes, opérateurs, capteurs…",
+    "close": "Fermer la recherche"
+  },
+  "cart": {
+    "label_one": "Panier, {{count}} article",
+    "label_other": "Panier, {{count}} articles",
+    "close": "Fermer le panier",
+    "empty": "Votre panier est vide.",
+    "emptyBody": "Les opérateurs, capteurs et accessoires se commandent directement. Les systèmes de portes sont configurés sur devis.",
+    "remove": "Retirer",
+    "subtotal": "Sous-total",
+    "paymentNote": "Le paiement en ligne n’est pas encore disponible. Envoyez ces articles en demande de devis et notre équipe vous confirmera le prix, la livraison et la pose.",
+    "view": "Voir le panier"
+  },
+  "qty": {
+    "group": "Quantité pour {{name}}",
+    "value": "Quantité",
+    "decrease": "Diminuer la quantité",
+    "increase": "Augmenter la quantité"
+  },
+  "logo": {
+    "home": "{{name}}, accueil"
+  },
+  "footer": {
+    "label": "Pied de page",
+    "company": "Entreprise",
+    "sendMessage": "Envoyer un message",
+    "legal": "Mentions légales",
+    "privacy": "Confidentialité"
+  }
+}

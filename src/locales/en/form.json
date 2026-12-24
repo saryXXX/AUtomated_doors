@@ -1,0 +1,61 @@
+{
+  "errors": {
+    "name": "Enter your name.",
+    "email": "Enter your email address.",
+    "emailFormat": "Enter an email address like name@company.com.",
+    "phone": "Enter a phone number using digits, spaces and +.",
+    "location": "Enter the installation location (city or site).",
+    "category": "Choose a product category.",
+    "requirements": "Describe the opening or project.",
+    "message": "Write your message."
+  },
+  "generalEnquiry": "General enquiry",
+  "problem": {
+    "busy": "Several requests were already sent from this connection. Please try again in an hour, or call us on {{phone}}.",
+    "failedQuote": "Your request could not be sent. Check your connection and try again, or call us on {{phone}}. What you typed is still in the form.",
+    "failedContact": "Your message could not be sent. Check your connection and try again, or call us on {{phone}}. What you typed is still in the form."
+  },
+  "sent": {
+    "titleQuote": "Request sent",
+    "titleContact": "Message sent",
+    "bodyQuote": "The {{company}} team has received your request and will reply by email to <email>{{email}}</email>. Your reference is <ref>{{ref}}</ref>.",
+    "bodyContact": "The {{company}} team has received your message and will reply by email to <email>{{email}}</email>. Your reference is <ref>{{ref}}</ref>."
+  },
+  "saved": {
+    "titleQuote": "Request saved",
+    "titleContact": "Message saved",
+    "bodyQuote": "Your request is saved in this browser. This copy of the site cannot send it, so the team has not received it. Call us on {{phone}}, quoting reference <ref>{{ref}}</ref>.",
+    "bodyContact": "Your message is saved in this browser. This copy of the site cannot send it, so the team has not received it. Call us on {{phone}}, quoting reference <ref>{{ref}}</ref>."
+  },
+  "backToProducts": "Back to products",
+  "sendAnother": "Send another",
+  "optional": "(optional)",
+  "aria": {
+    "quote": "Quotation request",
+    "contact": "Contact form"
+  },
+  "cartItems": "Items included from your cart",
+  "labels": {
+    "name": "Name",
+    "company": "Company name",
+    "email": "Email",
+    "phone": "Phone number",
+    "location": "Installation location",
+    "category": "Product category",
+    "requirements": "Project requirements",
+    "messageExtra": "Additional message",
+    "message": "Message"
+  },
+  "hints": {
+    "location": "City and type of site, for example: city centre shop.",
+    "requirements": "Opening size if known, number of doors, traffic, fire or hygiene needs, timing."
+  },
+  "categoryPlaceholder": "Choose a category",
+  "notSure": "Not sure yet",
+  "honeypot": "Leave this field empty",
+  "sendMessage": "Send message",
+  "sending": "Sending.",
+  "privacyNote": "We use these details only to answer you.",
+  "privacyLink": "Privacy",
+  "offline": "This copy of the site keeps requests in your browser."
+}

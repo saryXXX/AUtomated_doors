@@ -1,0 +1,37 @@
+{
+  "title": "Automatic doors, operators and sensors",
+  "searchTitle": "Search: {{q}}",
+  "resultsFor": "Results for \"{{q}}\"",
+  "intro": "Door systems are configured and quoted for each site. Operators, sensors and accessories can be added to the cart.",
+  "filters": {
+    "label": "Filters",
+    "placeholder": "e.g. sensor, telescopic",
+    "family": "Product family",
+    "howToBuy": "How to buy",
+    "all": "All",
+    "standard": "Order online",
+    "quote": "Quotation only",
+    "clearAll": "Clear all filters",
+    "active": "Active filters",
+    "remove": "Remove filter {{name}}"
+  },
+  "count_one": "product",
+  "count_other": "products",
+  "layout": {
+    "label": "Layout",
+    "one": "One product a row",
+    "three": "Three products a row"
+  },
+  "sort": {
+    "label": "Sort",
+    "relevance": "Featured",
+    "name": "Name",
+    "priceAsc": "Price, low to high",
+    "priceDesc": "Price, high to low"
+  },
+  "empty": {
+    "title": "Nothing matches those filters.",
+    "body": "Try fewer filters, or describe the opening in a quotation request and we will suggest a system.",
+    "clear": "Clear filters"
+  }
+}

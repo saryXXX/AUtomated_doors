@@ -1,0 +1,12 @@
+{
+  "title": "Legal notice",
+  "intro": "Company registration, terms of sale and the privacy policy of {{company}} will be published here.",
+  "privacy": {
+    "title": "Privacy",
+    "requests": "When you send a quote request or a message, {{company}} receives your name, your contact details and what you wrote, with the page you sent it from and the approximate place (country, region and city) worked out from your network address. Only the {{company}} staff who handle requests can see it, and it is used to answer you.",
+    "visits": "To count visits, each page you open sends its address and your screen width to {{company}}'s own server, without cookies. The server keeps the country, region and city, not your network address, with a code that changes every day, so a visit cannot be linked to the next day's.",
+    "browser": "Your cart, wishlist and comparison stay in your own browser (local storage). Clearing your browser data removes them.",
+    "rights": "To have a request you sent corrected or erased, call {{phone}}.",
+    "offline": "This copy of the site stores your cart, wishlist, comparison and form submissions in your own browser (local storage) so they are kept between visits. Nothing is sent to a server. Clearing your browser data removes them."
+  }
+}

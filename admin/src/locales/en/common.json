@@ -1,0 +1,75 @@
+{
+  "lang": {
+    "switchTo": "Français",
+    "switchLabel": "Afficher le tableau de bord en français"
+  },
+  "save": "Save",
+  "saving": "Saving…",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "remove": "Remove",
+  "add": "Add",
+  "close": "Close",
+  "back": "Back",
+  "never": "never",
+  "roles": {
+    "admin": "Admin",
+    "editor": "Editor",
+    "viewer": "Viewer"
+  },
+  "category": {
+    "sliding": "Sliding doors",
+    "telescopic": "Telescopic doors",
+    "hermetic": "Hermetic doors",
+    "swing": "Swing doors",
+    "revolving": "Revolving doors",
+    "industrial": "Industrial doors",
+    "operators": "Operators",
+    "access-sensors": "Access control and sensors"
+  },
+  "industry": {
+    "retail": "Retail",
+    "malls": "Malls",
+    "healthcare": "Healthcare",
+    "hospitality": "Hospitality",
+    "transport": "Transport",
+    "offices": "Offices",
+    "industrial": "Industrial"
+  },
+  "brand": "GAAP dashboard",
+  "done": "Done",
+  "nav": {
+    "label": "Dashboard",
+    "visits": "Visits",
+    "requests": "Requests",
+    "products": "Products",
+    "publish": "Publish",
+    "people": "People",
+    "agents": "Render agents",
+    "audit": "Activity log",
+    "newCount_one": "{{count}} new",
+    "newCount_other": "{{count}} new"
+  },
+  "shell": {
+    "menu": "Menu",
+    "openSite": "Open the site",
+    "signOut": "Sign out",
+    "notFound": "This page does not exist in the dashboard."
+  },
+  "errors": {
+    "checkFields": "Check the highlighted fields.",
+    "status": "The server answered {{status}}.",
+    "uploadFailed": "The upload failed ({{status}}).",
+    "uploadOffline": "The upload did not reach the server. Check the connection and try again.",
+    "load": "Could not load.",
+    "generic": "Something went wrong. Try again."
+  },
+  "requestStatus": {
+    "new": "New",
+    "in_progress": "In progress",
+    "replied": "Answered",
+    "won": "Won",
+    "lost": "Lost",
+    "spam": "Spam"
+  }
+}

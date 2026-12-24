@@ -4,6 +4,7 @@ import "@fontsource-variable/manrope";
 import "@fontsource-variable/inter";
 import "./styles/index.css";
 import "./lib/motion";
+import "./i18n";
 import App from "./App";
 
 createRoot(document.getElementById("root")!).render(

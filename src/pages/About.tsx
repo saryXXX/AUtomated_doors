@@ -4,14 +4,16 @@ import { PageHeader } from "../components/layout/Layout";
 import { company } from "../data/company";
 import { services } from "../data/services";
 import { useTitle } from "../hooks/useTitle";
+import { useT } from "../i18n";
 
 export default function About() {
-  useTitle("About us");
+  const { t } = useT("about");
+  useTitle(t("title"));
   return (
     <>
-      <PageHeader title="About us" intro={company.description} />
+      <PageHeader title={t("title")} intro={company.description} />
       <div className="wrap pb-12 md:pb-16">
-        <img src={asset("media/film/entrance-d-end.webp")} alt="Oak and limestone lobby behind an automatic entrance, illustrative render" width={1920} height={1080} className="aspect-[16/9] w-full rounded-sm object-cover md:aspect-[21/9]" />
+        <img src={asset("media/film/entrance-d-end.webp")} alt={t("imageAlt")} width={1920} height={1080} className="aspect-[16/9] w-full rounded-sm object-cover md:aspect-[21/9]" />
       </div>
       <div className="wrap pb-[var(--section)]">
         <ul className="grid gap-10 border-t border-line pt-10 md:grid-cols-3">
@@ -24,8 +26,8 @@ export default function About() {
           ))}
         </ul>
         <div className="mt-16 flex flex-wrap gap-3">
-          <Link to="/contact" className="btn btn-primary">Contact our experts</Link>
-          <Link to="/products" className="btn btn-ghost">Discover our products</Link>
+          <Link to="/contact" className="btn btn-primary">{t("common:cta.contactExperts")}</Link>
+          <Link to="/products" className="btn btn-ghost">{t("discoverProducts")}</Link>
         </div>
       </div>
     </>

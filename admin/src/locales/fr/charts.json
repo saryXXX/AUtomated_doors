@@ -1,0 +1,20 @@
+{
+  "chart": "Graphique",
+  "table": "Tableau",
+  "emptyVisits": "Aucune visite sur cette période pour l’instant.",
+  "noChange": "Inchangé",
+  "more": "{{n}} de plus",
+  "vsPrevious": "par rapport à la période précédente",
+  "and": "et",
+  "perDay": "{{series}} par jour. Utilisez les flèches gauche et droite pour lire chaque jour.",
+  "moreInTable_one": "{{count}} autre dans la vue tableau.",
+  "moreInTable_other": "{{count}} autres dans la vue tableau.",
+  "none": "Aucun",
+  "scaleVisitors_one": "visiteur",
+  "scaleVisitors_other": "visiteurs",
+  "unitVisitors": "visiteurs",
+  "shape": "{{name}}\u00a0: {{value}} {{unit}}",
+  "worldLabel": "Carte des visiteurs par pays. La vue tableau liste tous les pays.",
+  "tunisiaLabel": "Carte des visiteurs en Tunisie par gouvernorat. La vue tableau liste tous les gouvernorats.",
+  "unknown": "Inconnu"
+}

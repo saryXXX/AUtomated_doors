@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { industries } from "../../data/industries";
 import { ScrollTrigger, gsap, useGSAP, MQ } from "../../lib/motion";
 import { DoorDrive, SlidingDoors } from "./SlidingDoors";
+import { useT } from "../../i18n";
 import "./sections.css";
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -16,6 +17,7 @@ const STEP = { desktop: 0.9, mobile: 0.75 };
  * the satin glass, and they open onto it. A move that has started is always finished.
  */
 export function IndustriesIndex() {
+  const { t } = useT("home");
   const root = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
   const goTo = useRef<(i: number) => void>(setActive);
@@ -121,9 +123,9 @@ export function IndustriesIndex() {
       <div className="wrap ind-grid">
         <div className="ind-words">
           <h2 id="industries-title" className="text-display-xl max-w-[12ch]">
-            Solutions by industry
+            {t("industries.title")}
           </h2>
-          <p className="ind-lede mt-6 max-w-[34rem] text-lg text-on-night-soft">Every building asks something different of its entrance. These are the places we design for, and what each one needs.</p>
+          <p className="ind-lede mt-6 max-w-[34rem] text-lg text-on-night-soft">{t("industries.lede")}</p>
           <ul className="ind-list">
             {industries.map((ind, i) => (
               <li key={ind.id} className={`ind-row ${i === active ? "is-active" : ""}`}>

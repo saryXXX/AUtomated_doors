@@ -1,0 +1,54 @@
+{
+  "notFound": "Page introuvable",
+  "breadcrumb": "Fil d’Ariane",
+  "gallery": {
+    "views": "Vues du produit",
+    "film": "Film 3D en rotation",
+    "filmLabel": "{{name}} en rotation, pendant que la porte s’ouvre et se referme",
+    "render": "Rendu illustratif",
+    "elevation": "Dessin en élévation",
+    "elevationTitle": "{{name}}, dessin en élévation",
+    "detail": "Dessin de détail",
+    "detailTitle": "{{name}}, détail"
+  },
+  "renderAlt": "{{name}}, rendu illustratif",
+  "added": "Ajouté",
+  "addedToCart": "{{name}} ajouté au panier",
+  "quoteOnly": "Ce système est configuré selon la baie et le site\u00a0: son prix est donc établi sur devis.",
+  "saved": "Enregistré",
+  "saveToWishlist": "Ajouter aux favoris",
+  "inComparison": "Dans la comparaison",
+  "viewComparison": "Voir la comparaison",
+  "specs": "Caractéristiques",
+  "typicalUse": "Utilisation courante",
+  "related": "Produits associés",
+  "card": {
+    "view3d": "Vue 3D",
+    "view3dOf": "Vue 3D de {{name}}",
+    "viewDetails": "Voir le détail",
+    "wishAdd": "Ajouter {{name}} aux favoris",
+    "wishRemove": "Retirer {{name}} des favoris",
+    "compareAdd": "Ajouter {{name}} à la comparaison",
+    "compareRemove": "Retirer {{name}} de la comparaison",
+    "compareFull": "La comparaison accepte {{max}} produits au maximum"
+  },
+  "viewer": {
+    "turning": "{{name}} en rotation",
+    "hint": "Faites glisser pour tourner",
+    "close": "Fermer la vue 3D"
+  },
+  "turntable": "{{label}}. Faites-le tourner en le faisant glisser ou avec les touches fléchées.",
+  "drawing": {
+    "clearOpening": "PASSAGE LIBRE",
+    "wideClearOpening": "GRAND PASSAGE LIBRE",
+    "airtightSeal": "JOINT ÉTANCHE",
+    "leafWidth": "LARGEUR DU VANTAIL",
+    "plan": "VUE EN PLAN",
+    "drumDiameter": "DIAMÈTRE DU TAMBOUR",
+    "operatorHousing": "CAPOT DE L’OPÉRATEUR",
+    "lock": "FERMÉ",
+    "open": "OUVERT",
+    "flushOrSurface": "ENCASTRÉ OU EN APPLIQUE",
+    "beamAcrossOpening": "FAISCEAU DANS LA BAIE"
+  }
+}

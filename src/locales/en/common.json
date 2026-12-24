@@ -1,0 +1,90 @@
+{
+  "nav": {
+    "home": "Home",
+    "products": "Products",
+    "solutions": "Solutions",
+    "industries": "Industries",
+    "about": "About us",
+    "contact": "Contact",
+    "mainLabel": "Main",
+    "mobileLabel": "Mobile",
+    "menu": "Menu",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
+  },
+  "cta": {
+    "quote": "Request a quote",
+    "contactExperts": "Contact our experts",
+    "browseProducts": "Browse products",
+    "addToCart": "Add to cart"
+  },
+  "shop": {
+    "cart": "Cart",
+    "wishlist": "Wishlist",
+    "compare": "Compare",
+    "search": "Search",
+    "priceOnQuote": "Priced by quotation",
+    "orderDirect": "Order directly"
+  },
+  "demo": {
+    "title": "Demo catalogue.",
+    "body": "Products, specifications and prices are sample data for layout and testing, not live offers."
+  },
+  "lang": {
+    "switchTo": "Français",
+    "switchLabel": "Lire cette page en français"
+  },
+  "close": "Close",
+  "skipToContent": "Skip to content",
+  "menu": {
+    "products": {
+      "line": "Door systems, operators and sensors.",
+      "all": "Discover our products"
+    },
+    "solutions": {
+      "line": "Start from what the entrance has to do."
+    },
+    "industries": {
+      "line": "Every building asks something different of its entrance.",
+      "all": "All industries"
+    },
+    "about": {
+      "line": "What we do, from the first survey to planned servicing."
+    },
+    "contact": {
+      "line": "Questions about a door, a site or a service visit."
+    }
+  },
+  "search": {
+    "label": "Search products",
+    "placeholder": "Search doors, operators, sensors",
+    "close": "Close search"
+  },
+  "cart": {
+    "label_one": "Cart, {{count}} item",
+    "label_other": "Cart, {{count}} items",
+    "close": "Close cart",
+    "empty": "Your cart is empty.",
+    "emptyBody": "Operators, sensors and accessories can be ordered directly. Door systems are configured by quotation.",
+    "remove": "Remove",
+    "subtotal": "Subtotal",
+    "paymentNote": "Online payment is not connected yet. Send these items as a quotation request and the team will confirm price, delivery and installation.",
+    "view": "View cart"
+  },
+  "qty": {
+    "group": "Quantity for {{name}}",
+    "value": "Quantity",
+    "decrease": "Decrease quantity",
+    "increase": "Increase quantity"
+  },
+  "logo": {
+    "home": "{{name}}, home"
+  },
+  "footer": {
+    "label": "Footer",
+    "company": "Company",
+    "sendMessage": "Send a message",
+    "legal": "Legal notice",
+    "privacy": "Privacy"
+  }
+}

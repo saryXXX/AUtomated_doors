@@ -1,7 +1,10 @@
 /** Country and governorate names, kept apart from the map files so tables load without them. */
-const regionName = new Intl.DisplayNames(["en"], { type: "region" });
+import { lang, t } from "../i18n";
+
+/** Country names in the dashboard's language ("en", not "en-GB", keeps "St. Lucia" and the like as before). */
+const regionName = new Intl.DisplayNames([lang], { type: "region" });
 export const countryName = (code: string) => {
-  if (!code || code === "??") return "Unknown";
+  if (!code || code === "??") return t("charts:unknown");
   try {
     return regionName.of(code) ?? code;
   } catch {
@@ -9,7 +12,7 @@ export const countryName = (code: string) => {
   }
 };
 
-/** Tunisian governorates by ISO 3166-2 code (names as in geoBoundaries). */
+/** Tunisian governorates by ISO 3166-2 code (names as in geoBoundaries; proper names, the same in French and English). */
 export const TN_NAMES: Record<string, string> = {
   "TN-11": "Tunis",
   "TN-12": "Ariana",

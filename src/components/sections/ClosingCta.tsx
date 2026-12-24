@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { gsap, ScrollTrigger, useGSAP, MQ } from "../../lib/motion";
 import { FrameSequence, pad3, savesData } from "../../lib/frameSequence";
 import { FILM } from "../../data/media";
+import { useT } from "../../i18n";
 import "./sections.css";
 
 /** Seconds for a full opening and a full closing. The doors keep this pace however fast the visitor scrolls. */
@@ -14,6 +15,7 @@ const hold = (phone: boolean) => (phone ? Math.max(window.innerHeight * 1.2, 900
 
 /** The close resolves the opening: the same building, the same doors, opening once more and holding. */
 export function ClosingCta() {
+  const { t } = useT("home");
   const root = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   useGSAP(
@@ -80,22 +82,22 @@ export function ClosingCta() {
       <div className="close-film">
         <picture>
           <source media="(max-width: 899px)" srcSet={asset("media/film/close-m.webp")} />
-          <img src={asset("media/film/close-d/110.webp")} alt="The same entrance seen from the side at dusk, its doors open onto the lit lobby" width={1600} height={900} loading="lazy" decoding="async" />
+          <img src={asset("media/film/close-d/110.webp")} alt={t("closing.pictureAlt")} width={1600} height={900} loading="lazy" decoding="async" />
         </picture>
         <canvas ref={canvas} aria-hidden="true" />
       </div>
       <div className="close-scrim" aria-hidden="true" />
       <div className="wrap close-copy">
         <h2 id="cta-title" className="text-display-xl">
-          Let&apos;s open new possibilities.
+          {t("closing.title")}
         </h2>
-        <p>Discover the right automatic door solution for your space.</p>
+        <p>{t("closing.lede")}</p>
         <div className="flex flex-wrap gap-3">
           <Link to="/quote" className="btn btn-sage">
-            Request a quote
+            {t("common:cta.quote")}
           </Link>
           <Link to="/contact" className="btn btn-ghost is-light">
-            Contact our experts
+            {t("common:cta.contactExperts")}
           </Link>
         </div>
       </div>

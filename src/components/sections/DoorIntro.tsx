@@ -5,6 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { gsap, ScrollTrigger, useGSAP, MQ, EASE_OPERATOR } from "../../lib/motion";
 import { FrameSequence, pad3, savesData, slowNet, whenEngaged } from "../../lib/frameSequence";
 import { FILM } from "../../data/media";
+import { useT } from "../../i18n";
 import "./door-intro.css";
 
 const SEEN_KEY = "aes-intro-seen";
@@ -20,6 +21,7 @@ const NOTICE_FRAMES = 25;
  * Before any scroll the doors behave like doors: come near and the leaves start to part.
  */
 export function DoorIntro() {
+  const { t } = useT("home");
   const root = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -190,7 +192,7 @@ export function DoorIntro() {
           <picture>
             <source media="(max-aspect-ratio: 9/10)" srcSet={asset("media/film/entrance-m-open.avif")} type="image/avif" />
             <source srcSet={`${asset("media/film/entrance-d-open-1920.avif")} 1920w, ${asset("media/film/entrance-d-open-2880.avif")} 2880w`} sizes="max(100vw, 178vh)" type="image/avif" />
-            <img className="still-open" src={asset("media/film/entrance-d-open.webp")} alt="A limestone building at dusk with a bronze-framed automatic sliding glass entrance, its lobby lit warmly inside" width={2880} height={1620} fetchPriority="high" />
+            <img className="still-open" src={asset("media/film/entrance-d-open.webp")} alt={t("hero.stillAlt")} width={2880} height={1620} fetchPriority="high" />
           </picture>
           <picture>
             <source media="(max-aspect-ratio: 9/10)" srcSet={asset("media/film/entrance-m-end.avif")} type="image/avif" />
@@ -201,21 +203,21 @@ export function DoorIntro() {
 
         <div className="hero-scrim" aria-hidden="true" />
         <div className="hero-copy wrap">
-          <h1 id="hero-title" ref={titleRef} tabIndex={-1} className="text-display-2xl max-[899px]:text-[clamp(2.9rem,13vw,4rem)]">
+          <h1 id="hero-title" ref={titleRef} tabIndex={-1} className="text-display-2xl max-[899px]:text-[clamp(2.4rem,12vw,4rem)]">
             <span className="hero-line">
-              <span>Movement,</span>
+              <span>{t("hero.line1")}</span>
             </span>{" "}
             <span className="hero-line">
-              <span>perfected.</span>
+              <span>{t("hero.line2")}</span>
             </span>
           </h1>
-          <p>Automatic doors made, installed and maintained by GAAP in Sousse, Tunisia.</p>
+          <p>{t("hero.lede")}</p>
           <div className="hero-ctas">
             <Link to="/solutions" className="btn btn-sage">
-              Explore our solutions <ArrowRight size={18} aria-hidden="true" />
+              {t("cta.exploreSolutions")} <ArrowRight size={18} aria-hidden="true" />
             </Link>
             <Link to="/products" className="btn btn-ghost is-light">
-              Discover our products
+              {t("cta.discoverProducts")}
             </Link>
           </div>
         </div>
@@ -224,11 +226,11 @@ export function DoorIntro() {
           <div className="foot-scrim" aria-hidden="true" />
           <div className="wrap intro-foot-row">
             <p className="intro-phrase">
-              <span>GAAP Portes Automatiques, Sousse.</span>
+              <span>{t("hero.phrase")}</span>
             </p>
-            <span className="intro-hint">Scroll to enter</span>
+            <span className="intro-hint">{t("hero.hint")}</span>
             <button type="button" className="intro-skip" onClick={skip}>
-              Skip intro
+              {t("hero.skip")}
             </button>
           </div>
         </div>

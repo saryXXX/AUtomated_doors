@@ -1,0 +1,31 @@
+{
+  "title": "Render agents",
+  "intro": "PCs with a graphics card that render 3D doors and photo clips in Blender. Set-up steps are in render/README.md in the code.",
+  "notAdded": "Not added.",
+  "token": {
+    "title": "Token for {{name}}",
+    "note": "Shown once. Put it in render/agent.config.json on that PC. Anyone with it can hand in renders, so keep it private."
+  },
+  "col": {
+    "pc": "PC",
+    "state": "State",
+    "blender": "Blender and graphics",
+    "lastSeen": "Last seen",
+    "actions": "Actions"
+  },
+  "state": {
+    "disabled": "Disabled",
+    "online": "Online",
+    "offline": "Offline"
+  },
+  "notConnected": "Not connected yet",
+  "gpu": "{{name}}: {{cards}}",
+  "enable": "Enable",
+  "disable": "Disable",
+  "none": "No render PC yet.",
+  "add": {
+    "title": "Add a PC",
+    "name": "Name",
+    "placeholder": "e.g. Studio PC"
+  }
+}

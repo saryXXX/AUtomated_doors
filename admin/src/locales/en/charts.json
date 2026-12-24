@@ -1,0 +1,20 @@
+{
+  "chart": "Chart",
+  "table": "Table",
+  "emptyVisits": "No visits in this period yet.",
+  "noChange": "No change",
+  "more": "{{n}} more",
+  "vsPrevious": "compared with the previous period",
+  "and": "and",
+  "perDay": "{{series}} per day. Use the left and right arrow keys to read each day.",
+  "moreInTable_one": "{{count}} more in the table view.",
+  "moreInTable_other": "{{count}} more in the table view.",
+  "none": "None",
+  "scaleVisitors_one": "visitor",
+  "scaleVisitors_other": "visitors",
+  "unitVisitors": "visitors",
+  "shape": "{{name}}: {{value}} {{unit}}",
+  "worldLabel": "Map of visitors by country. The table view lists every country.",
+  "tunisiaLabel": "Map of visitors in Tunisia by governorate. The table view lists every governorate.",
+  "unknown": "Unknown"
+}

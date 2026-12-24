@@ -1,0 +1,16 @@
+{
+  "heading": "Comparer des produits",
+  "intro": "Ajoutez deux ou trois produits pour comparer leurs caractéristiques côte à côte ({{max}} au maximum).",
+  "choose": "Choisir des produits",
+  "notListed": "Non indiqué",
+  "family": "Famille",
+  "price": "Prix",
+  "diffOnly": "Afficher uniquement les différences",
+  "differ_one": "({{count}} ligne sur {{total}} diffère)",
+  "differ_other": "({{count}} lignes sur {{total}} diffèrent)",
+  "dragHint": "Faites glisser un produit pour les faire tous tourner ensemble.",
+  "caption": "Comparaison des caractéristiques",
+  "product": "Produit",
+  "turning": "{{name}}, en rotation avec les autres",
+  "remove": "Retirer"
+}

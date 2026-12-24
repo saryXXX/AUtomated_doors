@@ -1,0 +1,37 @@
+{
+  "password": {
+    "title": "Choisissez votre mot de passe",
+    "intro": "Vous utilisez un mot de passe temporaire. Choisissez-en un qui ne soit connu que de vous.",
+    "current": "Mot de passe actuel",
+    "next": "Nouveau mot de passe",
+    "hint": "Au moins 12 caractères. Quelques mots sans rapport entre eux font très bien l’affaire.",
+    "again": "Confirmez le nouveau mot de passe",
+    "mismatch": "Les deux nouveaux mots de passe ne sont pas identiques.",
+    "save": "Enregistrer le mot de passe"
+  },
+  "totp": {
+    "title": "Activez la double authentification",
+    "intro": "Les administrateurs se connectent avec un mot de passe et un code fourni par une application d’authentification (Google Authenticator, Microsoft Authenticator, 1Password, Aegis).",
+    "preparing": "Préparation d’une clé",
+    "step1": "Dans votre application d’authentification, ajoutez un compte et scannez ce code.",
+    "step2": "Saisissez ensuite le code à 6 chiffres affiché.",
+    "cantScan": "Impossible de scanner ? Saisissez plutôt cette clé",
+    "code": "Code de l’application",
+    "submit": "Activer"
+  },
+  "signIn": {
+    "title": "Connexion",
+    "email": "E-mail",
+    "password": "Mot de passe",
+    "submit": "Se connecter",
+    "busy": "Connexion en cours",
+    "forgot": "Mot de passe oublié ? Demandez à un administrateur de le réinitialiser."
+  },
+  "code": {
+    "title": "Saisissez votre code",
+    "intro": "Ouvrez votre application d’authentification et saisissez le code à 6 chiffres pour GAAP.",
+    "label": "Code",
+    "continue": "Continuer",
+    "otherAccount": "Utiliser un autre compte"
+  }
+}

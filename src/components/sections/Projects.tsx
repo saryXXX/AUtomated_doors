@@ -1,17 +1,19 @@
 import { projects } from "../../data/projects";
 import { industryById } from "../../data/industries";
+import { useT } from "../../i18n";
 
 /**
  * Featured installations. Renders nothing until real projects exist in
  * src/data/projects.ts: no sample case studies.
  */
 export function Projects() {
+  const { t } = useT("home");
   if (projects.length === 0) return null;
   return (
     <section className="section" aria-labelledby="projects-title">
       <div className="wrap">
         <h2 id="projects-title" className="text-display-xl">
-          Featured installations
+          {t("projects.title")}
         </h2>
         <ul className="mt-12 grid gap-8 md:grid-cols-12">
           {projects.map((p, i) => (

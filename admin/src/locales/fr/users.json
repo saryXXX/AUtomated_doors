@@ -1,0 +1,41 @@
+{
+  "title": "Utilisateurs",
+  "intro": "Les personnes qui peuvent se connecter au tableau de bord. La double authentification est obligatoire pour les administrateurs.",
+  "notDone": "Action non effectuée.",
+  "temporary": {
+    "title": "Mot de passe temporaire pour {{who}}",
+    "note": "Affiché une seule fois. Transmettez-le en personne ou par téléphone, jamais par e-mail. La personne choisira le sien à sa première connexion."
+  },
+  "col": {
+    "name": "Nom",
+    "role": "Rôle",
+    "signIn": "Connexion",
+    "lastSignIn": "Dernière connexion",
+    "actions": "Actions"
+  },
+  "you": "vous",
+  "roleOf": "Rôle de {{name}}",
+  "roleText": {
+    "admin": "Administrateur : tout, y compris les utilisateurs",
+    "editor": "Éditeur : produits, rendus, publication",
+    "viewer": "Lecteur : visites uniquement"
+  },
+  "state": {
+    "blocked": "Bloqué",
+    "temporary": "Mot de passe temporaire",
+    "twoFactor": "Double authentification activée",
+    "passwordOnly": "Mot de passe seul"
+  },
+  "confirmReset": "Attribuer un nouveau mot de passe temporaire à {{name}} ? Cette personne sera déconnectée partout.",
+  "resetPassword": "Réinitialiser le mot de passe",
+  "confirmReset2fa": "Réinitialiser la double authentification de {{name}} ? Cette personne la configurera de nouveau à sa prochaine connexion.",
+  "reset2fa": "Réinitialiser la double authentification",
+  "block": "Bloquer",
+  "unblock": "Débloquer",
+  "add": {
+    "title": "Ajouter un utilisateur",
+    "name": "Nom",
+    "email": "E-mail",
+    "role": "Rôle"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "title": "People",
+  "intro": "Who can sign in to the dashboard. Admins must use two-factor sign-in.",
+  "notDone": "Not done.",
+  "temporary": {
+    "title": "Temporary password for {{who}}",
+    "note": "Shown once. Give it to them in person or by phone, not by email. They choose their own at first sign-in."
+  },
+  "col": {
+    "name": "Name",
+    "role": "Role",
+    "signIn": "Sign-in",
+    "lastSignIn": "Last sign-in",
+    "actions": "Actions"
+  },
+  "you": "you",
+  "roleOf": "Role of {{name}}",
+  "roleText": {
+    "admin": "Admin: everything, including people",
+    "editor": "Editor: products, renders, publish",
+    "viewer": "Viewer: visits only"
+  },
+  "state": {
+    "blocked": "Blocked",
+    "temporary": "Has a temporary password",
+    "twoFactor": "Two-factor on",
+    "passwordOnly": "Password only"
+  },
+  "confirmReset": "Give {{name}} a new temporary password? They are signed out everywhere.",
+  "resetPassword": "Reset password",
+  "confirmReset2fa": "Reset two-factor for {{name}}? They set it up again at next sign-in.",
+  "reset2fa": "Reset two-factor",
+  "block": "Block",
+  "unblock": "Unblock",
+  "add": {
+    "title": "Add a person",
+    "name": "Name",
+    "email": "Email",
+    "role": "Role"
+  }
+}

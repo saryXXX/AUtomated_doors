@@ -3,12 +3,14 @@ import { UserPlus } from "lucide-react";
 import { ApiError, api, post, when, type Role } from "../api";
 import { useData } from "../useData";
 import { useSession } from "../session";
+import { useT } from "../i18n";
 
 type User = { id: string; email: string; name: string; role: Role; disabled: boolean; totpEnabled: boolean; mustChangePassword: boolean; lastLoginAt: string | null };
-const ROLE_TEXT: Record<Role, string> = { admin: "Admin: everything, including people", editor: "Editor: products, renders, publish", viewer: "Viewer: visits only" };
 
 export default function Users() {
   const { me } = useSession();
+  const { t } = useT("users");
+  const roleText = (r: Role) => t(`roleText.${r}`);
   const { data, reload, error } = useData<User[]>("/api/users");
   const [secret, setSecret] = useState<{ who: string; password: string } | null>(null);
   const [msg, setMsg] = useState("");
@@ -20,7 +22,7 @@ export default function Users() {
       await fn();
       reload();
     } catch (e) {
-      setMsg(e instanceof Error ? e.message : "Not done.");
+      setMsg(e instanceof Error ? e.message : t("notDone"));
     }
   };
   const create = async (e: FormEvent<HTMLFormElement>) => {
@@ -43,43 +45,43 @@ export default function Users() {
 
   return (
     <>
-      <div className="page-head"><div><h1>People</h1><p>Who can sign in to the dashboard. Admins must use two-factor sign-in.</p></div></div>
+      <div className="page-head"><div><h1>{t("title")}</h1><p>{t("intro")}</p></div></div>
       {error && <p className="note">{error}</p>}
       {msg && <p className="note" role="alert" style={{ marginBottom: "1rem" }}>{msg}</p>}
       {secret && (
         <div className="card" style={{ marginBottom: "1rem" }} role="status">
-          <h2>Temporary password for {secret.who}</h2>
-          <p className="small soft" style={{ margin: "0.25rem 0 0.75rem" }}>Shown once. Give it to them in person or by phone, not by email. They choose their own at first sign-in.</p>
+          <h2>{t("temporary.title", { who: secret.who })}</h2>
+          <p className="small soft" style={{ margin: "0.25rem 0 0.75rem" }}>{t("temporary.note")}</p>
           <p className="once">{secret.password}</p>
-          <button className="btn btn-ghost btn-small" style={{ marginTop: "0.75rem" }} onClick={() => setSecret(null)}>Done</button>
+          <button className="btn btn-ghost btn-small" style={{ marginTop: "0.75rem" }} onClick={() => setSecret(null)}>{t("common:done")}</button>
         </div>
       )}
       <div className="stack">
         <section className="card" style={{ padding: 0 }}>
           <div className="table-wrap">
             <table>
-              <thead><tr><th>Name</th><th>Role</th><th>Sign-in</th><th>Last sign-in</th><th><span className="sr-only">Actions</span></th></tr></thead>
+              <thead><tr><th>{t("col.name")}</th><th>{t("col.role")}</th><th>{t("col.signIn")}</th><th>{t("col.lastSignIn")}</th><th><span className="sr-only">{t("col.actions")}</span></th></tr></thead>
               <tbody>
                 {data?.map((u) => (
                   <tr key={u.id} style={{ opacity: u.disabled ? 0.6 : 1 }}>
-                    <td><strong style={{ fontWeight: 600 }}>{u.name}</strong>{u.id === me.id && <span className="small soft"> (you)</span>}<br /><span className="small soft">{u.email}</span></td>
+                    <td><strong style={{ fontWeight: 600 }}>{u.name}</strong>{u.id === me.id && <span className="small soft"> ({t("you")})</span>}<br /><span className="small soft">{u.email}</span></td>
                     <td>
-                      <select className="input" style={{ minWidth: "8rem" }} value={u.role} aria-label={`Role of ${u.name}`}
+                      <select className="input" style={{ minWidth: "8rem" }} value={u.role} aria-label={t("roleOf", { name: u.name })}
                         onChange={(e) => act(() => api("PATCH", `/api/users/${u.id}`, { role: e.target.value }))}>
-                        {(["admin", "editor", "viewer"] as Role[]).map((r) => <option key={r} value={r} title={ROLE_TEXT[r]}>{r[0].toUpperCase() + r.slice(1)}</option>)}
+                        {(["admin", "editor", "viewer"] as Role[]).map((r) => <option key={r} value={r} title={roleText(r)}>{t(`common:roles.${r}`)}</option>)}
                       </select>
                     </td>
                     <td className="small">
-                      {u.disabled ? <span className="badge bad">Blocked</span> : u.mustChangePassword ? <span className="badge">Has a temporary password</span> : u.totpEnabled ? <span className="badge ok">Two-factor on</span> : <span className="badge">Password only</span>}
+                      {u.disabled ? <span className="badge bad">{t("state.blocked")}</span> : u.mustChangePassword ? <span className="badge">{t("state.temporary")}</span> : u.totpEnabled ? <span className="badge ok">{t("state.twoFactor")}</span> : <span className="badge">{t("state.passwordOnly")}</span>}
                     </td>
                     <td className="small soft">{when(u.lastLoginAt)}</td>
                     <td>
                       <div className="row" style={{ flexWrap: "nowrap" }}>
-                        <button className="btn btn-quiet btn-small" onClick={() => confirm(`Give ${u.name} a new temporary password? They are signed out everywhere.`) &&
-                          act(async () => setSecret({ who: u.email, password: (await post<{ temporaryPassword: string }>(`/api/users/${u.id}/reset-password`)).temporaryPassword }))}>Reset password</button>
-                        {u.totpEnabled && <button className="btn btn-quiet btn-small" onClick={() => confirm(`Reset two-factor for ${u.name}? They set it up again at next sign-in.`) && act(() => post(`/api/users/${u.id}/reset-2fa`))}>Reset two-factor</button>}
+                        <button className="btn btn-quiet btn-small" onClick={() => confirm(t("confirmReset", { name: u.name })) &&
+                          act(async () => setSecret({ who: u.email, password: (await post<{ temporaryPassword: string }>(`/api/users/${u.id}/reset-password`)).temporaryPassword }))}>{t("resetPassword")}</button>
+                        {u.totpEnabled && <button className="btn btn-quiet btn-small" onClick={() => confirm(t("confirmReset2fa", { name: u.name })) && act(() => post(`/api/users/${u.id}/reset-2fa`))}>{t("reset2fa")}</button>}
                         {u.id !== me.id && (
-                          <button className="btn btn-quiet btn-small" onClick={() => act(() => api("PATCH", `/api/users/${u.id}`, { disabled: !u.disabled }))}>{u.disabled ? "Unblock" : "Block"}</button>
+                          <button className="btn btn-quiet btn-small" onClick={() => act(() => api("PATCH", `/api/users/${u.id}`, { disabled: !u.disabled }))}>{u.disabled ? t("unblock") : t("block")}</button>
                         )}
                       </div>
                     </td>
@@ -90,15 +92,15 @@ export default function Users() {
           </div>
         </section>
         <section className="card">
-          <h2>Add a person</h2>
+          <h2>{t("add.title")}</h2>
           <form className="grid" onSubmit={create} noValidate style={{ marginTop: "1rem" }}>
             <div className="form-grid">
-              <label className="field">Name<input className="input" name="name" required minLength={2} aria-invalid={!!fields.name} /></label>
-              <label className="field">Email<input className="input" name="email" type="email" required aria-invalid={!!fields.email} /></label>
-              <label className="field">Role<select className="input" name="role" defaultValue="editor">{(["viewer", "editor", "admin"] as Role[]).map((r) => <option key={r} value={r}>{ROLE_TEXT[r]}</option>)}</select></label>
+              <label className="field">{t("add.name")}<input className="input" name="name" required minLength={2} aria-invalid={!!fields.name} /></label>
+              <label className="field">{t("add.email")}<input className="input" name="email" type="email" required aria-invalid={!!fields.email} /></label>
+              <label className="field">{t("add.role")}<select className="input" name="role" defaultValue="editor">{(["viewer", "editor", "admin"] as Role[]).map((r) => <option key={r} value={r}>{roleText(r)}</option>)}</select></label>
             </div>
             {Object.values(fields).map((f) => <p key={f} className="error">{f}</p>)}
-            <button className="btn" style={{ justifySelf: "start" }}><UserPlus aria-hidden /> Add</button>
+            <button className="btn" style={{ justifySelf: "start" }}><UserPlus aria-hidden /> {t("common:add")}</button>
           </form>
         </section>
       </div>

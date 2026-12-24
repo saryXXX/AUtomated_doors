@@ -1,0 +1,12 @@
+{
+  "title": "Mentions légales",
+  "intro": "Les informations d’immatriculation, les conditions générales de vente et la politique de confidentialité de {{company}} seront publiées ici.",
+  "privacy": {
+    "title": "Confidentialité",
+    "requests": "Lorsque vous envoyez une demande de devis ou un message, {{company}} reçoit votre nom, vos coordonnées et ce que vous avez écrit, ainsi que la page depuis laquelle vous l’avez envoyé et le lieu approximatif (pays, région et ville) déduit de votre adresse réseau. Seul le personnel de {{company}} chargé des demandes peut les consulter, et elles servent à vous répondre.",
+    "visits": "Pour compter les visites, chaque page que vous ouvrez envoie son adresse et la largeur de votre écran au serveur de {{company}}, sans cookies. Le serveur conserve le pays, la région et la ville, et non votre adresse réseau, avec un code qui change chaque jour : une visite ne peut donc pas être reliée à celle du lendemain.",
+    "browser": "Votre panier, vos favoris et votre comparaison restent dans votre propre navigateur (stockage local). Effacer les données de votre navigateur les supprime.",
+    "rights": "Pour faire rectifier ou effacer une demande que vous avez envoyée, appelez le {{phone}}.",
+    "offline": "Cette copie du site enregistre votre panier, vos favoris, votre comparaison et les formulaires envoyés dans votre propre navigateur (stockage local), afin de les conserver d’une visite à l’autre. Rien n’est envoyé à un serveur. Effacer les données de votre navigateur les supprime."
+  }
+}

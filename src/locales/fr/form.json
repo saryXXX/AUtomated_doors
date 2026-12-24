@@ -1,0 +1,61 @@
+{
+  "errors": {
+    "name": "Indiquez votre nom.",
+    "email": "Indiquez votre adresse e-mail.",
+    "emailFormat": "Indiquez une adresse e-mail du type nom@entreprise.com.",
+    "phone": "Indiquez un numéro de téléphone avec des chiffres, des espaces et le signe +.",
+    "location": "Indiquez le lieu d’installation (ville ou site).",
+    "category": "Choisissez une catégorie de produit.",
+    "requirements": "Décrivez la baie ou le projet.",
+    "message": "Rédigez votre message."
+  },
+  "generalEnquiry": "Demande générale",
+  "problem": {
+    "busy": "Plusieurs demandes ont déjà été envoyées depuis cette connexion. Veuillez réessayer dans une heure ou nous appeler au {{phone}}.",
+    "failedQuote": "Votre demande n’a pas pu être envoyée. Vérifiez votre connexion et réessayez, ou appelez-nous au {{phone}}. Ce que vous avez saisi est toujours dans le formulaire.",
+    "failedContact": "Votre message n’a pas pu être envoyé. Vérifiez votre connexion et réessayez, ou appelez-nous au {{phone}}. Ce que vous avez saisi est toujours dans le formulaire."
+  },
+  "sent": {
+    "titleQuote": "Demande envoyée",
+    "titleContact": "Message envoyé",
+    "bodyQuote": "L’équipe {{company}} a bien reçu votre demande et vous répondra par e-mail à <email>{{email}}</email>. Votre référence est <ref>{{ref}}</ref>.",
+    "bodyContact": "L’équipe {{company}} a bien reçu votre message et vous répondra par e-mail à <email>{{email}}</email>. Votre référence est <ref>{{ref}}</ref>."
+  },
+  "saved": {
+    "titleQuote": "Demande enregistrée",
+    "titleContact": "Message enregistré",
+    "bodyQuote": "Votre demande est enregistrée dans ce navigateur. Cette copie du site ne peut pas l’envoyer : l’équipe ne l’a donc pas reçue. Appelez-nous au {{phone}} en indiquant la référence <ref>{{ref}}</ref>.",
+    "bodyContact": "Votre message est enregistré dans ce navigateur. Cette copie du site ne peut pas l’envoyer : l’équipe ne l’a donc pas reçu. Appelez-nous au {{phone}} en indiquant la référence <ref>{{ref}}</ref>."
+  },
+  "backToProducts": "Retour aux produits",
+  "sendAnother": "Nouvel envoi",
+  "optional": "(facultatif)",
+  "aria": {
+    "quote": "Demande de devis",
+    "contact": "Formulaire de contact"
+  },
+  "cartItems": "Articles repris de votre panier",
+  "labels": {
+    "name": "Nom",
+    "company": "Nom de l’entreprise",
+    "email": "E-mail",
+    "phone": "Téléphone",
+    "location": "Lieu d’installation",
+    "category": "Catégorie de produit",
+    "requirements": "Besoins du projet",
+    "messageExtra": "Message complémentaire",
+    "message": "Message"
+  },
+  "hints": {
+    "location": "Ville et type de site, par exemple : boutique en centre-ville.",
+    "requirements": "Dimensions de la baie si vous les connaissez, nombre de portes, passage, exigences coupe-feu ou d’hygiène, délais."
+  },
+  "categoryPlaceholder": "Choisissez une catégorie",
+  "notSure": "Je ne sais pas encore",
+  "honeypot": "Laissez ce champ vide",
+  "sendMessage": "Envoyer le message",
+  "sending": "Envoi en cours.",
+  "privacyNote": "Nous utilisons ces informations uniquement pour vous répondre.",
+  "privacyLink": "Confidentialité",
+  "offline": "Cette copie du site conserve les demandes dans votre navigateur."
+}

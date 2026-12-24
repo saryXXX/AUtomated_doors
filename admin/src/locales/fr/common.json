@@ -1,0 +1,75 @@
+{
+  "lang": {
+    "switchTo": "English",
+    "switchLabel": "Show the dashboard in English"
+  },
+  "save": "Enregistrer",
+  "saving": "Enregistrement…",
+  "cancel": "Annuler",
+  "delete": "Supprimer",
+  "remove": "Retirer",
+  "add": "Ajouter",
+  "close": "Fermer",
+  "back": "Retour",
+  "never": "jamais",
+  "roles": {
+    "admin": "Administrateur",
+    "editor": "Éditeur",
+    "viewer": "Lecteur"
+  },
+  "category": {
+    "sliding": "Portes coulissantes",
+    "telescopic": "Portes télescopiques",
+    "hermetic": "Portes hermétiques",
+    "swing": "Portes battantes",
+    "revolving": "Portes tambour",
+    "industrial": "Portes industrielles",
+    "operators": "Opérateurs",
+    "access-sensors": "Contrôle d’accès et capteurs"
+  },
+  "industry": {
+    "retail": "Commerce",
+    "malls": "Centres commerciaux",
+    "healthcare": "Santé",
+    "hospitality": "Hôtellerie",
+    "transport": "Transports",
+    "offices": "Bureaux",
+    "industrial": "Industrie"
+  },
+  "brand": "Tableau de bord GAAP",
+  "done": "Terminé",
+  "nav": {
+    "label": "Tableau de bord",
+    "visits": "Visites",
+    "requests": "Demandes",
+    "products": "Produits",
+    "publish": "Publier",
+    "people": "Utilisateurs",
+    "agents": "Agents de rendu",
+    "audit": "Journal d’activité",
+    "newCount_one": "{{count}} nouvelle",
+    "newCount_other": "{{count}} nouvelles"
+  },
+  "shell": {
+    "menu": "Menu",
+    "openSite": "Ouvrir le site",
+    "signOut": "Se déconnecter",
+    "notFound": "Cette page n’existe pas dans le tableau de bord."
+  },
+  "errors": {
+    "checkFields": "Vérifiez les champs signalés.",
+    "status": "Le serveur a répondu {{status}}.",
+    "uploadFailed": "L’envoi a échoué ({{status}}).",
+    "uploadOffline": "L’envoi n’a pas atteint le serveur. Vérifiez la connexion et réessayez.",
+    "load": "Chargement impossible.",
+    "generic": "Une erreur s’est produite. Réessayez."
+  },
+  "requestStatus": {
+    "new": "Nouvelle",
+    "in_progress": "En cours",
+    "replied": "Répondue",
+    "won": "Gagnée",
+    "lost": "Perdue",
+    "spam": "Indésirable"
+  }
+}

@@ -52,6 +52,25 @@ function checkPage(rel, { url, index }) {
   }
 }
 
+// French at the root, English under en/. Each indexed page names its language, lists both versions
+// and the default (hreflang), and the other version names it back.
+const langOf = (url) => (url.slice(site.length).startsWith("en/") ? "en" : "fr");
+function checkLanguages(rel, url) {
+  const html = read(rel);
+  const lang = langOf(url);
+  if (!html.includes(`<html lang="${lang}">`)) fail(`${rel}: should be <html lang="${lang}">`);
+  const alt = Object.fromEntries([...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map((m) => [m[1], m[2]]));
+  for (const k of ["fr", "en", "x-default"]) if (!alt[k]) fail(`${rel}: no hreflang ${k}`);
+  if (alt[lang] !== url) fail(`${rel}: hreflang ${lang} should be its own address ${url}`);
+  if (alt["x-default"] !== alt.fr) fail(`${rel}: x-default should be the French page`);
+  for (const k of ["fr", "en"]) {
+    if (!alt[k]?.startsWith(site)) continue;
+    const other = path.join(alt[k].slice(site.length), "index.html");
+    if (!exists(other)) { fail(`${rel}: hreflang ${k} points at missing ${other}`); continue; }
+    if (!read(other).includes(`hreflang="${lang}" href="${url}"`)) fail(`${other}: does not link back to ${url}`);
+  }
+}
+
 checkPage("404.html", { index: false });
 if (!/<meta name="robots" content="noindex/.test(read("404.html"))) fail("404.html must be noindex");
 
@@ -65,6 +84,7 @@ if (site) {
       const rel = path.join(url.slice(site.length), "index.html");
       if (!exists(rel)) { fail(`sitemap: ${url} has no ${rel}`); continue; }
       checkPage(rel, { url, index: true });
+      checkLanguages(rel, url);
       pages++;
     }
     if (pages < 10) fail(`sitemap lists only ${pages} pages`);

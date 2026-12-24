@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowDown, ArrowUp, Box, Film, Image, Plus } from "lucide-react";
-import { api, can, media, when, words, type Product } from "../api";
+import { api, can, media, when, type Product } from "../api";
+import { lang, useT } from "../i18n";
 import { useData } from "../useData";
 import { useSession } from "../session";
 
@@ -9,6 +10,7 @@ type Row = { slug: string; position: number; data: Product; updatedAt: string; u
 
 export default function Products() {
   const { me } = useSession();
+  const { t } = useT("products");
   const edit = can(me, "editor");
   const { data, error, setData } = useData<Row[]>("/api/products");
   const [saving, setSaving] = useState(false);
@@ -23,9 +25,9 @@ export default function Products() {
     setSaving(true);
     try {
       await api("PUT", "/api/products-order", { slugs: next.map((x) => x.slug) });
-      setMsg("Order saved. It goes live with the next publish.");
+      setMsg(t("list.orderSaved"));
     } catch (e) {
-      setMsg(e instanceof Error ? e.message : "The order was not saved.");
+      setMsg(e instanceof Error ? e.message : t("list.orderNotSaved"));
     } finally {
       setSaving(false);
     }
@@ -35,10 +37,10 @@ export default function Products() {
     <>
       <div className="page-head">
         <div>
-          <h1>Products</h1>
-          <p>Changes are saved here and go live on the site when someone presses Publish.</p>
+          <h1>{t("list.title")}</h1>
+          <p>{t("list.intro")}</p>
         </div>
-        {edit && <Link to="/products/new" className="btn"><Plus aria-hidden /> New product</Link>}
+        {edit && <Link to="/products/new" className="btn"><Plus aria-hidden /> {t("list.new")}</Link>}
       </div>
       {error && <p className="note" role="alert">{error}</p>}
       {msg && <p className="small soft" role="status" style={{ marginBottom: "0.75rem" }}>{msg}</p>}
@@ -48,11 +50,11 @@ export default function Products() {
             <table>
               <thead>
                 <tr>
-                  <th scope="col">Product</th>
-                  <th scope="col">Category</th>
-                  <th scope="col">Media</th>
-                  <th scope="col">Last change</th>
-                  {edit && <th scope="col"><span className="sr-only">Order</span></th>}
+                  <th scope="col">{t("list.colProduct")}</th>
+                  <th scope="col">{t("list.colCategory")}</th>
+                  <th scope="col">{t("list.colMedia")}</th>
+                  <th scope="col">{t("list.colLastChange")}</th>
+                  {edit && <th scope="col"><span className="sr-only">{t("list.colOrder")}</span></th>}
                 </tr>
               </thead>
               <tbody>
@@ -67,25 +69,25 @@ export default function Products() {
                             {pic && <img src={media(pic)} alt="" width={56} height={42} style={{ width: 56, height: 42, objectFit: "cover" }} loading="lazy" />}
                           </span>
                           <span>
-                            <strong style={{ fontWeight: 600 }}>{p.name}</strong>
-                            {p.demo && <span className="badge" style={{ marginLeft: "0.5rem" }}>Sample</span>}
+                            <strong style={{ fontWeight: 600 }}>{(lang === "fr" && p.nameFr) || p.name}</strong>
+                            {p.demo && <span className="badge" style={{ marginLeft: "0.5rem" }}>{t("list.sample")}</span>}
                             <br /><span className="small soft">/products/{r.slug}/</span>
                           </span>
                         </Link>
                       </td>
-                      <td>{words(p.category)}</td>
+                      <td>{t(`common:category.${p.category}`)}</td>
                       <td>
                         <span className="row" style={{ gap: "0.375rem" }}>
-                          <span className="badge" title="Photos"><Image aria-hidden /> {p.photos?.length ?? 0}<span className="sr-only"> photos</span></span>
-                          {p.spin && <span className="badge" title="Own turntable"><Box aria-hidden /> 3D</span>}
-                          {p.film && <span className="badge" title="Blender film"><Film aria-hidden /> Film</span>}
+                          <span className="badge" title={t("list.photos")}><Image aria-hidden /> {p.photos?.length ?? 0}<span className="sr-only"> {t("list.photosSr")}</span></span>
+                          {p.spin && <span className="badge" title={t("list.ownTurntable")}><Box aria-hidden /> 3D</span>}
+                          {p.film && <span className="badge" title={t("list.blenderFilm")}><Film aria-hidden /> {t("list.film")}</span>}
                         </span>
                       </td>
                       <td className="small soft">{when(r.updatedAt)}{r.updatedBy && <><br />{r.updatedBy.name}</>}</td>
                       {edit && (
                         <td className="num" style={{ whiteSpace: "nowrap" }}>
-                          <button className="btn btn-quiet btn-small" disabled={i === 0 || saving} onClick={() => move(i, -1)} aria-label={`Move ${p.name} up`}><ArrowUp aria-hidden /></button>
-                          <button className="btn btn-quiet btn-small" disabled={i === data.length - 1 || saving} onClick={() => move(i, 1)} aria-label={`Move ${p.name} down`}><ArrowDown aria-hidden /></button>
+                          <button className="btn btn-quiet btn-small" disabled={i === 0 || saving} onClick={() => move(i, -1)} aria-label={t("list.moveUp", { name: p.name })}><ArrowUp aria-hidden /></button>
+                          <button className="btn btn-quiet btn-small" disabled={i === data.length - 1 || saving} onClick={() => move(i, 1)} aria-label={t("list.moveDown", { name: p.name })}><ArrowDown aria-hidden /></button>
                         </td>
                       )}
                     </tr>

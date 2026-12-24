@@ -2,12 +2,15 @@
  * Sends quote and contact requests to GAAP's server. Only builds made by the server's publisher
  * (VITE_STATS=1) have a server to send to; the GitHub Pages copy keeps requests in the browser.
  */
+import type { Lang } from "./lang";
+
 export const ONLINE = import.meta.env.VITE_STATS === "1";
 const URL_ = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/api/requests`;
 
 export type RequestPayload = {
   kind: "quote" | "contact";
-  locale: "fr" | "en";
+  /** The language of the page the request was sent from; the team replies in it. */
+  locale: Lang;
   name: string;
   company: string;
   email: string;

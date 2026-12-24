@@ -1,0 +1,14 @@
+{
+  "title": "Votre compte",
+  "password": "Mot de passe",
+  "changed": "Mot de passe modifié. Vos autres appareils ont été déconnectés.",
+  "wrongPassword": "Mot de passe incorrect.",
+  "twoFactor": {
+    "title": "Double authentification",
+    "onAdmin": "Activée. Elle est obligatoire pour les administrateurs.",
+    "onConfirm": "Activée. Pour la désactiver, confirmez votre mot de passe.",
+    "off": "Désactivée. Une fois activée, la connexion demande aussi un code fourni par une application sur votre téléphone.",
+    "turnOff": "Désactiver",
+    "turnOn": "Activer"
+  }
+}

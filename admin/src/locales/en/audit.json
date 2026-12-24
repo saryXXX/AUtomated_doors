@@ -1,0 +1,42 @@
+{
+  "title": "Activity log",
+  "intro": "Every sign-in, change, render and publish, newest first.",
+  "col": {
+    "when": "When",
+    "who": "Who",
+    "what": "What",
+    "on": "On"
+  },
+  "system": "System",
+  "older": "Show older",
+  "actions": {
+    "login": "Signed in",
+    "login_failed": "Sign-in failed",
+    "code_failed": "Wrong two-factor code",
+    "password_changed": "Password changed",
+    "totp_enabled": "Two-factor turned on",
+    "totp_disabled": "Two-factor turned off",
+    "user_created": "Person added",
+    "user_changed": "Person changed",
+    "user_password-reset": "Password reset",
+    "user_2fa-reset": "Two-factor reset",
+    "media_uploaded": "Media uploaded",
+    "media_deleted": "Media deleted",
+    "product_created": "Product created",
+    "product_changed": "Product changed",
+    "product_deleted": "Product deleted",
+    "product_reordered": "Products reordered",
+    "product_french-added": "French text added",
+    "site_publish": "Publish started",
+    "agent_created": "Render agent added",
+    "agent_enabled": "Render agent enabled",
+    "agent_disabled": "Render agent disabled",
+    "render_queued": "Render queued",
+    "render_cancelled": "Render cancelled",
+    "render_done": "Render finished",
+    "request_changed": "Request changed",
+    "request_replied": "Reply sent",
+    "request_answered": "Answer recorded",
+    "request_deleted": "Request deleted"
+  }
+}

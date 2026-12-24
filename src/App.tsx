@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { Layout } from "./components/layout/Layout";
 import Home from "./pages/Home";
+import { routerBase } from "./lib/lang";
 
 // After a new release, a tab opened on the old one asks for page files that no longer exist.
 // Reload once so the visitor gets the new release, instead of a blank page.
@@ -54,7 +55,7 @@ const router = createBrowserRouter([
       { path: "*", element: page(<NotFound />) },
     ],
   },
-], { basename: import.meta.env.BASE_URL });
+], { basename: routerBase() });
 
 export default function App() {
   return <RouterProvider router={router} />;

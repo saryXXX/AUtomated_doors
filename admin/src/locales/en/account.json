@@ -1,0 +1,14 @@
+{
+  "title": "Your account",
+  "password": "Password",
+  "changed": "Password changed. Other devices were signed out.",
+  "wrongPassword": "Wrong password.",
+  "twoFactor": {
+    "title": "Two-factor sign-in",
+    "onAdmin": "On. Admins always use it.",
+    "onConfirm": "On. To turn it off, confirm your password.",
+    "off": "Off. With it on, signing in also needs a code from an app on your phone.",
+    "turnOff": "Turn off",
+    "turnOn": "Turn on"
+  }
+}

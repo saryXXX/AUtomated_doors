@@ -24,3 +24,15 @@ test("rejects bad slugs, unknown categories and outside media paths", () => {
   assert.ok("errors" in r);
   assert.ok(r.errors.slug && r.errors.category && r.errors["photos.0"]);
 });
+
+test("keeps French text, drops blank French fields, checks their length", () => {
+  const base = { slug: "x-door", name: "X door", category: "sliding", drawing: "sliding", purchase: "quote", summary: "A summary here.", description: "A description here.", industries: [] };
+  const r = validateProduct({ ...base, nameFr: "Porte X", summaryFr: " ", descriptionFr: "Une description ici.", specs: [{ label: "Leaves", value: "2", labelFr: "Vantaux", valueFr: "" }] });
+  assert.ok("product" in r);
+  assert.equal(r.product.nameFr, "Porte X");
+  assert.equal(r.product.summaryFr, undefined);
+  assert.equal(r.product.descriptionFr, "Une description ici.");
+  assert.deepEqual(r.product.specs, [{ label: "Leaves", value: "2", labelFr: "Vantaux" }]);
+  const bad = validateProduct({ ...base, specs: [], summaryFr: "Court" });
+  assert.ok("errors" in bad && bad.errors.summaryFr);
+});

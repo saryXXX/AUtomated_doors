@@ -1,0 +1,66 @@
+{
+  "cta": {
+    "exploreSolutions": "Explore our solutions",
+    "discoverProducts": "Discover our products"
+  },
+  "hero": {
+    "line1": "Movement,",
+    "line2": "perfected.",
+    "lede": "Automatic doors made, installed and maintained by GAAP in Sousse, Tunisia.",
+    "stillAlt": "A limestone building at dusk with a bronze-framed automatic sliding glass entrance, its lobby lit warmly inside",
+    "phrase": "GAAP Portes Automatiques, Sousse.",
+    "hint": "Scroll to enter",
+    "skip": "Skip intro"
+  },
+  "products": {
+    "title": "Eight families, configured to the opening.",
+    "lede": "Systems are quoted to the site. Operators and sensors can be ordered directly.",
+    "viewDetails": "View details",
+    "dragHint": "Drag to turn"
+  },
+  "industries": {
+    "title": "Solutions by industry",
+    "lede": "Every building asks something different of its entrance. These are the places we design for, and what each one needs."
+  },
+  "why": {
+    "title": "Why choose us?",
+    "pictureAlt": "Close view of the roller carriages, drive belt and motion sensor above bronze-framed glass leaves, illustrative render"
+  },
+  "projects": {
+    "title": "Featured installations"
+  },
+  "tech": {
+    "title": "The technology inside the door",
+    "parts": {
+      "profiles": {
+        "title": "Glass and aluminium profiles",
+        "body": "Framed or frameless leaves in laminated safety glass, with anodised or powder-coated aluminium profiles."
+      },
+      "motor": {
+        "title": "Door motors",
+        "body": "A brushless motor, gearbox and toothed belt in the header, driving the carriages along the track."
+      },
+      "control": {
+        "title": "Control systems",
+        "body": "The controller sets speed, hold-open time and operating mode, chosen on the program selector."
+      },
+      "motion": {
+        "title": "Motion sensors",
+        "body": "Radar sensing detects people approaching and opens the leaves in time, ignoring cross traffic."
+      },
+      "safety": {
+        "title": "Safety sensors",
+        "body": "Presence sensing and through-beams keep the leaves from closing on anyone in the threshold."
+      },
+      "access": {
+        "title": "Access control integrations",
+        "body": "Badge readers, key switches and building systems decide who can open the door, and when."
+      }
+    }
+  },
+  "closing": {
+    "title": "Let's open new possibilities.",
+    "lede": "Discover the right automatic door solution for your space.",
+    "pictureAlt": "The same entrance seen from the side at dusk, its doors open onto the lit lobby"
+  }
+}

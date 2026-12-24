@@ -1,0 +1,16 @@
+{
+  "title": "Request a quote",
+  "intro": "Tell us about the opening and the building. Automatic door systems are configured to each site, so the quotation follows a short conversation and, where needed, a survey.",
+  "interestedIn": "Interested in: {{name}}.\n",
+  "door": {
+    "turning": "{{name}}, turning",
+    "default": "An automatic sliding door",
+    "empty": "Choose a category and it appears here."
+  },
+  "next": {
+    "title": "What happens next",
+    "step1": "We review the opening, traffic and requirements you describe.",
+    "step2": "If needed, a technician visits to measure and check the site.",
+    "step3": "You receive a quotation covering the system, installation and maintenance options."
+  }
+}

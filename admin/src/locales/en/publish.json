@@ -1,0 +1,27 @@
+{
+  "title": "Publish",
+  "intro": "Builds the site from the saved products and puts it live in one step. If the build or its checks fail, the current site stays as it is.",
+  "notStarted": "Not started.",
+  "busy": "Publishing",
+  "now": "Publish now",
+  "waiting": "Waiting to go live",
+  "liveSince": "Live since {{when}}.",
+  "liveNever": "Live since never.",
+  "changed": "changed {{when}}",
+  "allLive": "Everything saved is live.",
+  "recent": "Recent publishes",
+  "col": {
+    "started": "Started",
+    "status": "Status",
+    "by": "By",
+    "finished": "Finished"
+  },
+  "status": {
+    "queued": "Queued",
+    "building": "Building",
+    "live": "Live",
+    "failed": "Failed"
+  },
+  "log": "What went wrong",
+  "automatic": "Automatic"
+}

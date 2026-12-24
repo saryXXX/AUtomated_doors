@@ -1,21 +1,15 @@
 import { asset } from "../../lib/asset";
 import { useRef } from "react";
 import { gsap, useGSAP, MQ, SCRUB } from "../../lib/motion";
+import { useT } from "../../i18n";
 import "./sections.css";
+import { whyUs, whyUsStatement } from "../../data/whyUs";
 
-/** Selling points from the client brief. No counters: no verified figures exist. */
-const points = [
-  { title: "Intelligent automation", body: "Sensors, controllers and operating modes set up for how the entrance is actually used, from rush hour to night lock." },
-  { title: "High-quality components", body: "Operators, profiles and glazing chosen for constant daily cycles, not for the brochure." },
-  { title: "Energy efficiency", body: "Doors that open only as wide and as long as needed, so heated or cooled air stays inside." },
-  { title: "Safety and accessibility", body: "Presence sensing, safety beams and low-energy modes so every visitor passes without hesitation." },
-  { title: "Professional installation", body: "Survey, fitting and commissioning by technicians who install automatic doors every day." },
-  { title: "Maintenance and support", body: "Planned servicing and repair to keep the entrance moving long after handover." },
-];
-
-const STATEMENT = "An entrance opens hundreds of times a day. It has to work every time, for everyone, for years.";
+const points = whyUs;
+const STATEMENT = whyUsStatement;
 
 export function WhyUs() {
+  const { t } = useT("home");
   const root = useRef<HTMLElement>(null);
   useGSAP(
     () => {
@@ -36,7 +30,7 @@ export function WhyUs() {
     <section ref={root} className="section bg-canvas" aria-labelledby="why-title">
       <div className="wrap">
         <h2 id="why-title" className="font-display text-xl font-semibold">
-          Why choose us?
+          {t("why.title")}
         </h2>
         <p className="why-statement text-display-xl">
           <span className="sr-only">{STATEMENT}</span>
@@ -50,7 +44,7 @@ export function WhyUs() {
           <div className="why-pic">
             <img
               src={asset("media/sections/carriage-1200.webp")}
-              alt="Close view of the roller carriages, drive belt and motion sensor above bronze-framed glass leaves, illustrative render"
+              alt={t("why.pictureAlt")}
               width={1200}
               height={1500}
               loading="lazy"

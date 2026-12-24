@@ -1,0 +1,13 @@
+{
+  "empty": {
+    "title": "Votre panier est vide",
+    "intro": "Les opérateurs, capteurs et accessoires se commandent directement. Les systèmes de porte sont configurés sur devis."
+  },
+  "each": "{{price}} l’unité",
+  "remove": "Retirer",
+  "summary": "Récapitulatif de commande",
+  "subtotal": "Sous-total",
+  "note": "La livraison, la pose et les taxes sont confirmées avec votre devis. Le paiement en ligne n’est pas encore activé.",
+  "checkout": "Paiement",
+  "checkoutNote": "Le paiement sera disponible dès l’activation du paiement en ligne."
+}

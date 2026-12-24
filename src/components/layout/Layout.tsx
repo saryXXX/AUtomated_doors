@@ -5,6 +5,7 @@ import { Footer } from "./Footer";
 import { CartDrawer } from "./CartDrawer";
 import { ScrollTrigger } from "../../lib/motion";
 import { trackView } from "../../lib/track";
+import { t } from "../../i18n";
 import "./layout.css";
 
 function useRouteScroll() {
@@ -50,7 +51,7 @@ export function Layout() {
 export function DemoNotice({ className = "" }: { className?: string }) {
   return (
     <p className={`demo-notice ${className}`} role="note">
-      <span className="font-semibold">Demo catalogue.</span> Products, specifications and prices are sample data for layout and testing, not live offers.
+      <span className="font-semibold">{t("demo.title")}</span> {t("demo.body")}
     </p>
   );
 }

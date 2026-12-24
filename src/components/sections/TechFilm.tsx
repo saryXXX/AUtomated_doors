@@ -3,23 +3,18 @@ import { useRef, useState } from "react";
 import { gsap, ScrollTrigger, useGSAP, MQ } from "../../lib/motion";
 import { FrameSequence, pad3, savesData } from "../../lib/frameSequence";
 import { FILM } from "../../data/media";
+import { useT } from "../../i18n";
 import "./sections.css";
 
-/** Order matches the camera's stops along the opened drive unit. Stop 0 is the overview. */
-const parts = [
-  { id: "profiles", title: "Glass and aluminium profiles", body: "Framed or frameless leaves in laminated safety glass, with anodised or powder-coated aluminium profiles." },
-  { id: "motor", title: "Door motors", body: "A brushless motor, gearbox and toothed belt in the header, driving the carriages along the track." },
-  { id: "control", title: "Control systems", body: "The controller sets speed, hold-open time and operating mode, chosen on the program selector." },
-  { id: "motion", title: "Motion sensors", body: "Radar sensing detects people approaching and opens the leaves in time, ignoring cross traffic." },
-  { id: "safety", title: "Safety sensors", body: "Presence sensing and through-beams keep the leaves from closing on anyone in the threshold." },
-  { id: "access", title: "Access control integrations", body: "Badge readers, key switches and building systems decide who can open the door, and when." },
-] as const;
+/** Order matches the camera's stops along the opened drive unit. Stop 0 is the overview. Text: home.json tech.parts.<id>. */
+const parts = ["profiles", "motor", "control", "motion", "safety", "access"] as const;
 
 /** Share of the pin added after the last stop, so the final system is held. */
 const HOLD = 0.06;
 
 /** The cover is off: one slow move along the drive unit, resting at each system in turn. */
 export function TechFilm() {
+  const { t } = useT("home");
   const root = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const range = useRef({ start: 0, end: 0 });
@@ -90,15 +85,15 @@ export function TechFilm() {
         <div className="tech-scrim" aria-hidden="true" />
         <div className="wrap tech-copy">
           <h2 id="tech-title" className="text-display-lg">
-            The technology inside the door
+            {t("tech.title")}
           </h2>
           <ol className="tech-list">
-            {parts.map((p, i) => (
-              <li key={p.id} className={Math.max(step, 1) === i + 1 ? "is-active" : ""}>
+            {parts.map((id, i) => (
+              <li key={id} className={Math.max(step, 1) === i + 1 ? "is-active" : ""}>
                 <button type="button" onClick={() => go(i)} aria-current={step === i + 1 ? "step" : undefined}>
-                  {p.title}
+                  {t(`tech.parts.${id}.title`)}
                 </button>
-                <p>{p.body}</p>
+                <p>{t(`tech.parts.${id}.body`)}</p>
               </li>
             ))}
           </ol>

@@ -3,6 +3,7 @@ import { gsap, useGSAP, MQ } from "../../lib/motion";
 import { FrameSequence, pad3, savesData } from "../../lib/frameSequence";
 import { productSpin } from "../../data/media";
 import { track } from "../../lib/track";
+import { t } from "../../i18n";
 import "./turntable.css";
 
 /** A turn that several turntables follow, so products can be compared at the same angle. 1 is one full turn. */
@@ -127,7 +128,7 @@ export function Turntable({
   }, [target]);
 
   return (
-    <div ref={root} className={`turntable ${className}`} role="img" aria-label={`${label}. Drag or use the arrow keys to turn it.`} tabIndex={0}>
+    <div ref={root} className={`turntable ${className}`} role="img" aria-label={t("product:turntable", { label })} tabIndex={0}>
       <img src={poster} alt="" width={size === "d" ? 1400 : 900} height={size === "d" ? 1120 : 720} decoding="async" draggable={false} />
       <canvas />
     </div>

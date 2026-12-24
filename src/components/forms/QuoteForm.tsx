@@ -5,6 +5,8 @@ import { company } from "../../data/company";
 import { ONLINE, sendRequest } from "../../lib/requests";
 import { productBySlug } from "../../data/products";
 import { useShop } from "../../context/store";
+import { useT } from "../../i18n";
+import { lang } from "../../lib/lang";
 import type { CartLine, QuoteRequest } from "../../types";
 
 type Fields = Omit<QuoteRequest, "id" | "createdAt" | "items">;
@@ -44,17 +46,20 @@ export function QuoteForm({
   // The form is replaced by the confirmation: move focus to it, so keyboard and screen reader users land on the answer.
   const focusOnShow = (el: HTMLHeadingElement | null) => el?.focus();
   const isQuote = variant === "quote";
+  const { t, rich } = useT("form");
+  const strong = (s: string) => <span className="font-semibold text-ink">{s}</span>;
+  const strongNum = (s: string) => <span className="tnum font-semibold text-ink">{s}</span>;
 
   const validate = (f: Fields): Errors => {
     const e: Errors = {};
-    if (!f.name.trim()) e.name = "Enter your name.";
-    if (!f.email.trim()) e.email = "Enter your email address.";
-    else if (!EMAIL.test(f.email.trim())) e.email = "Enter an email address like name@company.com.";
-    if (f.phone && !/^[+\d][\d\s().-]{5,}$/.test(f.phone.trim())) e.phone = "Enter a phone number using digits, spaces and +.";
-    if (isQuote && !f.location.trim()) e.location = "Enter the installation location (city or site).";
-    if (isQuote && !f.category) e.category = "Choose a product category.";
-    if (isQuote && !f.requirements.trim()) e.requirements = "Describe the opening or project.";
-    if (!isQuote && !f.message.trim()) e.message = "Write your message.";
+    if (!f.name.trim()) e.name = t("errors.name");
+    if (!f.email.trim()) e.email = t("errors.email");
+    else if (!EMAIL.test(f.email.trim())) e.email = t("errors.emailFormat");
+    if (f.phone && !/^[+\d][\d\s().-]{5,}$/.test(f.phone.trim())) e.phone = t("errors.phone");
+    if (isQuote && !f.location.trim()) e.location = t("errors.location");
+    if (isQuote && !f.category) e.category = t("errors.category");
+    if (isQuote && !f.requirements.trim()) e.requirements = t("errors.requirements");
+    if (!isQuote && !f.message.trim()) e.message = t("errors.message");
     return e;
   };
 
@@ -71,7 +76,7 @@ export function QuoteForm({
       formRef.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
       return;
     }
-    const record = { ...f, category: f.category || (isQuote ? "" : "General enquiry"), items };
+    const record = { ...f, category: f.category || (isQuote ? "" : t("generalEnquiry")), items };
     if (!ONLINE) {
       setSaved(saveQuote(record));
       onSaved?.(true);
@@ -79,7 +84,7 @@ export function QuoteForm({
     }
     setSending(true);
     const r = await sendRequest({
-      ...f, kind: variant, locale: "en", items: items.map((l) => ({ slug: l.slug, qty: l.qty })),
+      ...f, kind: variant, locale: lang, items: items.map((l) => ({ slug: l.slug, qty: l.qty })),
       product: new URLSearchParams(location.search).get("product") ?? undefined,
       path: location.pathname, w: window.innerWidth, website: String(data.get("website") ?? ""), elapsed: Date.now() - shownAt.current,
     });
@@ -91,9 +96,7 @@ export function QuoteForm({
       setErrors(r.errors as Errors);
       formRef.current?.querySelector<HTMLElement>(`[name="${Object.keys(r.errors)[0]}"]`)?.focus();
     } else {
-      setProblem(r.reason === "busy"
-        ? `Several requests were already sent from this connection. Please try again in an hour, or call us on ${company.phone}.`
-        : `Your ${isQuote ? "request" : "message"} could not be sent. Check your connection and try again, or call us on ${company.phone}. What you typed is still in the form.`);
+      setProblem(t(r.reason === "busy" ? "problem.busy" : isQuote ? "problem.failedQuote" : "problem.failedContact", { phone: company.phone }));
     }
   };
 
@@ -102,27 +105,25 @@ export function QuoteForm({
       <div className="grid content-start gap-5 self-start rounded-sm border border-line bg-[#fbfaf7] p-6 md:p-8" role="status" aria-live="polite">
         {saved.ref ? (
           <>
-            <h2 ref={focusOnShow} tabIndex={-1} className="font-display text-2xl outline-none">{isQuote ? "Request sent" : "Message sent"}</h2>
+            <h2 ref={focusOnShow} tabIndex={-1} className="font-display text-2xl outline-none">{t(isQuote ? "sent.titleQuote" : "sent.titleContact")}</h2>
             <p className="measure text-ink-soft">
-              The GAAP team has received your {isQuote ? "request" : "message"} and will reply by email to <span className="font-semibold text-ink">{saved.email}</span>. Your reference is{" "}
-              <span className="tnum font-semibold text-ink">{saved.ref}</span>.
+              {rich(isQuote ? "sent.bodyQuote" : "sent.bodyContact", { email: strong, ref: strongNum }, { company: company.name, email: saved.email, ref: saved.ref })}
             </p>
           </>
         ) : (
           <>
-            <h2 ref={focusOnShow} tabIndex={-1} className="font-display text-2xl outline-none">{isQuote ? "Request saved" : "Message saved"}</h2>
+            <h2 ref={focusOnShow} tabIndex={-1} className="font-display text-2xl outline-none">{t(isQuote ? "saved.titleQuote" : "saved.titleContact")}</h2>
             <p className="measure text-ink-soft">
-              Your {isQuote ? "request" : "message"} is saved in this browser. This copy of the site cannot send it, so the team has not received it. Call us on {company.phone}, quoting reference{" "}
-              <span className="tnum font-semibold text-ink">{saved.id.slice(0, 8).toUpperCase()}</span>.
+              {rich(isQuote ? "saved.bodyQuote" : "saved.bodyContact", { ref: strongNum }, { phone: company.phone, ref: saved.id.slice(0, 8).toUpperCase() })}
             </p>
           </>
         )}
         <div className="flex flex-wrap gap-3">
           <Link to="/products" className="btn btn-primary">
-            Back to products
+            {t("backToProducts")}
           </Link>
           <button type="button" className="btn btn-ghost" onClick={() => ((shownAt.current = Date.now()), setSaved(null), onSaved?.(false), onCategory?.(initialCategory))}>
-            Send another
+            {t("sendAnother")}
           </button>
         </div>
       </div>
@@ -146,7 +147,7 @@ export function QuoteForm({
     return (
       <div className="grid gap-1.5">
         <label htmlFor={fid} className="text-sm font-semibold">
-          {label} {!opts.required && <span className="font-normal text-ink-soft">(optional)</span>}
+          {label} {!opts.required && <span className="font-normal text-ink-soft">{t("optional")}</span>}
         </label>
         {opts.hint && (
           <p id={`${fid}-hint`} className="text-sm text-ink-soft">
@@ -164,10 +165,10 @@ export function QuoteForm({
   };
 
   return (
-    <form ref={formRef} method="post" action="#" noValidate onSubmit={submit} className="grid gap-5" aria-label={isQuote ? "Quotation request" : "Contact form"}>
+    <form ref={formRef} method="post" action="#" noValidate onSubmit={submit} className="grid gap-5" aria-label={t(isQuote ? "aria.quote" : "aria.contact")}>
       {items.length > 0 && (
         <div className="rounded-sm border border-line bg-surface p-4">
-          <p className="text-sm font-semibold">Items included from your cart</p>
+          <p className="text-sm font-semibold">{t("cartItems")}</p>
           <ul className="mt-2 grid gap-1 text-sm text-ink-soft">
             {items.map((l) => (
               <li key={l.slug} className="tnum">
@@ -178,17 +179,17 @@ export function QuoteForm({
         </div>
       )}
       <div className="grid gap-5 sm:grid-cols-2">
-        {field("name", "Name", { required: true, autoComplete: "name" })}
-        {field("company", "Company name", { autoComplete: "organization" })}
-        {field("email", "Email", { type: "email", required: true, autoComplete: "email" })}
-        {field("phone", "Phone number", { type: "tel", autoComplete: "tel" })}
+        {field("name", t("labels.name"), { required: true, autoComplete: "name" })}
+        {field("company", t("labels.company"), { autoComplete: "organization" })}
+        {field("email", t("labels.email"), { type: "email", required: true, autoComplete: "email" })}
+        {field("phone", t("labels.phone"), { type: "tel", autoComplete: "tel" })}
       </div>
       {isQuote && (
         <>
-          {field("location", "Installation location", { required: true, autoComplete: "address-level2", hint: "City and type of site, for example: city centre shop." })}
+          {field("location", t("labels.location"), { required: true, autoComplete: "address-level2", hint: t("hints.location") })}
           <div className="grid gap-1.5">
             <label htmlFor={`${id}-category`} className="text-sm font-semibold">
-              Product category
+              {t("labels.category")}
             </label>
             <select
               id={`${id}-category`}
@@ -200,13 +201,13 @@ export function QuoteForm({
               aria-describedby={errors.category ? `${id}-category-err` : undefined}
               required
             >
-              <option value="">Choose a category</option>
+              <option value="">{t("categoryPlaceholder")}</option>
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
                 </option>
               ))}
-              <option value="not-sure">Not sure yet</option>
+              <option value="not-sure">{t("notSure")}</option>
             </select>
             {errors.category && (
               <p id={`${id}-category-err`} className="text-sm font-medium text-danger">
@@ -214,14 +215,14 @@ export function QuoteForm({
               </p>
             )}
           </div>
-          {field("requirements", "Project requirements", { required: true, textarea: true, defaultValue: initialRequirements, hint: "Opening size if known, number of doors, traffic, fire or hygiene needs, timing." })}
+          {field("requirements", t("labels.requirements"), { required: true, textarea: true, defaultValue: initialRequirements, hint: t("hints.requirements") })}
         </>
       )}
-      {field("message", isQuote ? "Additional message" : "Message", { textarea: true, required: !isQuote })}
+      {field("message", t(isQuote ? "labels.messageExtra" : "labels.message"), { textarea: true, required: !isQuote })}
       {/* Only bots fill this in. Off screen and out of the tab order; screen readers skip it. */}
       <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
         <label>
-          Leave this field empty
+          {t("honeypot")}
           <input type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" />
         </label>
       </div>
@@ -232,16 +233,16 @@ export function QuoteForm({
       )}
       <div className="flex flex-wrap items-center gap-4 pt-2">
         <button type="submit" className="btn btn-primary" disabled={sending} aria-busy={sending || undefined}>
-          {isQuote ? "Request a quote" : "Send message"}
+          {isQuote ? t("common:cta.quote") : t("sendMessage")}
         </button>
         <p className="text-sm text-ink-soft">
           {ONLINE ? (
             <>
-              {sending ? "Sending. " : ""}We use these details only to answer you.{" "}
-              <Link to="/legal#privacy" className="underline underline-offset-4">Privacy</Link>
+              {sending ? `${t("sending")} ` : ""}{t("privacyNote")}{" "}
+              <Link to="/legal#privacy" className="underline underline-offset-4">{t("privacyLink")}</Link>
             </>
           ) : (
-            "This copy of the site keeps requests in your browser."
+            t("offline")
           )}
         </p>
       </div>

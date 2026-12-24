@@ -1,0 +1,15 @@
+{
+  "title": "Contact",
+  "heading": "Contact our experts",
+  "intro": "Questions about a door, a site or a service visit. For a priced proposal, use the quotation form.",
+  "details": {
+    "email": "Email",
+    "phone": "Phone",
+    "address": "Address",
+    "hours": "Hours"
+  },
+  "planning": {
+    "title": "Planning a project?",
+    "body": "Describe the opening and the building, and we will prepare a quotation."
+  }
+}

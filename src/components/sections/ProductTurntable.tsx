@@ -8,6 +8,7 @@ import { ProductVisual } from "../products/ProductVisual";
 import { PriceTag } from "../products/ProductCard";
 import { gsap, ScrollTrigger, useGSAP, MQ } from "../../lib/motion";
 import { FrameSequence, pad3, savesData, slowNet } from "../../lib/frameSequence";
+import { useT } from "../../i18n";
 import "./product-turntable.css";
 
 const featured = categories.map((c) => ({ cat: c, product: products.find((p) => p.category === c.id)! })).filter((f) => f.product);
@@ -27,6 +28,7 @@ const easeOut = (x: number) => 1 - Math.pow(1 - x, 3);
  * Dragging turns the door by hand.
  */
 export function ProductTurntable() {
+  const { t } = useT("home");
   const root = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
   const goTo = useRef<(i: number) => void>(() => {});
@@ -193,8 +195,8 @@ export function ProductTurntable() {
 
         <div className="wrap spin-words">
           <div className="spin-head">
-            <h2 id="products-title">Eight families, configured to the opening.</h2>
-            <p>Systems are quoted to the site. Operators and sensors can be ordered directly.</p>
+            <h2 id="products-title">{t("products.title")}</h2>
+            <p>{t("products.lede")}</p>
           </div>
           <ul className="spin-list">
             {featured.map(({ cat, product }, i) => (
@@ -208,7 +210,7 @@ export function ProductTurntable() {
                   <span className="spin-meta">
                     <PriceTag product={product} />
                     <span className="spin-more">
-                      View details <ArrowRight size={17} aria-hidden="true" />
+                      {t("products.viewDetails")} <ArrowRight size={17} aria-hidden="true" />
                     </span>
                   </span>
                 </Link>
@@ -216,12 +218,12 @@ export function ProductTurntable() {
             ))}
           </ul>
           <div className="spin-foot">
-            <p className="spin-hint">Drag to turn</p>
+            <p className="spin-hint">{t("products.dragHint")}</p>
             <div className="spin-bar" aria-hidden="true">
               <span />
             </div>
             <Link to="/products" className="spin-all">
-              Discover our products
+              {t("cta.discoverProducts")}
             </Link>
           </div>
         </div>

@@ -11,7 +11,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --port 4500",
     "typecheck": "tsc --noEmit && tsc -p admin --noEmit",
-    "check": "node scripts/check-dist.mjs",
+    "check": "node scripts/check-locales.mjs && node scripts/check-locales.mjs admin/src && node scripts/check-dist.mjs",
     "build:admin": "tsc -p admin --noEmit && vite build --config admin/vite.config.ts",
     "dev:admin": "vite --config admin/vite.config.ts"
   },

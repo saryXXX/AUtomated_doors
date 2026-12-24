@@ -2,9 +2,12 @@ import { Link } from "react-router-dom";
 import { Logo } from "../ui/Logo";
 import { company } from "../../data/company";
 import { categories } from "../../data/categories";
+import { t } from "../../i18n";
+import { hrefIn, lang, type Lang } from "../../lib/lang";
 
 export function Footer() {
   const year = new Date().getFullYear();
+  const other: Lang = lang === "fr" ? "en" : "fr";
   const contact = [
     company.email && { label: company.email, href: `mailto:${company.email}` },
     company.phone && { label: company.phone, href: `tel:${company.phone.replace(/\s/g, "")}` },
@@ -18,15 +21,15 @@ export function Footer() {
           <p className="measure max-w-[34ch] text-on-night-soft">{company.description}</p>
         </div>
 
-        <nav aria-label="Footer">
-          <h2 className="label mb-4 text-brass">Company</h2>
+        <nav aria-label={t("footer.label")}>
+          <h2 className="label mb-4 text-brass">{t("footer.company")}</h2>
           <ul className="grid gap-2">
             {[
-              ["/products", "Products"],
-              ["/solutions", "Solutions"],
-              ["/industries", "Industries"],
-              ["/about", "About us"],
-              ["/contact", "Contact"],
+              ["/products", t("nav.products")],
+              ["/solutions", t("nav.solutions")],
+              ["/industries", t("nav.industries")],
+              ["/about", t("nav.about")],
+              ["/contact", t("nav.contact")],
             ].map(([to, label]) => (
               <li key={to}>
                 <Link to={to} className="footer-link">
@@ -38,7 +41,7 @@ export function Footer() {
         </nav>
 
         <div>
-          <h2 className="label mb-4 text-brass">Products</h2>
+          <h2 className="label mb-4 text-brass">{t("nav.products")}</h2>
           <ul className="grid gap-2">
             {categories.map((c) => (
               <li key={c.id}>
@@ -51,7 +54,7 @@ export function Footer() {
         </div>
 
         <div>
-          <h2 className="label mb-4 text-brass">Contact</h2>
+          <h2 className="label mb-4 text-brass">{t("nav.contact")}</h2>
           <ul className="grid gap-2">
             {contact.map((c) => (
               <li key={c.href}>
@@ -63,12 +66,12 @@ export function Footer() {
             {company.address && <li className="text-on-night-soft">{company.address}</li>}
             <li>
               <Link to="/quote" className="footer-link">
-                Request a quote
+                {t("cta.quote")}
               </Link>
             </li>
             <li>
               <Link to="/contact" className="footer-link">
-                Send a message
+                {t("footer.sendMessage")}
               </Link>
             </li>
           </ul>
@@ -92,13 +95,18 @@ export function Footer() {
         <ul className="flex gap-6">
           <li>
             <Link to="/legal" className="footer-link">
-              Legal notice
+              {t("footer.legal")}
             </Link>
           </li>
           <li>
             <Link to="/legal#privacy" className="footer-link">
-              Privacy
+              {t("footer.privacy")}
             </Link>
+          </li>
+          <li>
+            <a href={hrefIn(other)} hrefLang={other} lang={other} aria-label={t("lang.switchLabel")} className="footer-link">
+              {t("lang.switchTo")}
+            </a>
           </li>
         </ul>
       </div>

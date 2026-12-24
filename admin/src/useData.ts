@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { get } from "./api";
+import { t } from "./i18n";
 
 /** Loads a JSON resource. On reload the previous data stays on screen (no flash) while `loading` is true. */
 export function useData<T>(path: string | null, { every }: { every?: number } = {}) {
@@ -18,7 +19,7 @@ export function useData<T>(path: string | null, { every }: { every?: number } = 
         setError("");
       }
     } catch (e) {
-      if (n === seq.current) setError(e instanceof Error ? e.message : "Could not load.");
+      if (n === seq.current) setError(e instanceof Error ? e.message : t("errors.load"));
     } finally {
       if (n === seq.current) setLoading(false);
     }

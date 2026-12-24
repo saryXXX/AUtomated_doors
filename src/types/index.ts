@@ -59,6 +59,8 @@ export interface Photo {
   motion?: PhotoMotion;
   /** Camera-move clip rendered from this photo. */
   clip?: Video;
+  /** The alt text in French. Without it, the French site uses `alt`. */
+  altFr?: string;
 }
 
 export interface Spin {
@@ -81,6 +83,9 @@ export interface DoorModel {
 export interface Spec {
   label: string;
   value: string;
+  /** French; without them, the French site uses label and value. */
+  labelFr?: string;
+  valueFr?: string;
 }
 
 export interface Product {
@@ -105,6 +110,10 @@ export interface Product {
   industries: IndustryId[];
   /** Sample data for layout. Must be replaced before launch. */
   demo: boolean;
+  /** French text, from the dashboard. Missing ones fall back to the English field. */
+  nameFr?: string;
+  summaryFr?: string;
+  descriptionFr?: string;
 }
 
 export type IndustryId =

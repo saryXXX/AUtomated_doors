@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { ApiError, get, post, type Me } from "./api";
+import { lang, setLang, useT } from "./i18n";
 
 type Session = { me: Me; refresh: () => Promise<void>; signOut: () => Promise<void> };
 const Ctx = createContext<Session | null>(null);
@@ -34,19 +35,21 @@ export function SessionGate({ children }: { children: ReactNode }) {
     setMe(null);
   }, []);
 
+  const { t } = useT("session");
   if (me === undefined) return <div className="gate" aria-busy="true" />;
   if (!me) return <SignIn onDone={refresh} />;
   if (me.needsCode) return <CodeStep onDone={refresh} onBack={signOut} />;
-  if (me.setup.password) return <Gate title="Choose your own password" intro="You signed in with a temporary password. Choose one only you know."><PasswordForm onDone={refresh} /></Gate>;
-  if (me.setup.totp) return <Gate title="Turn on two-factor sign-in" intro="Admins sign in with a password and a code from an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password, Aegis)."><TotpSetup onDone={refresh} /></Gate>;
+  if (me.setup.password) return <Gate title={t("password.title")} intro={t("password.intro")}><PasswordForm onDone={refresh} /></Gate>;
+  if (me.setup.totp) return <Gate title={t("totp.title")} intro={t("totp.intro")}><TotpSetup onDone={refresh} /></Gate>;
   return <Ctx.Provider value={{ me, refresh, signOut }}>{children}</Ctx.Provider>;
 }
 
 function Gate({ title, intro, children }: { title: string; intro?: string; children: ReactNode }) {
+  const { t } = useT("session");
   return (
     <main className="gate">
       <div className="card">
-        <div className="brand"><Logo /> GAAP dashboard</div>
+        <div className="brand"><Logo /> {t("common:brand")}</div>
         <div className="grid" style={{ gap: "0.375rem" }}>
           <h1>{title}</h1>
           {intro && <p className="soft">{intro}</p>}
@@ -67,6 +70,7 @@ export function Logo() {
 }
 
 function useSubmit(run: (data: FormData) => Promise<void>) {
+  const { t } = useT("session");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [fields, setFields] = useState<Record<string, string>>({});
@@ -81,7 +85,7 @@ function useSubmit(run: (data: FormData) => Promise<void>) {
       if (err instanceof ApiError) {
         setFields(err.fields);
         if (!Object.keys(err.fields).length) setError(err.message);
-      } else setError("Something went wrong. Try again.");
+      } else setError(t("common:errors.generic"));
     } finally {
       setBusy(false);
     }
@@ -90,62 +94,68 @@ function useSubmit(run: (data: FormData) => Promise<void>) {
 }
 
 function SignIn({ onDone }: { onDone: () => void }) {
+  const { t } = useT("session");
+  const other = lang === "fr" ? "en" : "fr";
   const f = useSubmit(async (d) => {
     await post("/api/auth/login", { email: d.get("email"), password: d.get("password") });
     onDone();
   });
   return (
-    <Gate title="Sign in">
+    <Gate title={t("signIn.title")}>
       <form className="grid" onSubmit={f.onSubmit} noValidate>
-        <label className="field">Email<input className="input" name="email" type="email" autoComplete="username" required autoFocus /></label>
-        <label className="field">Password<input className="input" name="password" type="password" autoComplete="current-password" required /></label>
+        <label className="field">{t("signIn.email")}<input className="input" name="email" type="email" autoComplete="username" required autoFocus /></label>
+        <label className="field">{t("signIn.password")}<input className="input" name="password" type="password" autoComplete="current-password" required /></label>
         {f.error && <p className="error" role="alert">{f.error}</p>}
-        <button className="btn" disabled={f.busy}>{f.busy ? "Signing in" : "Sign in"}</button>
-        <p className="small soft">Forgotten your password? Ask an admin to reset it.</p>
+        <button className="btn" disabled={f.busy}>{f.busy ? t("signIn.busy") : t("signIn.submit")}</button>
+        <p className="small soft">{t("signIn.forgot")}</p>
       </form>
+      <button className="btn btn-ghost btn-small" lang={other} onClick={() => setLang(other)} aria-label={t("common:lang.switchLabel")}>{t("common:lang.switchTo")}</button>
     </Gate>
   );
 }
 
 function CodeStep({ onDone, onBack }: { onDone: () => void; onBack: () => void }) {
+  const { t } = useT("session");
   const f = useSubmit(async (d) => {
     await post("/api/auth/code", { code: String(d.get("code") ?? "").replace(/\s/g, "") });
     onDone();
   });
   return (
-    <Gate title="Enter your code" intro="Open your authenticator app and type the 6-digit code for GAAP.">
+    <Gate title={t("code.title")} intro={t("code.intro")}>
       <form className="grid" onSubmit={f.onSubmit} noValidate>
-        <label className="field">Code<input className="input tnum" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]*" maxLength={7} required autoFocus /></label>
+        <label className="field">{t("code.label")}<input className="input tnum" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]*" maxLength={7} required autoFocus /></label>
         {f.error && <p className="error" role="alert">{f.error}</p>}
-        <button className="btn" disabled={f.busy}>Continue</button>
-        <button type="button" className="btn btn-quiet" onClick={onBack}>Use another account</button>
+        <button className="btn" disabled={f.busy}>{t("code.continue")}</button>
+        <button type="button" className="btn btn-quiet" onClick={onBack}>{t("code.otherAccount")}</button>
       </form>
     </Gate>
   );
 }
 
 export function PasswordForm({ onDone }: { onDone: () => void }) {
+  const { t } = useT("session");
   const f = useSubmit(async (d) => {
-    if (d.get("next") !== d.get("again")) throw new ApiError(400, "", { again: "The two new passwords are not the same." });
+    if (d.get("next") !== d.get("again")) throw new ApiError(400, "", { again: t("password.mismatch") });
     await post("/api/auth/password", { current: d.get("current"), next: d.get("next") });
     onDone();
   });
   return (
     <form className="grid" onSubmit={f.onSubmit} noValidate>
-      <label className="field">Current password<input className="input" name="current" type="password" autoComplete="current-password" aria-invalid={!!f.fields.current} required /></label>
+      <label className="field">{t("password.current")}<input className="input" name="current" type="password" autoComplete="current-password" aria-invalid={!!f.fields.current} required /></label>
       {f.fields.current && <p className="error">{f.fields.current}</p>}
-      <label className="field">New password<span className="hint">At least 12 characters. A few unrelated words work well.</span>
+      <label className="field">{t("password.next")}<span className="hint">{t("password.hint")}</span>
         <input className="input" name="next" type="password" autoComplete="new-password" minLength={12} aria-invalid={!!f.fields.next} required /></label>
       {f.fields.next && <p className="error">{f.fields.next}</p>}
-      <label className="field">New password again<input className="input" name="again" type="password" autoComplete="new-password" aria-invalid={!!f.fields.again} required /></label>
+      <label className="field">{t("password.again")}<input className="input" name="again" type="password" autoComplete="new-password" aria-invalid={!!f.fields.again} required /></label>
       {f.fields.again && <p className="error">{f.fields.again}</p>}
       {f.error && <p className="error" role="alert">{f.error}</p>}
-      <button className="btn" disabled={f.busy}>Save password</button>
+      <button className="btn" disabled={f.busy}>{t("password.save")}</button>
     </form>
   );
 }
 
 export function TotpSetup({ onDone }: { onDone: () => void }) {
+  const { t } = useT("session");
   const [start, setStart] = useState<{ secret: string; qr: string } | null>(null);
   const [err, setErr] = useState("");
   useEffect(() => {
@@ -159,20 +169,20 @@ export function TotpSetup({ onDone }: { onDone: () => void }) {
     onDone();
   });
   if (err) return <p className="error">{err}</p>;
-  if (!start) return <p className="soft">Preparing a key</p>;
+  if (!start) return <p className="soft">{t("totp.preparing")}</p>;
   return (
     <form className="grid" onSubmit={f.onSubmit} noValidate>
       <ol className="grid small" style={{ paddingLeft: "1.1rem", margin: 0, gap: "0.5rem" }}>
-        <li>In your authenticator app, add an account and scan this code.</li>
-        <li>Then type the 6-digit code it shows.</li>
+        <li>{t("totp.step1")}</li>
+        <li>{t("totp.step2")}</li>
       </ol>
       {/* The SVG comes from our own server's QR encoder, not from user input. */}
       <div className="qr" dangerouslySetInnerHTML={{ __html: start.qr }} />
-      <details className="small"><summary>Can't scan? Type this key instead</summary><p className="secret">{start.secret}</p></details>
-      <label className="field">Code from the app<input className="input tnum" name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={7} aria-invalid={!!f.fields.code} required /></label>
+      <details className="small"><summary>{t("totp.cantScan")}</summary><p className="secret">{start.secret}</p></details>
+      <label className="field">{t("totp.code")}<input className="input tnum" name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={7} aria-invalid={!!f.fields.code} required /></label>
       {f.fields.code && <p className="error">{f.fields.code}</p>}
       {f.error && <p className="error" role="alert">{f.error}</p>}
-      <button className="btn" disabled={f.busy}>Turn on</button>
+      <button className="btn" disabled={f.busy}>{t("totp.submit")}</button>
     </form>
   );
 }

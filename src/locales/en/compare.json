@@ -1,0 +1,16 @@
+{
+  "heading": "Compare products",
+  "intro": "Add two or three products to compare their specifications side by side (up to {{max}}).",
+  "choose": "Choose products",
+  "notListed": "Not listed",
+  "family": "Family",
+  "price": "Price",
+  "diffOnly": "Show differences only",
+  "differ_one": "({{count}} of {{total}} rows differ)",
+  "differ_other": "({{count}} of {{total}} rows differ)",
+  "dragHint": "Drag any product to turn them all together.",
+  "caption": "Specification comparison",
+  "product": "Product",
+  "turning": "{{name}}, turning with the others",
+  "remove": "Remove"
+}

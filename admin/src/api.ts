@@ -1,4 +1,7 @@
-/** Talks to the GAAP API. Every change carries the header the API checks against cross-site requests. */
+/** Talks to the GAAP API. Every change carries the header the API checks against cross-site requests;
+ *  every request names the dashboard's language, so the API answers its messages in it. */
+import { lang, locale, t } from "./i18n";
+
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -17,6 +20,7 @@ export async function api<T = unknown>(method: string, path: string, body?: unkn
     credentials: "same-origin",
     headers: {
       accept: "application/json",
+      "x-gaap-lang": lang,
       ...(method !== "GET" && { "x-gaap-admin": "1" }),
       ...(body !== undefined && !form && { "content-type": "application/json" }),
     },
@@ -26,7 +30,7 @@ export async function api<T = unknown>(method: string, path: string, body?: unkn
   const data = res.headers.get("content-type")?.includes("json") ? await res.json() : {};
   if (!res.ok) {
     const fields = (data.errors ?? {}) as Record<string, string>;
-    const msg = data.error ?? (Object.keys(fields).length ? "Check the highlighted fields." : `The server answered ${res.status}.`);
+    const msg = data.error ?? (Object.keys(fields).length ? t("errors.checkFields") : t("errors.status", { status: res.status }));
     if (res.status === 401 && path !== "/api/auth/me") window.dispatchEvent(new Event("gaap:signed-out"));
     if (res.status === 403 && data.setup) window.dispatchEvent(new Event("gaap:setup"));
     throw new ApiError(res.status, msg, fields, data);
@@ -43,6 +47,7 @@ export function upload<T>(path: string, form: FormData, onProgress: (share: numb
     const x = new XMLHttpRequest();
     x.open("POST", path);
     x.setRequestHeader("x-gaap-admin", "1");
+    x.setRequestHeader("x-gaap-lang", lang);
     x.upload.onprogress = (e) => e.lengthComputable && onProgress(e.loaded / e.total);
     x.onload = () => {
       let data: Record<string, unknown> = {};
@@ -52,9 +57,9 @@ export function upload<T>(path: string, form: FormData, onProgress: (share: numb
         /* not JSON */
       }
       if (x.status >= 200 && x.status < 300) resolve(data as T);
-      else reject(new ApiError(x.status, (data.error as string) ?? `The upload failed (${x.status}).`));
+      else reject(new ApiError(x.status, (data.error as string) ?? t("errors.uploadFailed", { status: x.status })));
     };
-    x.onerror = () => reject(new ApiError(0, "The upload did not reach the server. Check the connection and try again."));
+    x.onerror = () => reject(new ApiError(0, t("errors.uploadOffline")));
     x.send(form);
   });
 }
@@ -75,13 +80,17 @@ export type Video = { asset: string; mp4: string; webm: string; poster: string; 
 export type Photo = {
   asset: string; src: string; srcSet: string; width: number; height: number; alt: string;
   focal: { x: number; y: number }; motion: "push-in" | "drift" | "reveal" | "still"; clip?: Video;
+  /** French alt text; empty shows `alt` on the French site. */
+  altFr?: string;
 };
 export type Spin = { asset: string; dir: string; count: number; edge: string };
 export type Door = { type: string; widthMm: number; heightMm: number; finish: string; glazing: string; marking: boolean };
 export type Product = {
   slug: string; name: string; category: string; purchase: "standard" | "quote"; priceMinor?: number;
-  summary: string; description: string; drawing: string; specs: { label: string; value: string }[]; industries: string[];
+  summary: string; description: string; drawing: string; specs: { label: string; value: string; labelFr?: string; valueFr?: string }[]; industries: string[];
   photos?: Photo[]; spin?: Spin; door?: Door; film?: Video; demo: boolean;
+  /** French text. An empty field shows the English one on the French site. */
+  nameFr?: string; summaryFr?: string; descriptionFr?: string;
 };
 export type Options = {
   categories: string[]; drawings: string[]; industries: string[]; motions: Photo["motion"][];
@@ -98,7 +107,7 @@ export const media = (p: string) => `/${p.replace(/^\//, "")}`;
 
 export const words = (s: string) => s.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
 export const when = (iso: string | null | undefined) =>
-  iso ? new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Tunis" }).format(new Date(iso)) : "never";
+  iso ? new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Tunis" }).format(new Date(iso)) : t("never");
 
 /* ---------- quote and contact requests */
 export type RequestStatus = "new" | "in_progress" | "replied" | "won" | "lost" | "spam";
@@ -121,7 +130,11 @@ export type RequestDetail = RequestRow & {
   others: { id: string; ref: string; kind: "quote" | "contact"; status: RequestStatus; createdAt: string }[];
   staff: { id: string; name: string }[]; names: Record<string, string>; mail: boolean;
 };
-export const STATUS_LABEL: Record<RequestStatus, string> = {
-  new: "New", in_progress: "In progress", replied: "Answered", won: "Won", lost: "Lost", spam: "Spam",
-};
-export const time = (iso: string) => new Intl.DateTimeFormat("en-GB", { timeStyle: "short", timeZone: "Africa/Tunis" }).format(new Date(iso));
+/** Request status names, read in the dashboard's language when used (common.json requestStatus). */
+export const STATUS_LABEL = Object.defineProperties(
+  {} as Record<RequestStatus, string>,
+  Object.fromEntries(
+    (["new", "in_progress", "replied", "won", "lost", "spam"] as RequestStatus[]).map((s) => [s, { enumerable: true, get: () => t(`requestStatus.${s}`) }]),
+  ),
+);
+export const time = (iso: string) => new Intl.DateTimeFormat(locale, { timeStyle: "short", timeZone: "Africa/Tunis" }).format(new Date(iso));

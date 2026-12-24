@@ -1,0 +1,13 @@
+{
+  "empty": {
+    "title": "Your cart is empty",
+    "intro": "Operators, sensors and accessories can be ordered directly. Door systems are configured by quotation."
+  },
+  "each": "{{price}} each",
+  "remove": "Remove",
+  "summary": "Order summary",
+  "subtotal": "Subtotal",
+  "note": "Delivery, installation and taxes are confirmed with your quotation. Online payment is not connected yet.",
+  "checkout": "Checkout",
+  "checkoutNote": "Checkout becomes available when payments are connected."
+}

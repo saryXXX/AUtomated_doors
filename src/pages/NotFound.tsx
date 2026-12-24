@@ -5,6 +5,7 @@ import { FrameSequence, pad3, savesData } from "../lib/frameSequence";
 import { FILM } from "../data/media";
 import { asset } from "../lib/asset";
 import { useTitle } from "../hooks/useTitle";
+import { useT } from "../i18n";
 import "./notfound.css";
 
 /** Frames of the entrance film in which the camera holds still while the doors part. */
@@ -17,7 +18,8 @@ const TRIES = [0.42, 0.28, 0.17, 0.1];
  * catches, and closes again. Coming close to it (or tapping it) makes it try once more, a little less each time.
  */
 export default function NotFound() {
-  useTitle("Page not found");
+  const { t } = useT("notFound");
+  useTitle(t("title"));
   const root = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -91,7 +93,7 @@ export default function NotFound() {
 
   return (
     <section ref={root} className="nf on-night" aria-labelledby="nf-title">
-      <div className="nf-stage" role="img" aria-label="An automatic sliding door that starts to open, stops, and closes again.">
+      <div className="nf-stage" role="img" aria-label={t("stageLabel")}>
         <picture>
           <source media="(min-width: 900px)" srcSet={asset("media/film/entrance-d/000.webp")} width={1920} height={1080} />
           <img src={asset("media/film/entrance-m/000.webp")} alt="" width={900} height={1600} decoding="async" fetchPriority="high" />
@@ -99,12 +101,12 @@ export default function NotFound() {
         <canvas />
       </div>
       <div className="nf-copy">
-        <p className="nf-in nf-code">Error 404</p>
-        <h1 id="nf-title" className="nf-in font-display">This door does not open.</h1>
-        <p className="nf-in nf-lede">The page you are looking for does not exist or has moved.</p>
+        <p className="nf-in nf-code">{t("code")}</p>
+        <h1 id="nf-title" className="nf-in font-display">{t("heading")}</h1>
+        <p className="nf-in nf-lede">{t("lede")}</p>
         <div className="nf-in nf-actions">
-          <Link to="/" className="btn btn-sage">Home page</Link>
-          <Link to="/products" className="btn btn-ghost is-light">Browse products</Link>
+          <Link to="/" className="btn btn-sage">{t("home")}</Link>
+          <Link to="/products" className="btn btn-ghost is-light">{t("common:cta.browseProducts")}</Link>
         </div>
       </div>
     </section>

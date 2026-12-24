@@ -5,6 +5,7 @@ import { Activity, Boxes, Cpu, Inbox, LogOut, Menu, Rocket, ScrollText, UserRoun
 import { can, type Role } from "./api";
 import { useData } from "./useData";
 import { Logo, SessionGate, useSession } from "./session";
+import { lang, setLang, useT } from "./i18n";
 import "./admin.css";
 
 const Overview = lazy(() => import("./pages/Overview"));
@@ -18,18 +19,26 @@ const Agents = lazy(() => import("./pages/Agents"));
 const Audit = lazy(() => import("./pages/Audit"));
 const Account = lazy(() => import("./pages/Account"));
 
+/** label: key under nav. in common.json */
 const NAV: { to: string; label: string; icon: typeof Activity; role: Role }[] = [
-  { to: "/", label: "Visits", icon: Activity, role: "viewer" },
-  { to: "/requests", label: "Requests", icon: Inbox, role: "editor" },
-  { to: "/products", label: "Products", icon: Boxes, role: "viewer" },
-  { to: "/publish", label: "Publish", icon: Rocket, role: "viewer" },
-  { to: "/users", label: "People", icon: Users, role: "admin" },
-  { to: "/agents", label: "Render agents", icon: Cpu, role: "admin" },
-  { to: "/audit", label: "Activity log", icon: ScrollText, role: "admin" },
+  { to: "/", label: "visits", icon: Activity, role: "viewer" },
+  { to: "/requests", label: "requests", icon: Inbox, role: "editor" },
+  { to: "/products", label: "products", icon: Boxes, role: "viewer" },
+  { to: "/publish", label: "publish", icon: Rocket, role: "viewer" },
+  { to: "/users", label: "people", icon: Users, role: "admin" },
+  { to: "/agents", label: "agents", icon: Cpu, role: "admin" },
+  { to: "/audit", label: "audit", icon: ScrollText, role: "admin" },
 ];
+const other = lang === "fr" ? "en" : "fr";
+
+function Missing() {
+  const { t } = useT("common");
+  return <p>{t("shell.notFound")}</p>;
+}
 
 function Shell() {
   const { me, signOut } = useSession();
+  const { t } = useT("common");
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
   useEffect(() => setOpen(false), [pathname]);
@@ -46,24 +55,25 @@ function Shell() {
       <header className="topbar">
         <span className="brand"><Logo /> GAAP</span>
         <button className="btn btn-quiet" aria-expanded={open} aria-controls="side" onClick={() => setOpen((o) => !o)}>
-          {open ? <X aria-hidden /> : <Menu aria-hidden />}<span className="sr-only">Menu</span>
+          {open ? <X aria-hidden /> : <Menu aria-hidden />}<span className="sr-only">{t("shell.menu")}</span>
         </button>
       </header>
       <aside id="side" className={`side ${open ? "is-open" : ""}`}>
-        <span className="brand"><Logo /> GAAP dashboard</span>
-        <nav aria-label="Dashboard">
+        <span className="brand"><Logo /> {t("brand")}</span>
+        <nav aria-label={t("nav.label")}>
           {NAV.filter((n) => can(me, n.role)).map(({ to, label, icon: Icon }) => (
             <NavLink key={to} to={to} end={to === "/"}>
-              <Icon aria-hidden /> {label}
-              {to === "/requests" && !!waiting?.new && <span className="nav-count tnum" aria-label={`${waiting.new} new`}>{waiting.new}</span>}
+              <Icon aria-hidden /> {t(`nav.${label}`)}
+              {to === "/requests" && !!waiting?.new && <span className="nav-count tnum" aria-label={t("nav.newCount", { count: waiting.new })}>{waiting.new}</span>}
             </NavLink>
           ))}
         </nav>
         <div className="side-foot">
           <NavLink to="/account" className="row" style={{ textDecoration: "none" }}><UserRound size={16} aria-hidden /> {me.name}</NavLink>
-          <span className="soft">{me.role === "admin" ? "Admin" : me.role === "editor" ? "Editor" : "Viewer"}</span>
-          <a href="/" className="soft">Open the site</a>
-          <button className="btn btn-ghost btn-small" onClick={signOut}><LogOut aria-hidden /> Sign out</button>
+          <span className="soft">{t(`roles.${me.role}`)}</span>
+          <a href={lang === "en" ? "/en/" : "/"} className="soft">{t("shell.openSite")}</a>
+          <button className="btn btn-ghost btn-small" onClick={signOut}><LogOut aria-hidden /> {t("shell.signOut")}</button>
+          <button className="btn btn-ghost btn-small" lang={other} onClick={() => setLang(other)} aria-label={t("lang.switchLabel")}>{t("lang.switchTo")}</button>
         </div>
       </aside>
       <main className="main" id="main">
@@ -89,7 +99,7 @@ const router = createBrowserRouter(
         { path: "agents", element: <Agents /> },
         { path: "audit", element: <Audit /> },
         { path: "account", element: <Account /> },
-        { path: "*", element: <p>This page does not exist in the dashboard.</p> },
+        { path: "*", element: <Missing /> },
       ],
     },
   ],

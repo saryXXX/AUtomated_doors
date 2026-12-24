@@ -12,20 +12,30 @@ import { services } from "../../data/services";
 import { company } from "../../data/company";
 import { Street } from "./Street";
 import { asset } from "../../lib/asset";
+import { t } from "../../i18n";
+import { hrefIn, lang, type Lang } from "../../lib/lang";
 import "./navbar.css";
 
 type Stop = { id: MenuId & string; to: string; label: string; end?: boolean; menu?: boolean; line: string; all?: string; items: { to: string; label: string }[] };
 
-/** The six links are six entrances on one street, in this order (see scrollcraft/builds/home/render/street.js). */
-const stops: Stop[] = [
-  { id: "home", to: "/", label: "Home", end: true, line: company.description, items: [] },
-  { id: "products", to: "/products", label: "Products", menu: true, line: "Door systems, operators and sensors.", all: "Discover our products", items: categories.map((c) => ({ to: `/products?category=${c.id}`, label: c.name })) },
-  { id: "solutions", to: "/solutions", label: "Solutions", line: "Start from what the entrance has to do.", items: needs.map((n) => ({ to: `/solutions#${n.id}`, label: n.title })) },
-  { id: "industries", to: "/industries", label: "Industries", menu: true, line: "Every building asks something different of its entrance.", all: "All industries", items: industries.map((i) => ({ to: `/industries#${i.id}`, label: i.name })) },
-  { id: "about", to: "/about", label: "About us", line: "What we do, from the first survey to planned servicing.", items: services.map((v) => ({ to: `/about#${v.id}`, label: v.title })) },
-  { id: "contact", to: "/contact", label: "Contact", line: "Questions about a door, a site or a service visit.", items: [{ to: "/contact", label: "Contact our experts" }, { to: "/quote", label: "Request a quote" }] },
-];
-const stopOf = (path: string) => Math.max(0, stops.findIndex((s) => s.to !== "/" && path.startsWith(s.to)));
+/** The language a visitor can switch to. */
+const other: Lang = lang === "fr" ? "en" : "fr";
+
+/**
+ * The six links are six entrances on one street, in this order (see scrollcraft/builds/home/render/street.js).
+ * Built on first use, not at load, so the text lookups run after the language is known.
+ */
+let built: Stop[] | null = null;
+const getStops = (): Stop[] =>
+  (built ??= [
+    { id: "home", to: "/", label: t("nav.home"), end: true, line: company.description, items: [] },
+    { id: "products", to: "/products", label: t("nav.products"), menu: true, line: t("menu.products.line"), all: t("menu.products.all"), items: categories.map((c) => ({ to: `/products?category=${c.id}`, label: c.name })) },
+    { id: "solutions", to: "/solutions", label: t("nav.solutions"), line: t("menu.solutions.line"), items: needs.map((n) => ({ to: `/solutions#${n.id}`, label: n.title })) },
+    { id: "industries", to: "/industries", label: t("nav.industries"), menu: true, line: t("menu.industries.line"), all: t("menu.industries.all"), items: industries.map((i) => ({ to: `/industries#${i.id}`, label: i.name })) },
+    { id: "about", to: "/about", label: t("nav.about"), line: t("menu.about.line"), items: services.map((v) => ({ to: `/about#${v.id}`, label: v.title })) },
+    { id: "contact", to: "/contact", label: t("nav.contact"), line: t("menu.contact.line"), items: [{ to: "/contact", label: t("cta.contactExperts") }, { to: "/quote", label: t("cta.quote") }] },
+  ]);
+const stopOf = (path: string) => Math.max(0, getStops().findIndex((s) => s.to !== "/" && path.startsWith(s.to)));
 
 /** Transparent while a [data-nav-sentinel] is below the bar, solid afterwards. */
 function useSolidNav() {
@@ -54,6 +64,7 @@ function useSolidNav() {
 }
 
 export function Navbar() {
+  const stops = getStops();
   const solid = useSolidNav();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -73,13 +84,13 @@ export function Navbar() {
   return (
     <>
       <a href="#main" className="skip-link">
-        Skip to content
+        {t("skipToContent")}
       </a>
       <header ref={navRef} onPointerEnter={(e) => e.pointerType === "mouse" && setNear(true)} onFocus={() => setNear(true)} className={`site-nav ${solid || shown ? "is-solid" : "on-dark"}`}>
         <div className="beam">
           <Logo />
 
-          <nav aria-label="Main" className="hidden h-full min-[1140px]:block" onMouseLeave={() => intend(null)}>
+          <nav aria-label={t("nav.mainLabel")} className="hidden h-full min-[1140px]:block" onMouseLeave={() => intend(null)}>
             <Track menu={menu}>
               {stops.map((l) => (
                 <li key={l.id} onMouseEnter={() => intend(l.id)}>
@@ -106,17 +117,20 @@ export function Navbar() {
           </nav>
 
           <div className="flex items-center gap-1">
-            <button type="button" className="icon-btn" aria-label="Search products" onClick={() => setSearchOpen(true)}>
+            <button type="button" className="icon-btn" aria-label={t("search.label")} onClick={() => setSearchOpen(true)}>
               <Search size={20} aria-hidden="true" />
             </button>
-            <button type="button" className="icon-btn relative" aria-label={`Cart, ${count} item${count === 1 ? "" : "s"}`} onClick={() => setCartOpen(true)}>
+            <button type="button" className="icon-btn relative" aria-label={t("cart.label", { count })} onClick={() => setCartOpen(true)}>
               <ShoppingBag size={20} aria-hidden="true" />
               {count > 0 && <span className="cart-count tnum">{count}</span>}
             </button>
+            <a href={hrefIn(other)} hrefLang={other} lang={other} aria-label={t("lang.switchLabel")} className="icon-btn hidden w-auto px-3 text-sm font-medium md:inline-grid">
+              {t("lang.switchTo")}
+            </a>
             <Link to="/quote" className="btn btn-primary ml-2 hidden min-h-10 px-4 text-sm md:inline-flex">
-              Request a quote
+              {t("cta.quote")}
             </Link>
-            <button type="button" className="icon-btn min-[1140px]:hidden" aria-label="Open menu" aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)}>
+            <button type="button" className="icon-btn min-[1140px]:hidden" aria-label={t("nav.openMenu")} aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)}>
               <Menu size={22} aria-hidden="true" />
             </button>
           </div>
@@ -228,17 +242,18 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { pathname } = useLocation();
   const here = stopOf(pathname);
   const [at, setAt] = useState(here);
+  const stops = getStops();
   useEffect(() => setAt(here), [here, open]);
   return (
-    <dialog ref={ref} className="mobile-menu on-night" aria-label="Menu">
+    <dialog ref={ref} className="mobile-menu on-night" aria-label={t("nav.menu")}>
       <div className="wrap flex h-[var(--nav-h)] items-center justify-between">
         <Logo tone="light" />
-        <button type="button" className="icon-btn" aria-label="Close menu" onClick={close}>
+        <button type="button" className="icon-btn" aria-label={t("nav.closeMenu")} onClick={close}>
           <X size={22} aria-hidden="true" />
         </button>
       </div>
       {open && <Street size="mobile" stop={at} onWalk={setAt} />}
-      <nav aria-label="Mobile" className="wrap pt-2 pb-8">
+      <nav aria-label={t("nav.mobileLabel")} className="wrap pt-2 pb-8">
         <ul className="mobile-list">
           {stops.map((l, i) => (
             <li key={l.to} style={{ "--i": i } as React.CSSProperties}>
@@ -250,12 +265,17 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
         </ul>
         <div className="mt-6 grid grid-cols-2 gap-3">
           <Link to="/quote" className="btn btn-sage" onClick={close}>
-            Request a quote
+            {t("cta.quote")}
           </Link>
           <Link to="/wishlist" className="btn btn-ghost" onClick={close}>
-            Wishlist
+            {t("shop.wishlist")}
           </Link>
         </div>
+        <p className="mt-6">
+          <a href={hrefIn(other)} hrefLang={other} lang={other} aria-label={t("lang.switchLabel")} className="footer-link">
+            {t("lang.switchTo")}
+          </a>
+        </p>
       </nav>
       <Leaves />
     </dialog>
@@ -267,7 +287,7 @@ function SearchDialog({ open, onClose }: { open: boolean; onClose: () => void })
   const navigate = useNavigate();
   const [q, setQ] = useState("");
   return (
-    <dialog ref={ref} className="search-dialog" aria-label="Search">
+    <dialog ref={ref} className="search-dialog" aria-label={t("shop.search")}>
       <form
         method="dialog"
         className="wrap flex items-center gap-3 py-5"
@@ -279,7 +299,7 @@ function SearchDialog({ open, onClose }: { open: boolean; onClose: () => void })
       >
         <Search size={22} aria-hidden="true" className="shrink-0 text-ink-soft" />
         <label htmlFor="site-search" className="sr-only">
-          Search products
+          {t("search.label")}
         </label>
         <input
           id="site-search"
@@ -287,13 +307,13 @@ function SearchDialog({ open, onClose }: { open: boolean; onClose: () => void })
           autoFocus
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Search doors, operators, sensors"
+          placeholder={t("search.placeholder")}
           className="min-h-12 flex-1 bg-transparent font-display text-xl outline-none placeholder:text-ink-mute md:text-2xl"
         />
         <button type="submit" className="btn btn-primary">
-          Search
+          {t("shop.search")}
         </button>
-        <button type="button" className="icon-btn" aria-label="Close search" onClick={close}>
+        <button type="button" className="icon-btn" aria-label={t("search.close")} onClick={close}>
           <X size={22} aria-hidden="true" />
         </button>
       </form>

@@ -4,13 +4,15 @@ import { categoryById } from "../data/categories";
 import { products } from "../data/products";
 import { ProductVisual } from "../components/products/ProductVisual";
 import { useTitle } from "../hooks/useTitle";
+import { useT } from "../i18n";
 import { needs } from "../data/solutions";
 
 export default function Solutions() {
-  useTitle("Solutions");
+  const { t } = useT("solutions");
+  useTitle(t("title"));
   return (
     <>
-      <PageHeader title="Solutions" intro="Start from what the entrance has to do. Each need points to the door families that answer it." />
+      <PageHeader title={t("title")} intro={t("intro")} />
       <div className="wrap pb-[var(--section)]">
         <ul className="grid gap-x-12 gap-y-14 md:grid-cols-2">
           {needs.map((n) => (
@@ -33,8 +35,8 @@ export default function Solutions() {
           ))}
         </ul>
         <div className="mt-14 flex flex-wrap items-center gap-4">
-          <p className="text-lg">Not sure which fits?</p>
-          <Link to="/quote" className="btn btn-primary">Request a quote</Link>
+          <p className="text-lg">{t("notSure")}</p>
+          <Link to="/quote" className="btn btn-primary">{t("common:cta.quote")}</Link>
         </div>
       </div>
     </>

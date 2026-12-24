@@ -1,4 +1,5 @@
 import type { DrawingKind, DrawingView } from "../../types";
+import { t } from "../../i18n";
 
 /**
  * Technical line drawings of each product family. viewBox 480 x 360.
@@ -6,6 +7,9 @@ import type { DrawingKind, DrawingView } from "../../types";
  * Drawn, not photographed: they stand in honestly until real product
  * photography exists, and they suit an engineering brand.
  */
+
+/** A label on the drawing. Called while rendering, so it follows the page language. */
+const say = (key: string) => t(`drawing.${key}`, undefined, "product");
 
 const INK = "currentColor";
 const BRASS = "var(--color-brass-deep)";
@@ -62,7 +66,7 @@ const drawings: Record<DrawingKind, () => React.ReactNode> = {
       <Glass x={242} y={80} w={92} h={238} />
       <Arrow x1={180} x2={150} y={200} />
       <Arrow x1={300} x2={330} y={200} />
-      <Dim x1={150} x2={330} y={342} label="CLEAR OPENING" />
+      <Dim x1={150} x2={330} y={342} label={say("clearOpening")} />
     </>
   ),
   telescopic: () => (
@@ -80,7 +84,7 @@ const drawings: Record<DrawingKind, () => React.ReactNode> = {
       <Arrow x1={215} x2={160} y={200} />
       <Arrow x1={265} x2={320} y={200} />
       <Arrow x1={350} x2={388} y={170} />
-      <Dim x1={56} x2={424} y={342} label="WIDE CLEAR OPENING" />
+      <Dim x1={56} x2={424} y={342} label={say("wideClearOpening")} />
     </>
   ),
   hermetic: () => (
@@ -101,7 +105,7 @@ const drawings: Record<DrawingKind, () => React.ReactNode> = {
         <line x1={300} y1={268} x2={300} y2={294} />
         <polyline points="296,287 300,294 304,287" />
       </g>
-      <Dim x1={124} x2={356} y={342} label="AIRTIGHT SEAL" />
+      <Dim x1={124} x2={356} y={342} label={say("airtightSeal")} />
     </>
   ),
   swing: () => (
@@ -116,8 +120,8 @@ const drawings: Record<DrawingKind, () => React.ReactNode> = {
       <circle cx={180} cy={197} r={4} />
       <rect x={150} y={150} width={60} height={16} />
       <line x1={196} y1={158} x2={208} y2={124} strokeWidth={1.4} />
-      <Dim x1={180} x2={300} y={238} label="LEAF WIDTH" />
-      <text x={240} y={300} textAnchor="middle" fontSize={11} fill={BRASS} stroke="none" fontFamily="var(--font-sans)" letterSpacing="0.08em">PLAN</text>
+      <Dim x1={180} x2={300} y={238} label={say("leafWidth")} />
+      <text x={240} y={300} textAnchor="middle" fontSize={11} fill={BRASS} stroke="none" fontFamily="var(--font-sans)" letterSpacing="0.08em">{say("plan")}</text>
     </>
   ),
   revolving: () => (
@@ -137,7 +141,7 @@ const drawings: Record<DrawingKind, () => React.ReactNode> = {
       <line x1={322} y1={264} x2={420} y2={264} />
       <path d="M 300 70 A 140 140 0 0 1 372 150" stroke={BRASS} strokeWidth={1.2} />
       <polyline points="364,146 372,150 374,141" stroke={BRASS} strokeWidth={1.2} />
-      <Dim x1={128} x2={352} y={330} label="DRUM DIAMETER" />
+      <Dim x1={128} x2={352} y={330} label={say("drumDiameter")} />
     </>
   ),
   industrial: () => (
@@ -190,7 +194,7 @@ const drawings: Record<DrawingKind, () => React.ReactNode> = {
       <line x1={150} y1={232} x2={330} y2={232} strokeWidth={0.8} strokeDasharray="3 4" />
       <Arrow x1={236} x2={196} y={260} />
       <Arrow x1={294} x2={334} y={260} />
-      <Dim x1={30} x2={450} y={92} label="OPERATOR HOUSING" />
+      <Dim x1={30} x2={450} y={92} label={say("operatorHousing")} />
     </>
   ),
   sensor: () => (
@@ -214,9 +218,9 @@ const drawings: Record<DrawingKind, () => React.ReactNode> = {
       <circle cx={240} cy={160} r={30} />
       <rect x={236} y={140} width={8} height={40} rx={3} />
       <path d="M 200 120 A 50 50 0 0 1 280 120" stroke={BRASS} strokeWidth={1.2} />
-      <text x={202} y={238} fontSize={11} fill={BRASS} stroke="none" fontFamily="var(--font-sans)">LOCK</text>
-      <text x={250} y={238} fontSize={11} fill={BRASS} stroke="none" fontFamily="var(--font-sans)">OPEN</text>
-      <Dim x1={180} x2={300} y={300} label="FLUSH OR SURFACE" />
+      <text x={202} y={238} fontSize={11} fill={BRASS} stroke="none" fontFamily="var(--font-sans)">{say("lock")}</text>
+      <text x={250} y={238} fontSize={11} fill={BRASS} stroke="none" fontFamily="var(--font-sans)">{say("open")}</text>
+      <Dim x1={180} x2={300} y={300} label={say("flushOrSurface")} />
     </>
   ),
   selector: () => (
@@ -244,7 +248,7 @@ const drawings: Record<DrawingKind, () => React.ReactNode> = {
       <rect x={362} y={180} width={18} height={26} />
       <line x1={118} y1={193} x2={362} y2={193} stroke={BRASS} strokeWidth={1.2} strokeDasharray="6 6" />
       <circle cx={118} cy={193} r={3} fill={BRASS} stroke="none" />
-      <Dim x1={100} x2={380} y={342} label="BEAM ACROSS OPENING" />
+      <Dim x1={100} x2={380} y={342} label={say("beamAcrossOpening")} />
     </>
   ),
 };

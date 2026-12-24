@@ -1,0 +1,31 @@
+{
+  "title": "Agents de rendu",
+  "intro": "PC équipés d’une carte graphique qui calculent dans Blender les portes en 3D et les clips photo. La procédure d’installation se trouve dans render/README.md, dans le code.",
+  "notAdded": "PC non ajouté.",
+  "token": {
+    "title": "Jeton pour {{name}}",
+    "note": "Affiché une seule fois. Placez-le dans render/agent.config.json sur ce PC. Toute personne qui le détient peut envoyer des rendus : gardez-le confidentiel."
+  },
+  "col": {
+    "pc": "PC",
+    "state": "État",
+    "blender": "Blender et carte graphique",
+    "lastSeen": "Dernière activité",
+    "actions": "Actions"
+  },
+  "state": {
+    "disabled": "Désactivé",
+    "online": "En ligne",
+    "offline": "Hors ligne"
+  },
+  "notConnected": "Pas encore connecté",
+  "gpu": "{{name}} : {{cards}}",
+  "enable": "Activer",
+  "disable": "Désactiver",
+  "none": "Aucun PC de rendu pour l’instant.",
+  "add": {
+    "title": "Ajouter un PC",
+    "name": "Nom",
+    "placeholder": "ex. PC du studio"
+  }
+}

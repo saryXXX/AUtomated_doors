@@ -1,0 +1,15 @@
+{
+  "title": "Contact",
+  "heading": "Contactez nos experts",
+  "intro": "Une question sur une porte, un site ou une intervention de maintenance. Pour une proposition chiffrée, utilisez le formulaire de devis.",
+  "details": {
+    "email": "E-mail",
+    "phone": "Téléphone",
+    "address": "Adresse",
+    "hours": "Horaires"
+  },
+  "planning": {
+    "title": "Vous préparez un projet ?",
+    "body": "Décrivez la baie et le bâtiment, et nous préparerons un devis."
+  }
+}

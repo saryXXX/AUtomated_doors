@@ -15,18 +15,20 @@ import { useShop, COMPARE_MAX } from "../context/store";
 import { useTitle } from "../hooks/useTitle";
 import NotFound from "./NotFound";
 import type { Product } from "../types";
+import { useT } from "../i18n";
 
 type View = { key: string; label: string; render: (thumb?: boolean, active?: boolean) => React.ReactNode };
 
 function Gallery({ product }: { product: Product }) {
+  const { t } = useT("product");
   const views: View[] = [
     ...(product.film
       ? [{
           key: "film",
-          label: "3D turntable film",
+          label: t("gallery.film"),
           render: (thumb = false, active = false) =>
             thumb ? <img src={asset(product.film!.poster)} alt="" className="h-full w-full object-cover" width={product.film!.width} height={product.film!.height} loading="lazy" />
-              : <LoopVideo video={product.film!} active={active} label={`${product.name}, turning while the door opens and closes`} />,
+              : <LoopVideo video={product.film!} active={active} label={t("gallery.filmLabel", { name: product.name })} />,
         }]
       : []),
     ...(product.photos ?? []).map((ph, i) => ({
@@ -37,9 +39,9 @@ function Gallery({ product }: { product: Product }) {
           : ph.clip ? <LoopVideo video={ph.clip} active={active} label={ph.alt} />
           : <MotionPhoto photo={ph} active={active} sizes="(min-width: 1024px) 52vw, 92vw" eager={i === 0} />,
     })),
-    ...(product.photos?.length ? [] : [{ key: "render", label: "Illustrative render", render: (thumb = false) => <ProductVisual product={product} sizes={thumb ? "96px" : "(min-width: 1024px) 52vw, 92vw"} eager /> }]),
-    { key: "elevation", label: "Elevation drawing", render: () => <DoorDrawing kind={product.drawing} title={`${product.name}, elevation drawing`} className="h-full w-full p-[6%]" /> },
-    { key: "detail", label: "Detail drawing", render: () => <DoorDrawing kind={product.drawing} view="detail" title={`${product.name}, detail`} className="h-full w-full p-[6%]" /> },
+    ...(product.photos?.length ? [] : [{ key: "render", label: t("gallery.render"), render: (thumb = false) => <ProductVisual product={product} sizes={thumb ? "96px" : "(min-width: 1024px) 52vw, 92vw"} eager /> }]),
+    { key: "elevation", label: t("gallery.elevation"), render: () => <DoorDrawing kind={product.drawing} title={t("gallery.elevationTitle", { name: product.name })} className="h-full w-full p-[6%]" /> },
+    { key: "detail", label: t("gallery.detail"), render: () => <DoorDrawing kind={product.drawing} view="detail" title={t("gallery.detailTitle", { name: product.name })} className="h-full w-full p-[6%]" /> },
   ];
   const [active, setActive] = useState(0);
   const onKey = (e: React.KeyboardEvent) => {
@@ -55,7 +57,7 @@ function Gallery({ product }: { product: Product }) {
           </div>
         ))}
       </div>
-      <div role="tablist" aria-label="Product views" className="flex gap-2" onKeyDown={onKey}>
+      <div role="tablist" aria-label={t("gallery.views")} className="flex gap-2" onKeyDown={onKey}>
         {views.map((v, i) => (
           <button
             key={v.key}
@@ -86,7 +88,8 @@ export default function ProductDetail() {
   const compareFull = useShop((s) => s.compare.length >= COMPARE_MAX);
   const toggleWishlist = useShop((s) => s.toggleWishlist);
   const toggleCompare = useShop((s) => s.toggleCompare);
-  useTitle(product?.name ?? "Not found");
+  const { t } = useT("product");
+  useTitle(product?.name ?? t("notFound"));
 
   if (!product) return <NotFound />;
   const cat = categoryById[product.category];
@@ -95,11 +98,11 @@ export default function ProductDetail() {
   return (
     <>
       <div className="wrap pt-[calc(var(--nav-h)+2rem)]">
-        <nav aria-label="Breadcrumb" className="text-sm text-ink-soft">
+        <nav aria-label={t("breadcrumb")} className="text-sm text-ink-soft">
           <ol className="flex flex-wrap gap-2">
             <li>
               <Link to="/products" className="underline decoration-line underline-offset-4 hover:decoration-ink">
-                Products
+                {t("common:nav.products")}
               </Link>
               <span aria-hidden="true"> / </span>
             </li>
@@ -143,34 +146,34 @@ export default function ProductDetail() {
                 >
                   {added ? (
                     <>
-                      <Check size={18} aria-hidden="true" /> Added
+                      <Check size={18} aria-hidden="true" /> {t("added")}
                     </>
                   ) : (
-                    "Add to cart"
+                    t("common:cta.addToCart")
                   )}
                 </button>
                 <span className="sr-only" aria-live="polite">
-                  {added ? `${product.name} added to cart` : ""}
+                  {added ? t("addedToCart", { name: product.name }) : ""}
                 </span>
               </div>
             ) : (
               <div className="grid gap-3">
-                <p className="text-ink-soft">This system is configured to the opening and site, so it is priced by quotation.</p>
+                <p className="text-ink-soft">{t("quoteOnly")}</p>
                 <Link to={`/quote?product=${product.slug}`} className="btn btn-primary justify-self-start">
-                  Request a quote
+                  {t("common:cta.quote")}
                 </Link>
               </div>
             )}
             <div className="flex flex-wrap gap-2">
               <button type="button" className="btn btn-ghost min-h-10 px-4 text-sm" aria-pressed={wished} onClick={() => toggleWishlist(product.slug)}>
-                <Heart size={16} aria-hidden="true" fill={wished ? "currentColor" : "none"} /> {wished ? "Saved" : "Save to wishlist"}
+                <Heart size={16} aria-hidden="true" fill={wished ? "currentColor" : "none"} /> {wished ? t("saved") : t("saveToWishlist")}
               </button>
               <button type="button" className="btn btn-ghost min-h-10 px-4 text-sm" aria-pressed={compared} disabled={!compared && compareFull} onClick={() => toggleCompare(product.slug)}>
-                <GitCompareArrows size={16} aria-hidden="true" /> {compared ? "In comparison" : "Compare"}
+                <GitCompareArrows size={16} aria-hidden="true" /> {compared ? t("inComparison") : t("common:shop.compare")}
               </button>
               {compared && (
                 <Link to="/compare" className="btn-quiet text-sm font-semibold">
-                  View comparison
+                  {t("viewComparison")}
                 </Link>
               )}
             </div>
@@ -178,7 +181,7 @@ export default function ProductDetail() {
 
           <section aria-labelledby="specs-title">
             <h2 id="specs-title" className="font-display text-xl">
-              Specifications
+              {t("specs")}
             </h2>
             <dl className="mt-4 divide-y divide-line border-y border-line">
               {product.specs.map((s) => (
@@ -188,7 +191,7 @@ export default function ProductDetail() {
                 </div>
               ))}
               <div className="grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-4 py-3">
-                <dt className="text-ink-soft">Typical use</dt>
+                <dt className="text-ink-soft">{t("typicalUse")}</dt>
                 <dd>{product.industries.map((i) => industryById[i].name).join(", ")}</dd>
               </div>
             </dl>
@@ -201,7 +204,7 @@ export default function ProductDetail() {
       {related.length > 0 && (
         <section className="wrap pb-[var(--section)] pt-8" aria-labelledby="related-title">
           <h2 id="related-title" className="text-display-md">
-            Related products
+            {t("related")}
           </h2>
           <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((p) => (

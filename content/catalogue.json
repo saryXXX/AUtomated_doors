@@ -8,27 +8,40 @@
       "purchase": "quote",
       "summary": "Two glass leaves that part from the centre. The standard shop and office entrance.",
       "description": "A bi-parting sliding entrance with framed or frameless glass leaves, fixed sidelights and a concealed operator in the header. Configured to the opening, traffic and finish.",
+      "nameFr": "Porte coulissante à deux vantaux",
+      "summaryFr": "Deux vantaux vitrés qui s’ouvrent depuis le centre. L’entrée classique des commerces et des bureaux.",
+      "descriptionFr": "Une entrée coulissante à deux vantaux, vitrés avec ou sans cadre, avec parties fixes latérales et opérateur dissimulé dans l’imposte. Configurée selon la baie, le passage et la finition.",
       "drawing": "sliding",
       "specs": [
         {
           "label": "Leaves",
-          "value": "2 sliding, 2 fixed sidelights"
+          "value": "2 sliding, 2 fixed sidelights",
+          "labelFr": "Vantaux",
+          "valueFr": "2 coulissants, 2 parties fixes latérales"
         },
         {
           "label": "Clear opening",
-          "value": "Configured per site"
+          "value": "Configured per site",
+          "labelFr": "Passage libre",
+          "valueFr": "Configuré selon le site"
         },
         {
           "label": "Glazing",
-          "value": "Laminated safety glass"
+          "value": "Laminated safety glass",
+          "labelFr": "Vitrage",
+          "valueFr": "Verre feuilleté de sécurité"
         },
         {
           "label": "Profiles",
-          "value": "Aluminium, anodised or powder-coated"
+          "value": "Aluminium, anodised or powder-coated",
+          "labelFr": "Profilés",
+          "valueFr": "Aluminium anodisé ou thermolaqué"
         },
         {
           "label": "Activation",
-          "value": "Radar / presence sensor, key switch"
+          "value": "Radar / presence sensor, key switch",
+          "labelFr": "Activation",
+          "valueFr": "Radar / capteur de présence, contacteur à clé"
         }
       ],
       "industries": [
@@ -45,23 +58,34 @@
       "purchase": "quote",
       "summary": "One leaf sliding to one side, for openings next to a wall or column.",
       "description": "A single sliding leaf for asymmetric openings. Uses the same operator family as the bi-parting door so service and spares are shared.",
+      "nameFr": "Porte coulissante à un vantail",
+      "summaryFr": "Un vantail qui coulisse d’un seul côté, pour les baies proches d’un mur ou d’un poteau.",
+      "descriptionFr": "Un vantail coulissant unique pour les baies asymétriques. Il utilise la même famille d’opérateurs que la porte à deux vantaux, avec un entretien et des pièces communs.",
       "drawing": "sliding",
       "specs": [
         {
           "label": "Leaves",
-          "value": "1 sliding, 1 fixed"
+          "value": "1 sliding, 1 fixed",
+          "labelFr": "Vantaux",
+          "valueFr": "1 coulissant, 1 fixe"
         },
         {
           "label": "Clear opening",
-          "value": "Configured per site"
+          "value": "Configured per site",
+          "labelFr": "Passage libre",
+          "valueFr": "Configuré selon le site"
         },
         {
           "label": "Glazing",
-          "value": "Laminated safety glass"
+          "value": "Laminated safety glass",
+          "labelFr": "Vitrage",
+          "valueFr": "Verre feuilleté de sécurité"
         },
         {
           "label": "Activation",
-          "value": "Radar / presence sensor"
+          "value": "Radar / presence sensor",
+          "labelFr": "Activation",
+          "valueFr": "Radar / capteur de présence"
         }
       ],
       "industries": [
@@ -77,23 +101,34 @@
       "purchase": "quote",
       "summary": "Four sliding leaves stacking two per side for the widest clear opening.",
       "description": "Telescopic leaves travel at different speeds and stack behind each other, so a wide opening needs less wall space. Typical in malls, airports and large retail.",
+      "nameFr": "Porte télescopique à deux vantaux par côté",
+      "summaryFr": "Quatre vantaux coulissants, deux par côté, pour le passage libre le plus large.",
+      "descriptionFr": "Les vantaux télescopiques se déplacent à des vitesses différentes et se superposent, si bien qu’une grande baie demande moins de place en paroi. Courante dans les centres commerciaux, les aéroports et les grandes surfaces.",
       "drawing": "telescopic",
       "specs": [
         {
           "label": "Leaves",
-          "value": "4 sliding (2 per side)"
+          "value": "4 sliding (2 per side)",
+          "labelFr": "Vantaux",
+          "valueFr": "4 coulissants (2 par côté)"
         },
         {
           "label": "Clear opening",
-          "value": "Wide openings, configured per site"
+          "value": "Wide openings, configured per site",
+          "labelFr": "Passage libre",
+          "valueFr": "Grandes baies, configuré selon le site"
         },
         {
           "label": "Glazing",
-          "value": "Laminated safety glass"
+          "value": "Laminated safety glass",
+          "labelFr": "Vitrage",
+          "valueFr": "Verre feuilleté de sécurité"
         },
         {
           "label": "Activation",
-          "value": "Radar / presence sensor"
+          "value": "Radar / presence sensor",
+          "labelFr": "Activation",
+          "valueFr": "Radar / capteur de présence"
         }
       ],
       "industries": [
@@ -110,23 +145,34 @@
       "purchase": "quote",
       "summary": "A sliding leaf that presses onto its seals when closed, for controlled rooms.",
       "description": "The leaf moves out and then down onto a perimeter seal to close airtight. Smooth, cleanable surfaces and touch-free activation for operating theatres and labs.",
+      "nameFr": "Porte coulissante hermétique",
+      "summaryFr": "Un vantail coulissant qui se plaque sur ses joints à la fermeture, pour les salles à atmosphère contrôlée.",
+      "descriptionFr": "Le vantail s’écarte puis s’abaisse sur un joint périphérique pour fermer de façon étanche. Surfaces lisses et faciles à nettoyer, ouverture sans contact, pour blocs opératoires et laboratoires.",
       "drawing": "hermetic",
       "specs": [
         {
           "label": "Leaves",
-          "value": "1 sliding, sealing"
+          "value": "1 sliding, sealing",
+          "labelFr": "Vantaux",
+          "valueFr": "1 coulissant, étanche"
         },
         {
           "label": "Surfaces",
-          "value": "Stainless steel or HPL"
+          "value": "Stainless steel or HPL",
+          "labelFr": "Surfaces",
+          "valueFr": "Inox ou HPL"
         },
         {
           "label": "Vision panel",
-          "value": "Optional"
+          "value": "Optional",
+          "labelFr": "Hublot",
+          "valueFr": "En option"
         },
         {
           "label": "Activation",
-          "value": "Touch-free sensor, foot switch"
+          "value": "Touch-free sensor, foot switch",
+          "labelFr": "Activation",
+          "valueFr": "Capteur sans contact, commande au pied"
         }
       ],
       "industries": [
@@ -141,19 +187,28 @@
       "purchase": "quote",
       "summary": "A powered swing leaf for accessible routes, corridors and offices.",
       "description": "A swing door driven by a surface-mounted or concealed operator, with low-energy mode for accessible passage and push-and-go for manual use.",
+      "nameFr": "Porte battante automatique",
+      "summaryFr": "Un vantail battant motorisé pour les circulations accessibles, les couloirs et les bureaux.",
+      "descriptionFr": "Une porte battante entraînée par un opérateur en applique ou dissimulé, avec un mode basse énergie pour le passage accessible et la fonction push-and-go pour l’usage manuel.",
       "drawing": "swing",
       "specs": [
         {
           "label": "Leaves",
-          "value": "Single or double"
+          "value": "Single or double",
+          "labelFr": "Vantaux",
+          "valueFr": "Simple ou double"
         },
         {
           "label": "Modes",
-          "value": "Automatic, low-energy, push-and-go"
+          "value": "Automatic, low-energy, push-and-go",
+          "labelFr": "Modes",
+          "valueFr": "Automatique, basse énergie, push-and-go"
         },
         {
           "label": "Activation",
-          "value": "Push plate, sensor, access control"
+          "value": "Push plate, sensor, access control",
+          "labelFr": "Activation",
+          "valueFr": "Plaque de poussée, capteur, contrôle d’accès"
         }
       ],
       "industries": [
@@ -170,19 +225,28 @@
       "purchase": "quote",
       "summary": "A permanent seal between inside and outside, with steady capacity.",
       "description": "A three-wing revolving door with glass canopy and drum walls, manual or automatic rotation, and safety sensing on the wing edges.",
+      "nameFr": "Porte tambour à trois vantaux",
+      "summaryFr": "Une séparation permanente entre l’intérieur et l’extérieur, avec un débit régulier.",
+      "descriptionFr": "Une porte tambour à trois vantaux avec plafond et parois de tambour vitrés, rotation manuelle ou automatique, et détection de sécurité sur les bords des vantaux.",
       "drawing": "revolving",
       "specs": [
         {
           "label": "Wings",
-          "value": "3"
+          "value": "3",
+          "labelFr": "Vantaux",
+          "valueFr": "3"
         },
         {
           "label": "Drive",
-          "value": "Manual with positioning, or automatic"
+          "value": "Manual with positioning, or automatic",
+          "labelFr": "Entraînement",
+          "valueFr": "Manuel avec positionnement, ou automatique"
         },
         {
           "label": "Drum",
-          "value": "Curved laminated glass"
+          "value": "Curved laminated glass",
+          "labelFr": "Tambour",
+          "valueFr": "Verre feuilleté cintré"
         }
       ],
       "industries": [
@@ -199,19 +263,28 @@
       "purchase": "quote",
       "summary": "A fast-acting fabric door for logistics bays and production lines.",
       "description": "A flexible curtain that opens and closes quickly to protect climate zones and keep traffic flowing, with light curtain and induction-loop activation.",
+      "nameFr": "Porte rapide à enroulement",
+      "summaryFr": "Une porte souple à action rapide pour les quais logistiques et les lignes de production.",
+      "descriptionFr": "Un tablier souple qui s’ouvre et se ferme rapidement pour protéger les zones climatisées et garder le flux en mouvement, avec barrière immatérielle et activation par boucle d’induction.",
       "drawing": "industrial",
       "specs": [
         {
           "label": "Curtain",
-          "value": "Reinforced PVC with vision strip"
+          "value": "Reinforced PVC with vision strip",
+          "labelFr": "Tablier",
+          "valueFr": "PVC renforcé avec bande de vision"
         },
         {
           "label": "Safety",
-          "value": "Light curtain in the frame"
+          "value": "Light curtain in the frame",
+          "labelFr": "Sécurité",
+          "valueFr": "Barrière immatérielle dans le cadre"
         },
         {
           "label": "Activation",
-          "value": "Radar, loop, pull cord"
+          "value": "Radar, loop, pull cord",
+          "labelFr": "Activation",
+          "valueFr": "Radar, boucle, tirette"
         }
       ],
       "industries": [
@@ -227,19 +300,28 @@
       "priceMinor": 189000,
       "summary": "Drive unit for one or two sliding leaves: motor, gearbox, belt and controller.",
       "description": "A complete header-mounted operator kit for retrofit or new sliding doors. Supplied with carriages, belt, controller and program selector port.",
+      "nameFr": "Opérateur pour porte coulissante",
+      "summaryFr": "Motorisation pour un ou deux vantaux coulissants : moteur, réducteur, courroie et commande.",
+      "descriptionFr": "Un kit d’opérateur complet monté en imposte, pour la rénovation ou les portes coulissantes neuves. Livré avec chariots, courroie, commande et port pour sélecteur de programme.",
       "drawing": "operator",
       "specs": [
         {
           "label": "Leaves",
-          "value": "1 or 2"
+          "value": "1 or 2",
+          "labelFr": "Vantaux",
+          "valueFr": "1 ou 2"
         },
         {
           "label": "Includes",
-          "value": "Motor, gearbox, belt, carriages, controller"
+          "value": "Motor, gearbox, belt, carriages, controller",
+          "labelFr": "Comprend",
+          "valueFr": "Moteur, réducteur, courroie, chariots, commande"
         },
         {
           "label": "Installation",
-          "value": "By a qualified technician"
+          "value": "By a qualified technician",
+          "labelFr": "Installation",
+          "valueFr": "Par un technicien qualifié"
         }
       ],
       "industries": [
@@ -257,19 +339,28 @@
       "priceMinor": 112000,
       "summary": "Surface-mounted drive for one swing leaf, with push-and-go.",
       "description": "An electromechanical swing operator with arm set, for automatic or low-energy operation.",
+      "nameFr": "Opérateur pour porte battante",
+      "summaryFr": "Motorisation en applique pour un vantail battant, avec fonction push-and-go.",
+      "descriptionFr": "Un opérateur battant électromécanique avec bras, pour un fonctionnement automatique ou basse énergie.",
       "drawing": "operator",
       "specs": [
         {
           "label": "Leaves",
-          "value": "1"
+          "value": "1",
+          "labelFr": "Vantaux",
+          "valueFr": "1"
         },
         {
           "label": "Modes",
-          "value": "Automatic, low-energy, push-and-go"
+          "value": "Automatic, low-energy, push-and-go",
+          "labelFr": "Modes",
+          "valueFr": "Automatique, basse énergie, push-and-go"
         },
         {
           "label": "Installation",
-          "value": "By a qualified technician"
+          "value": "By a qualified technician",
+          "labelFr": "Installation",
+          "valueFr": "Par un technicien qualifié"
         }
       ],
       "industries": [
@@ -286,19 +377,28 @@
       "priceMinor": 32000,
       "summary": "Detects approaching movement and opens the door in time.",
       "description": "A microwave motion sensor mounted above the door. Adjustable field size and direction detection to ignore cross traffic.",
+      "nameFr": "Radar de détection de mouvement",
+      "summaryFr": "Détecte l’approche et ouvre la porte à temps.",
+      "descriptionFr": "Un radar hyperfréquence monté au-dessus de la porte. Taille de champ réglable et détection de direction pour ignorer le passage transversal.",
       "drawing": "sensor",
       "specs": [
         {
           "label": "Type",
-          "value": "Microwave radar"
+          "value": "Microwave radar",
+          "labelFr": "Type",
+          "valueFr": "Radar hyperfréquence"
         },
         {
           "label": "Mounting",
-          "value": "Header or ceiling"
+          "value": "Header or ceiling",
+          "labelFr": "Montage",
+          "valueFr": "Imposte ou plafond"
         },
         {
           "label": "Adjustment",
-          "value": "Field size, angle, direction"
+          "value": "Field size, angle, direction",
+          "labelFr": "Réglages",
+          "valueFr": "Taille du champ, angle, direction"
         }
       ],
       "industries": [
@@ -316,15 +416,22 @@
       "priceMinor": 41000,
       "summary": "Keeps the door open while someone stands in the threshold.",
       "description": "An active infrared presence sensor that watches the threshold and stops the leaves closing on a person or object.",
+      "nameFr": "Capteur de présence de sécurité",
+      "summaryFr": "Maintient la porte ouverte tant qu’une personne se trouve sur le seuil.",
+      "descriptionFr": "Un capteur de présence à infrarouge actif qui surveille le seuil et empêche les vantaux de se refermer sur une personne ou un objet.",
       "drawing": "sensor",
       "specs": [
         {
           "label": "Type",
-          "value": "Active infrared presence"
+          "value": "Active infrared presence",
+          "labelFr": "Type",
+          "valueFr": "Présence par infrarouge actif"
         },
         {
           "label": "Function",
-          "value": "Safety on closing"
+          "value": "Safety on closing",
+          "labelFr": "Fonction",
+          "valueFr": "Sécurité à la fermeture"
         }
       ],
       "industries": [
@@ -342,15 +449,22 @@
       "priceMinor": 9500,
       "summary": "A through-beam pair across the opening, as an extra safety layer.",
       "description": "An infrared transmitter and receiver mounted in the frame. Interrupting the beam stops closing.",
+      "nameFr": "Barrière de sécurité photoélectrique",
+      "summaryFr": "Une paire émetteur-récepteur en travers de la baie, comme sécurité supplémentaire.",
+      "descriptionFr": "Un émetteur et un récepteur infrarouges montés dans le cadre. La coupure du faisceau arrête la fermeture.",
       "drawing": "beam",
       "specs": [
         {
           "label": "Type",
-          "value": "Infrared through-beam"
+          "value": "Infrared through-beam",
+          "labelFr": "Type",
+          "valueFr": "Faisceau infrarouge émetteur-récepteur"
         },
         {
           "label": "Mounting",
-          "value": "Frame or posts"
+          "value": "Frame or posts",
+          "labelFr": "Montage",
+          "valueFr": "Cadre ou poteaux"
         }
       ],
       "industries": [
@@ -367,15 +481,22 @@
       "priceMinor": 6500,
       "summary": "Opens or locks the door with a key from outside.",
       "description": "A surface or flush-mounted key switch for opening, locking and night mode.",
+      "nameFr": "Contacteur à clé",
+      "summaryFr": "Ouvre ou verrouille la porte avec une clé depuis l’extérieur.",
+      "descriptionFr": "Un contacteur à clé en applique ou encastré pour l’ouverture, le verrouillage et le mode nuit.",
       "drawing": "keyswitch",
       "specs": [
         {
           "label": "Functions",
-          "value": "Open, lock, night mode"
+          "value": "Open, lock, night mode",
+          "labelFr": "Fonctions",
+          "valueFr": "Ouverture, verrouillage, mode nuit"
         },
         {
           "label": "Mounting",
-          "value": "Surface or flush"
+          "value": "Surface or flush",
+          "labelFr": "Montage",
+          "valueFr": "En applique ou encastré"
         }
       ],
       "industries": [
@@ -392,15 +513,22 @@
       "priceMinor": 14500,
       "summary": "Sets the door mode: automatic, open, closed, exit only, reduced width.",
       "description": "A wall-mounted selector for daily operating modes, with optional code lock.",
+      "nameFr": "Sélecteur de programme",
+      "summaryFr": "Choisit le mode de la porte : automatique, ouverte, fermée, sortie seule, largeur réduite.",
+      "descriptionFr": "Un sélecteur mural pour les modes de fonctionnement quotidiens, avec verrouillage par code en option.",
       "drawing": "selector",
       "specs": [
         {
           "label": "Modes",
-          "value": "Automatic, open, closed, exit only, partial"
+          "value": "Automatic, open, closed, exit only, partial",
+          "labelFr": "Modes",
+          "valueFr": "Automatique, ouverte, fermée, sortie seule, partielle"
         },
         {
           "label": "Lock",
-          "value": "Optional code or key"
+          "value": "Optional code or key",
+          "labelFr": "Verrouillage",
+          "valueFr": "Code ou clé en option"
         }
       ],
       "industries": [

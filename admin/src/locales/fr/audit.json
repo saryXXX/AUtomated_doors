@@ -1,0 +1,42 @@
+{
+  "title": "Journal d’activité",
+  "intro": "Chaque connexion, modification, rendu et publication, du plus récent au plus ancien.",
+  "col": {
+    "when": "Date",
+    "who": "Qui",
+    "what": "Action",
+    "on": "Cible"
+  },
+  "system": "Système",
+  "older": "Afficher les plus anciennes",
+  "actions": {
+    "login": "Connexion",
+    "login_failed": "Échec de connexion",
+    "code_failed": "Code de double authentification erroné",
+    "password_changed": "Mot de passe modifié",
+    "totp_enabled": "Double authentification activée",
+    "totp_disabled": "Double authentification désactivée",
+    "user_created": "Utilisateur ajouté",
+    "user_changed": "Utilisateur modifié",
+    "user_password-reset": "Mot de passe réinitialisé",
+    "user_2fa-reset": "Double authentification réinitialisée",
+    "media_uploaded": "Média envoyé",
+    "media_deleted": "Média supprimé",
+    "product_created": "Produit créé",
+    "product_changed": "Produit modifié",
+    "product_deleted": "Produit supprimé",
+    "product_reordered": "Produits réordonnés",
+    "product_french-added": "Texte français ajouté",
+    "site_publish": "Publication lancée",
+    "agent_created": "Agent de rendu ajouté",
+    "agent_enabled": "Agent de rendu activé",
+    "agent_disabled": "Agent de rendu désactivé",
+    "render_queued": "Rendu mis en file d’attente",
+    "render_cancelled": "Rendu annulé",
+    "render_done": "Rendu terminé",
+    "request_changed": "Demande modifiée",
+    "request_replied": "Réponse envoyée",
+    "request_answered": "Réponse enregistrée",
+    "request_deleted": "Demande supprimée"
+  }
+}

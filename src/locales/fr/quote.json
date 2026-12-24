@@ -1,0 +1,16 @@
+{
+  "title": "Demander un devis",
+  "intro": "Parlez-nous de la baie et du bâtiment. Chaque système de porte automatique est configuré pour son site : le devis suit donc un court échange et, si nécessaire, une visite technique.",
+  "interestedIn": "Produit concerné : {{name}}.\n",
+  "door": {
+    "turning": "{{name}}, en rotation",
+    "default": "Une porte automatique coulissante",
+    "empty": "Choisissez une catégorie : elle s’affiche ici."
+  },
+  "next": {
+    "title": "Les prochaines étapes",
+    "step1": "Nous étudions la baie, le passage et les besoins que vous décrivez.",
+    "step2": "Si nécessaire, un technicien se déplace pour mesurer et vérifier le site.",
+    "step3": "Vous recevez un devis couvrant le système, la pose et les options de maintenance."
+  }
+}

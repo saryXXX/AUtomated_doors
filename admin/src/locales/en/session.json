@@ -1,0 +1,37 @@
+{
+  "password": {
+    "title": "Choose your own password",
+    "intro": "You signed in with a temporary password. Choose one only you know.",
+    "current": "Current password",
+    "next": "New password",
+    "hint": "At least 12 characters. A few unrelated words work well.",
+    "again": "New password again",
+    "mismatch": "The two new passwords are not the same.",
+    "save": "Save password"
+  },
+  "totp": {
+    "title": "Turn on two-factor sign-in",
+    "intro": "Admins sign in with a password and a code from an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password, Aegis).",
+    "preparing": "Preparing a key",
+    "step1": "In your authenticator app, add an account and scan this code.",
+    "step2": "Then type the 6-digit code it shows.",
+    "cantScan": "Can't scan? Type this key instead",
+    "code": "Code from the app",
+    "submit": "Turn on"
+  },
+  "signIn": {
+    "title": "Sign in",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "busy": "Signing in",
+    "forgot": "Forgotten your password? Ask an admin to reset it."
+  },
+  "code": {
+    "title": "Enter your code",
+    "intro": "Open your authenticator app and type the 6-digit code for GAAP.",
+    "label": "Code",
+    "continue": "Continue",
+    "otherAccount": "Use another account"
+  }
+}

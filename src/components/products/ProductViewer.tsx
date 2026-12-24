@@ -10,6 +10,7 @@ import { slowNet } from "../../lib/frameSequence";
 import { Turntable } from "./Turntable";
 import { PriceTag } from "./ProductCard";
 import { ProductVisual } from "./ProductVisual";
+import { useT } from "../../i18n";
 import "./product-viewer.css";
 
 /** Where the stage has to sit to look like it is still the card's picture. */
@@ -39,6 +40,7 @@ export function ProductViewer({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [added, setAdded] = useState(false);
+  const { t } = useT("product");
   const addToCart = useShop((s) => s.addToCart);
   const cat = categoryById[product.category];
   // The large film on wide screens, unless the connection is slow.
@@ -149,12 +151,12 @@ export function ProductViewer({
           size={big ? "d" : "m"}
           auto={reduced ? 0 : 11}
           intro={1}
-          label={`${product.name}, turning`}
+          label={t("viewer.turning", { name: product.name })}
         />
         <div className="viewer-from" aria-hidden="true">
           <ProductVisual product={product} sizes="40vw" alt="" eager />
         </div>
-        <p className="viewer-hint">Drag to turn</p>
+        <p className="viewer-hint">{t("viewer.hint")}</p>
       </div>
       <div className="viewer-info">
         <p className="text-sm text-ink-soft">{cat.name}</p>
@@ -190,10 +192,10 @@ export function ProductViewer({
               >
                 {added ? (
                   <>
-                    <Check size={18} aria-hidden="true" /> Added
+                    <Check size={18} aria-hidden="true" /> {t("added")}
                   </>
                 ) : (
-                  "Add to cart"
+                  t("common:cta.addToCart")
                 )}
               </button>
             ) : (
@@ -201,17 +203,17 @@ export function ProductViewer({
                 to={`/quote?product=${product.slug}`}
                 className="btn btn-primary"
               >
-                Request a quote
+                {t("common:cta.quote")}
               </Link>
             )}
             <Link
               to={`/products/${product.slug}`}
               className="btn-quiet text-sm font-semibold"
             >
-              View details
+              {t("card.viewDetails")}
             </Link>
             <span className="sr-only" aria-live="polite">
-              {added ? `${product.name} added to cart` : ""}
+              {added ? t("addedToCart", { name: product.name }) : ""}
             </span>
           </div>
         </div>
@@ -219,7 +221,7 @@ export function ProductViewer({
       <button
         type="button"
         className="viewer-close"
-        aria-label="Close 3D view"
+        aria-label={t("viewer.close")}
         onClick={close}
       >
         <X size={20} aria-hidden="true" />

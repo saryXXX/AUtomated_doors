@@ -1,0 +1,37 @@
+{
+  "title": "Portes automatiques, opérateurs et capteurs",
+  "searchTitle": "Recherche\u00a0: {{q}}",
+  "resultsFor": "Résultats pour «\u202f{{q}}\u202f»",
+  "intro": "Les systèmes de porte sont configurés et chiffrés pour chaque site. Les opérateurs, capteurs et accessoires peuvent être ajoutés au panier.",
+  "filters": {
+    "label": "Filtres",
+    "placeholder": "ex. capteur, télescopique",
+    "family": "Famille de produits",
+    "howToBuy": "Mode d’achat",
+    "all": "Tous",
+    "standard": "Commande en ligne",
+    "quote": "Sur devis uniquement",
+    "clearAll": "Effacer tous les filtres",
+    "active": "Filtres actifs",
+    "remove": "Retirer le filtre {{name}}"
+  },
+  "count_one": "produit",
+  "count_other": "produits",
+  "layout": {
+    "label": "Affichage",
+    "one": "Un produit par ligne",
+    "three": "Trois produits par ligne"
+  },
+  "sort": {
+    "label": "Trier",
+    "relevance": "En vedette",
+    "name": "Nom",
+    "priceAsc": "Prix croissant",
+    "priceDesc": "Prix décroissant"
+  },
+  "empty": {
+    "title": "Aucun produit ne correspond à ces filtres.",
+    "body": "Essayez avec moins de filtres, ou décrivez la baie dans une demande de devis\u00a0: nous vous proposerons un système adapté.",
+    "clear": "Effacer les filtres"
+  }
+}

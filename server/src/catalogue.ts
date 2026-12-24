@@ -34,6 +34,8 @@ export type Photo = {
   motion: (typeof MOTIONS)[number];
   /** The photo with its camera move rendered by Blender, when one was made. */
   clip?: Video;
+  /** The alt text in French; without it the French site uses `alt`. */
+  altFr?: string;
 };
 export type Spin = { asset: string; dir: string; count: number; edge: string };
 
@@ -46,7 +48,7 @@ export type Product = {
   summary: string;
   description: string;
   drawing: (typeof DRAWINGS)[number];
-  specs: { label: string; value: string }[];
+  specs: { label: string; value: string; labelFr?: string; valueFr?: string }[];
   industries: (typeof INDUSTRIES)[number][];
   photos?: Photo[];
   /** Drag-to-spin frames: from turntable photos, or rendered by Blender from `door`. */
@@ -56,6 +58,10 @@ export type Product = {
   /** Blender's looping film of the door turning and opening, played on its own. */
   film?: Video;
   demo: boolean;
+  /** French text. Optional: the French site falls back to the English field. */
+  nameFr?: string;
+  summaryFr?: string;
+  descriptionFr?: string;
 };
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -65,10 +71,17 @@ type Errors = Record<string, string>;
 
 function text(e: Errors, field: string, v: unknown, min: number, max: number): string {
   if (typeof v !== "string") { e[field] = "Required."; return ""; }
-  const s = v.trim().replace(/\s+/g, " ");
+  // Runs of spaces and line breaks become one space; the no-break spaces French typography uses stay.
+  const s = v.trim().replace(/[^\S\u00a0\u202f]+/g, " ");
   if (s.length < min) e[field] = min === 1 ? "Required." : `At least ${min} characters.`;
   else if (s.length > max) e[field] = `At most ${max} characters.`;
   return s;
+}
+
+/** An optional text: absent or blank gives undefined, otherwise it is checked like text(). */
+function optText(e: Errors, field: string, v: unknown, min: number, max: number): string | undefined {
+  if (v === undefined || v === null || (typeof v === "string" && !v.trim())) return undefined;
+  return text(e, field, v, min, max);
 }
 
 function video(v: unknown): Video | null {
@@ -102,6 +115,9 @@ export function validateProduct(input: unknown): { product: Product } | { errors
   const name = text(e, "name", i.name, 2, 80);
   const summary = text(e, "summary", i.summary, 10, 200);
   const description = text(e, "description", i.description, 10, 1200);
+  const nameFr = optText(e, "nameFr", i.nameFr, 2, 80);
+  const summaryFr = optText(e, "summaryFr", i.summaryFr, 10, 200);
+  const descriptionFr = optText(e, "descriptionFr", i.descriptionFr, 10, 1200);
   const category = CATEGORIES.find((c) => c === i.category);
   if (!category) e.category = "Choose a category.";
   const drawing = DRAWINGS.find((d) => d === i.drawing);
@@ -119,7 +135,9 @@ export function validateProduct(input: unknown): { product: Product } | { errors
       const r = (s ?? {}) as Record<string, unknown>;
       const label = text(e, `specs.${n}.label`, r.label, 1, 40);
       const value = text(e, `specs.${n}.value`, r.value, 1, 120);
-      specs.push({ label, value });
+      const labelFr = optText(e, `specs.${n}.labelFr`, r.labelFr, 1, 40);
+      const valueFr = optText(e, `specs.${n}.valueFr`, r.valueFr, 1, 120);
+      specs.push({ label, value, ...(labelFr && { labelFr }), ...(valueFr && { valueFr }) });
     });
   const industries = Array.isArray(i.industries) ? [...new Set(i.industries.filter((x): x is Product["industries"][number] => INDUSTRIES.includes(x as never)))] : [];
   const photos: Photo[] = [];
@@ -134,10 +152,11 @@ export function validateProduct(input: unknown): { product: Product } | { errors
           && typeof f.x === "number" && typeof f.y === "number" && f.x >= 0 && f.x <= 1 && f.y >= 0 && f.y <= 1;
         if (!ok) { e[`photos.${n}`] = "This photo is not a processed upload."; return; }
         const alt = text(e, `photos.${n}.alt`, r.alt, 3, 160);
+        const altFr = optText(e, `photos.${n}.altFr`, r.altFr, 3, 160);
         const motion = MOTIONS.find((m) => m === r.motion) ?? "push-in";
         const clip = r.clip ? video(r.clip) : null;
         if (r.clip && !clip) e[`photos.${n}.clip`] = "This clip is not a finished render.";
-        photos.push({ asset: r.asset as string, src: r.src as string, srcSet: r.srcSet as string, width: r.width as number, height: r.height as number, alt, focal: { x: f.x as number, y: f.y as number }, motion, ...(clip && { clip }) });
+        photos.push({ asset: r.asset as string, src: r.src as string, srcSet: r.srcSet as string, width: r.width as number, height: r.height as number, alt, focal: { x: f.x as number, y: f.y as number }, motion, ...(clip && { clip }), ...(altFr && { altFr }) });
       });
   }
   let spin: Spin | undefined;
@@ -155,6 +174,7 @@ export function validateProduct(input: unknown): { product: Product } | { errors
     product: {
       slug, name, category: category!, purchase, ...(priceMinor !== undefined && { priceMinor }), summary, description, drawing: drawing!, specs, industries,
       ...(photos.length && { photos }), ...(spin && { spin }), ...(d && { door: d }), ...(film && { film }), demo: i.demo === true,
+      ...(nameFr && { nameFr }), ...(summaryFr && { summaryFr }), ...(descriptionFr && { descriptionFr }),
     },
   };
 }

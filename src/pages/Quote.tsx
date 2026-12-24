@@ -7,6 +7,7 @@ import { QuoteForm } from "../components/forms/QuoteForm";
 import { productBySlug } from "../data/products";
 import { useShop } from "../context/store";
 import { useTitle } from "../hooks/useTitle";
+import { useT } from "../i18n";
 import type { CategoryId } from "../types";
 
 const WIDE = "(min-width: 1024px)";
@@ -17,6 +18,7 @@ const WIDE = "(min-width: 1024px)";
  * stays light and quick.
  */
 function DoorBeside({ category, open }: { category: string; open?: boolean }) {
+  const { t } = useT("quote");
   const [wide, setWide] = useState(() => window.matchMedia(WIDE).matches);
   useEffect(() => {
     const mq = window.matchMedia(WIDE);
@@ -29,14 +31,15 @@ function DoorBeside({ category, open }: { category: string; open?: boolean }) {
   const family = chosen?.id ?? "sliding";
   return (
     <figure className="quote-door">
-      <Turntable key={family} slug={family} size="m" intro={1} target={open === undefined ? undefined : open ? 0.5 : 1} label={`${chosen?.name ?? "An automatic sliding door"}, turning`} />
-      <figcaption className="text-sm text-ink-soft">{chosen ? chosen.name : "Choose a category and it appears here."}</figcaption>
+      <Turntable key={family} slug={family} size="m" intro={1} target={open === undefined ? undefined : open ? 0.5 : 1} label={t("door.turning", { name: chosen?.name ?? t("door.default") })} />
+      <figcaption className="text-sm text-ink-soft">{chosen ? chosen.name : t("door.empty")}</figcaption>
     </figure>
   );
 }
 
 export default function Quote() {
-  useTitle("Request a quote");
+  const { t } = useT("quote");
+  useTitle(t("title"));
   const [params] = useSearchParams();
   const cart = useShop((s) => s.cart);
   const product = productBySlug[params.get("product") ?? ""];
@@ -47,22 +50,22 @@ export default function Quote() {
 
   return (
     <>
-      <PageHeader title="Request a quote" intro="Tell us about the opening and the building. Automatic door systems are configured to each site, so the quotation follows a short conversation and, where needed, a survey." />
+      <PageHeader title={t("title")} intro={t("intro")} />
       <div className="wrap grid gap-12 pb-[var(--section)] lg:grid-cols-[minmax(0,1.4fr)_minmax(0,0.8fr)]">
         <QuoteForm
           initialCategory={product?.category ?? ""}
-          initialRequirements={product ? `Interested in: ${product.name}.\n` : ""}
+          initialRequirements={product ? t("interestedIn", { name: product.name }) : ""}
           items={items}
           onCategory={setCategory}
           onSaved={setOpen}
         />
         <aside className="grid content-start gap-4 lg:sticky lg:top-[calc(var(--nav-h)+1.5rem)] lg:self-start lg:border-l lg:border-line lg:pl-10">
           <DoorBeside category={category} open={open} />
-          <h2 className="font-display text-xl">What happens next</h2>
+          <h2 className="font-display text-xl">{t("next.title")}</h2>
           <ol className="grid gap-4 text-ink-soft">
-            <li>We review the opening, traffic and requirements you describe.</li>
-            <li>If needed, a technician visits to measure and check the site.</li>
-            <li>You receive a quotation covering the system, installation and maintenance options.</li>
+            <li>{t("next.step1")}</li>
+            <li>{t("next.step2")}</li>
+            <li>{t("next.step3")}</li>
           </ol>
         </aside>
       </div>

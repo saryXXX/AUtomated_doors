@@ -1,0 +1,66 @@
+{
+  "cta": {
+    "exploreSolutions": "Explorer nos solutions",
+    "discoverProducts": "Découvrir nos produits"
+  },
+  "hero": {
+    "line1": "Le mouvement,",
+    "line2": "maîtrisé.",
+    "lede": "Des portes automatiques fabriquées, installées et entretenues par GAAP à Sousse, en Tunisie.",
+    "stillAlt": "Un bâtiment en pierre calcaire au crépuscule, avec une entrée coulissante automatique vitrée à cadre bronze et un hall éclairé d’une lumière chaude",
+    "phrase": "GAAP Portes Automatiques, Sousse.",
+    "hint": "Faites défiler pour entrer",
+    "skip": "Passer l’intro"
+  },
+  "products": {
+    "title": "Huit familles, configurées selon la baie.",
+    "lede": "Les systèmes sont chiffrés sur devis selon le chantier. Opérateurs et capteurs se commandent directement.",
+    "viewDetails": "Voir le détail",
+    "dragHint": "Faites glisser pour tourner"
+  },
+  "industries": {
+    "title": "Solutions par secteur",
+    "lede": "Chaque bâtiment attend autre chose de son entrée. Voici les lieux pour lesquels nous concevons, et ce dont chacun a besoin."
+  },
+  "why": {
+    "title": "Pourquoi nous choisir\u202f?",
+    "pictureAlt": "Vue rapprochée des chariots à galets, de la courroie d’entraînement et du radar de détection au-dessus de vantaux vitrés à cadre bronze, rendu illustratif"
+  },
+  "projects": {
+    "title": "Réalisations à la une"
+  },
+  "tech": {
+    "title": "La technologie au cœur de la porte",
+    "parts": {
+      "profiles": {
+        "title": "Vitrages et profilés aluminium",
+        "body": "Vantaux avec ou sans cadre en verre feuilleté de sécurité, sur profilés aluminium anodisés ou thermolaqués."
+      },
+      "motor": {
+        "title": "Moteurs de porte",
+        "body": "Un moteur sans balais, un réducteur et une courroie crantée logés dans le caisson entraînent les chariots le long du rail."
+      },
+      "control": {
+        "title": "Systèmes de commande",
+        "body": "L’armoire de commande règle la vitesse, le temps d’ouverture et le mode de fonctionnement, choisi sur le sélecteur de programme."
+      },
+      "motion": {
+        "title": "Radars de détection",
+        "body": "Le radar détecte les personnes qui approchent et ouvre les vantaux à temps, sans réagir aux passages transversaux."
+      },
+      "safety": {
+        "title": "Capteurs de sécurité",
+        "body": "La détection de présence et les barrières photoélectriques empêchent les vantaux de se refermer sur une personne dans le passage."
+      },
+      "access": {
+        "title": "Contrôle d’accès intégré",
+        "body": "Lecteurs de badges, contacteurs à clé et systèmes du bâtiment décident qui peut ouvrir la porte, et à quel moment."
+      }
+    }
+  },
+  "closing": {
+    "title": "Ouvrons de nouvelles perspectives.",
+    "lede": "Trouvez la solution de porte automatique adaptée à votre espace.",
+    "pictureAlt": "La même entrée vue de côté au crépuscule, ses portes ouvertes sur le hall éclairé"
+  }
+}

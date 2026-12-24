@@ -1,10 +1,14 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowDownRight, ArrowUpRight, Minus, Table2, BarChart3 } from "lucide-react";
+import { locale, useT } from "../i18n";
 
-export const fmt = new Intl.NumberFormat("en-GB");
-export const compact = (n: number) => (n >= 10_000 ? new Intl.NumberFormat("en-GB", { notation: "compact", maximumFractionDigits: 1 }).format(n) : fmt.format(n));
+export const fmt = new Intl.NumberFormat(locale);
+/** A whole-number percentage (12 → "12%", "12 %" in French); sign adds "+" above zero. */
+export const percent = (n: number, sign = false) =>
+  new Intl.NumberFormat(locale, { style: "percent", signDisplay: sign ? "exceptZero" : "auto" }).format(n / 100);
+export const compact = (n: number) => (n >= 10_000 ? new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 }).format(n) : fmt.format(n));
 const dayLabel = (d: string, opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" }) =>
-  new Intl.DateTimeFormat("en-GB", { ...opts, timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
+  new Intl.DateTimeFormat(locale, { ...opts, timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
 
 function useWidth<T extends HTMLElement>() {
   const ref = useRef<T>(null);
@@ -25,6 +29,7 @@ export type Column<R> = { key: string; label: string; num?: boolean; value: (r: 
 export function ChartCard<R>({ title, note, rows, columns, children, loading, empty, actions }: {
   title: string; note?: string; rows: R[]; columns: Column<R>[]; children: ReactNode; loading?: boolean; empty?: string; actions?: ReactNode;
 }) {
+  const { t } = useT("charts");
   const [table, setTable] = useState(false);
   const id = useId();
   return (
@@ -38,14 +43,14 @@ export function ChartCard<R>({ title, note, rows, columns, children, loading, em
           {actions}
           {rows.length > 0 && (
             <button className="btn btn-quiet btn-small" aria-pressed={table} onClick={() => setTable((t) => !t)}>
-              {table ? <BarChart3 aria-hidden /> : <Table2 aria-hidden />} {table ? "Chart" : "Table"}
+              {table ? <BarChart3 aria-hidden /> : <Table2 aria-hidden />} {table ? t("chart") : t("table")}
             </button>
           )}
         </div>
       </div>
       <div className={`chart ${loading ? "is-loading" : ""}`}>
         {!rows.length ? (
-          <p className="empty">{empty ?? "No visits in this period yet."}</p>
+          <p className="empty">{empty ?? t("emptyVisits")}</p>
         ) : table ? (
           <div className="table-wrap">
             <table>
@@ -63,16 +68,17 @@ export function ChartCard<R>({ title, note, rows, columns, children, loading, em
 export function StatTile({ label, value, before, hero, upIsGood = true, text }: {
   label: string; value: number; before?: number; hero?: boolean; upIsGood?: boolean; text?: string;
 }) {
+  const { t } = useT("charts");
   let delta: ReactNode = null;
   if (before !== undefined) {
     const diff = value - before;
     const pct = before > 0 ? Math.round((diff / before) * 100) : null;
     const good = diff === 0 ? null : (diff > 0) === upIsGood;
     const Icon = diff > 0 ? ArrowUpRight : diff < 0 ? ArrowDownRight : Minus;
-    const text = before === 0 && value === 0 ? "No change" : pct === null ? `${fmt.format(diff)} more` : `${diff > 0 ? "+" : ""}${pct}%`;
+    const text = before === 0 && value === 0 ? t("noChange") : pct === null ? t("more", { n: fmt.format(diff) }) : percent(pct, true);
     delta = (
       <span className={`delta ${good ? "up" : ""}`}>
-        <Icon aria-hidden /> {text}<span className="sr-only"> compared with the previous period</span>
+        <Icon aria-hidden /> {text}<span className="sr-only"> {t("vsPrevious")}</span>
       </span>
     );
   }
@@ -106,6 +112,7 @@ function Tip({ tip, width }: { tip: TipState; width: number }) {
 export type Series = { key: string; label: string; color: string; values: number[] };
 
 export function LineChart({ days, series, height = 220 }: { days: string[]; series: Series[]; height?: number }) {
+  const { t } = useT("charts");
   const [ref, width] = useWidth<HTMLDivElement>();
   const [at, setAt] = useState<number | null>(null);
   const pad = { l: 44, r: 92, t: 12, b: 28 };
@@ -139,7 +146,7 @@ export function LineChart({ days, series, height = 220 }: { days: string[]; seri
         {width > 0 && (
           <svg
             width={width} height={height} tabIndex={0} role="img"
-            aria-label={`${series.map((s) => s.label).join(" and ")} per day. Use the left and right arrow keys to read each day.`}
+            aria-label={t("perDay", { series: series.map((s) => s.label).join(` ${t("and")} `) })}
             onPointerMove={(e) => pick(e.clientX)} onPointerLeave={() => setAt(null)} onBlur={() => setAt(null)}
             onKeyDown={(e) => {
               if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
@@ -148,10 +155,10 @@ export function LineChart({ days, series, height = 220 }: { days: string[]; seri
             }}
             style={{ touchAction: "pan-y", outlineOffset: 4 }}
           >
-            {ticks.map((t) => (
-              <g key={t}>
-                <line className={t === 0 ? "baseline" : "gridline"} x1={pad.l} x2={pad.l + w} y1={y(t)} y2={y(t)} />
-                <text x={pad.l - 8} y={y(t)} dy="0.32em" textAnchor="end">{compact(t)}</text>
+            {ticks.map((v) => (
+              <g key={v}>
+                <line className={v === 0 ? "baseline" : "gridline"} x1={pad.l} x2={pad.l + w} y1={y(v)} y2={y(v)} />
+                <text x={pad.l - 8} y={y(v)} dy="0.32em" textAnchor="end">{compact(v)}</text>
               </g>
             ))}
             {days.map((d, i) => (i % every === 0 || i === days.length - 1) && (i === days.length - 1 || days.length - 1 - i >= every / 2) ? (
@@ -168,7 +175,7 @@ export function LineChart({ days, series, height = 220 }: { days: string[]; seri
             {ends.map(({ s, y: ly }) => (
               <text key={s.key} x={pad.l + w + 10} y={ly} dy="0.32em" style={{ fill: "var(--ink)" }}>
                 <tspan fontWeight={650}>{fmt.format(s.values.at(-1) ?? 0)}</tspan>
-                <tspan x={pad.l + w + 10} dy="1.2em" style={{ fill: "var(--ink-soft)" }}>{s.label.toLowerCase()}</tspan>
+                <tspan x={pad.l + w + 10} dy="1.2em" style={{ fill: "var(--ink-soft)" }}>{s.label.toLocaleLowerCase(locale)}</tspan>
               </text>
             ))}
           </svg>
@@ -190,6 +197,7 @@ function niceStep(raw: number) {
 export function BarList<R>({ rows, name, value, detail, max = 10 }: {
   rows: R[]; name: (r: R) => ReactNode; value: (r: R) => number; detail?: (r: R) => { label: string; value: string }[]; max?: number;
 }) {
+  const { t } = useT("charts");
   const [ref, width] = useWidth<HTMLDivElement>();
   const [tip, setTip] = useState<TipState>(null);
   const shown = rows.slice(0, max);
@@ -206,7 +214,7 @@ export function BarList<R>({ rows, name, value, detail, max = 10 }: {
         <div
           key={i} className="bar-row" tabIndex={detail ? 0 : undefined}
           onPointerEnter={(e) => show(e, r)} onFocus={(e) => show(e, r)} onBlur={() => setTip(null)}
-          aria-label={detail ? `${textOf(name(r))}: ${detail(r).map((d) => `${d.value} ${d.label}`).join(", ")}` : undefined}
+          aria-label={detail ? t("shape", { name: textOf(name(r)), value: detail(r).map((d) => `${d.value} ${d.label}`).join(", "), unit: "" }).trim() : undefined}
         >
           <span className="name">{name(r)}</span>
           <span className="track">
@@ -216,7 +224,7 @@ export function BarList<R>({ rows, name, value, detail, max = 10 }: {
           </span>
         </div>
       ))}
-      {rows.length > max && <p className="small soft">{rows.length - max} more in the table view.</p>}
+      {rows.length > max && <p className="small soft">{t("moreInTable", { count: rows.length - max })}</p>}
       <Tip tip={tip} width={width} />
     </div>
   );
@@ -225,15 +233,16 @@ const textOf = (n: ReactNode): string => (typeof n === "string" || typeof n === 
 
 /* ------------------------------------------------------------------ tall segmented bar */
 export function SegmentBar({ parts }: { parts: { key: string; label: string; value: number; color: string; ink: string }[] }) {
+  const { t } = useT("charts");
   const total = parts.reduce((a, p) => a + p.value, 0) || 1;
   return (
     <div>
-      <div className="segbar" role="img" aria-label={parts.map((p) => `${p.label} ${Math.round((p.value / total) * 100)}%`).join(", ")}>
+      <div className="segbar" role="img" aria-label={parts.map((p) => `${p.label} ${percent(Math.round((p.value / total) * 100))}`).join(", ")}>
         {parts.filter((p) => p.value > 0).map((p) => {
           const share = p.value / total;
           return (
-            <div key={p.key} style={{ flex: `${share} 1 0`, background: p.color, color: p.ink }} title={`${p.label}: ${fmt.format(p.value)} (${Math.round(share * 100)}%)`}>
-              {share >= 0.12 ? `${Math.round(share * 100)}%` : ""}
+            <div key={p.key} style={{ flex: `${share} 1 0`, background: p.color, color: p.ink }} title={t("shape", { name: p.label, value: fmt.format(p.value), unit: `(${percent(Math.round(share * 100))})` })}>
+              {share >= 0.12 ? percent(Math.round(share * 100)) : ""}
             </div>
           );
         })}

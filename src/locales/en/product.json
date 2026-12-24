@@ -1,0 +1,54 @@
+{
+  "notFound": "Not found",
+  "breadcrumb": "Breadcrumb",
+  "gallery": {
+    "views": "Product views",
+    "film": "3D turntable film",
+    "filmLabel": "{{name}}, turning while the door opens and closes",
+    "render": "Illustrative render",
+    "elevation": "Elevation drawing",
+    "elevationTitle": "{{name}}, elevation drawing",
+    "detail": "Detail drawing",
+    "detailTitle": "{{name}}, detail"
+  },
+  "renderAlt": "{{name}}, illustrative render",
+  "added": "Added",
+  "addedToCart": "{{name}} added to cart",
+  "quoteOnly": "This system is configured to the opening and site, so it is priced by quotation.",
+  "saved": "Saved",
+  "saveToWishlist": "Save to wishlist",
+  "inComparison": "In comparison",
+  "viewComparison": "View comparison",
+  "specs": "Specifications",
+  "typicalUse": "Typical use",
+  "related": "Related products",
+  "card": {
+    "view3d": "3D view",
+    "view3dOf": "3D view of {{name}}",
+    "viewDetails": "View details",
+    "wishAdd": "Save {{name}} to wishlist",
+    "wishRemove": "Remove {{name}} from wishlist",
+    "compareAdd": "Add {{name}} to comparison",
+    "compareRemove": "Remove {{name}} from comparison",
+    "compareFull": "Compare holds {{max}} products"
+  },
+  "viewer": {
+    "turning": "{{name}}, turning",
+    "hint": "Drag to turn",
+    "close": "Close 3D view"
+  },
+  "turntable": "{{label}}. Drag or use the arrow keys to turn it.",
+  "drawing": {
+    "clearOpening": "CLEAR OPENING",
+    "wideClearOpening": "WIDE CLEAR OPENING",
+    "airtightSeal": "AIRTIGHT SEAL",
+    "leafWidth": "LEAF WIDTH",
+    "plan": "PLAN",
+    "drumDiameter": "DRUM DIAMETER",
+    "operatorHousing": "OPERATOR HOUSING",
+    "lock": "LOCK",
+    "open": "OPEN",
+    "flushOrSurface": "FLUSH OR SURFACE",
+    "beamAcrossOpening": "BEAM ACROSS OPENING"
+  }
+}

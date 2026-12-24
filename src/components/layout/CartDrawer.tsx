@@ -7,6 +7,7 @@ import { formatPrice } from "../../lib/format";
 import { useDialog } from "../../hooks/useDialog";
 import { ProductVisual } from "../products/ProductVisual";
 import { QtyStepper } from "../ui/QtyStepper";
+import { t } from "../../i18n";
 
 export function useCartTotals() {
   const cart = useShop((s) => s.cart);
@@ -28,19 +29,19 @@ export function CartDrawer() {
       <div className="flex h-full flex-col">
         <div className="flex items-center justify-between border-b border-line px-6 py-4">
           <h2 id="cart-title" className="font-display text-xl">
-            Cart
+            {t("shop.cart")}
           </h2>
-          <button type="button" className="icon-btn" aria-label="Close cart" onClick={close}>
+          <button type="button" className="icon-btn" aria-label={t("cart.close")} onClick={close}>
             <X size={22} aria-hidden="true" />
           </button>
         </div>
 
         {lines.length === 0 ? (
           <div className="flex flex-1 flex-col items-start justify-center gap-4 px-6">
-            <p className="font-display text-2xl">Your cart is empty.</p>
-            <p className="text-ink-soft">Operators, sensors and accessories can be ordered directly. Door systems are configured by quotation.</p>
+            <p className="font-display text-2xl">{t("cart.empty")}</p>
+            <p className="text-ink-soft">{t("cart.emptyBody")}</p>
             <Link to="/products" className="btn btn-primary" onClick={close}>
-              Browse products
+              {t("cta.browseProducts")}
             </Link>
           </div>
         ) : (
@@ -61,7 +62,7 @@ export function CartDrawer() {
                     <div className="flex items-center justify-between">
                       <QtyStepper value={qty} onChange={(n) => setQty(slug, n)} label={product.name} />
                       <button type="button" className="btn-quiet text-sm" onClick={() => remove(slug)}>
-                        Remove
+                        {t("cart.remove")}
                       </button>
                     </div>
                   </div>
@@ -70,15 +71,15 @@ export function CartDrawer() {
             </ul>
             <div className="grid gap-3 border-t border-line px-6 py-5">
               <div className="flex justify-between font-semibold">
-                <span>Subtotal</span>
+                <span>{t("cart.subtotal")}</span>
                 <span className="tnum">{formatPrice(subtotal)}</span>
               </div>
-              <p className="text-sm text-ink-soft">Online payment is not connected yet. Send these items as a quotation request and the team will confirm price, delivery and installation.</p>
+              <p className="text-sm text-ink-soft">{t("cart.paymentNote")}</p>
               <Link to="/quote?from=cart" className="btn btn-primary" onClick={close}>
-                Request a quote for these items
+                {t("cta.quote")}
               </Link>
               <Link to="/cart" className="btn btn-ghost" onClick={close}>
-                View cart
+                {t("cart.view")}
               </Link>
             </div>
           </>
