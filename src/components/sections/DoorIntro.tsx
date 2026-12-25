@@ -2,7 +2,7 @@ import { asset } from "../../lib/asset";
 import { useRef } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import { gsap, ScrollTrigger, useGSAP, MQ, EASE_OPERATOR } from "../../lib/motion";
+import { gsap, ScrollTrigger, useGSAP, MQ, EASE_OPERATOR, SCRUB_FILM } from "../../lib/motion";
 import { FrameSequence, pad3, savesData, slowNet, whenEngaged } from "../../lib/frameSequence";
 import { FILM } from "../../data/media";
 import { useT } from "../../i18n";
@@ -62,7 +62,8 @@ export function DoorIntro() {
         const head = { scroll: 0, notice: 0 };
         const render = () => {
           const t = Math.max(head.scroll, head.notice);
-          seq.seek(t, head.notice > head.scroll);
+          // Neighbouring frames are mixed, so the walk runs at the screen's rate, not the film's.
+          seq.seek(t, true);
           // The high-resolution stills sit exactly over the first and last frames.
           const ready = root.current?.classList.contains("has-film");
           openStill.style.opacity = !ready && t < 0.6 ? "1" : String(gsap.utils.clamp(0, 1, 1 - t / 0.012));
@@ -114,7 +115,9 @@ export function DoorIntro() {
           pin: q(".intro-stage")[0],
           anticipatePin: 1,
           // The camera has mass: it eases after the wheel and glides to a stop.
-          scrub: portrait ? 0.5 : 0.9,
+          scrub: portrait ? SCRUB_FILM.mobile : SCRUB_FILM.desktop,
+          // At rest the picture is one sharp frame, never two mixed.
+          onScrubComplete: () => head.notice <= head.scroll && seq.settle(),
           animation: tl,
           invalidateOnRefresh: true,
           onRefresh: (self) => {

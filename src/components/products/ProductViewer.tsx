@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Check, X } from "lucide-react";
+import { Check, Pause, Play, X } from "lucide-react";
 import type { Product } from "../../types";
 import { categoryById } from "../../data/categories";
-import { productSpin } from "../../data/media";
+import { productCycle, productSpin } from "../../data/media";
 import { useShop } from "../../context/store";
 import { gsap, MQ } from "../../lib/motion";
-import { slowNet } from "../../lib/frameSequence";
-import { Turntable } from "./Turntable";
+import { savesData } from "../../lib/frameSequence";
 import { PriceTag } from "./ProductCard";
 import { ProductVisual } from "./ProductVisual";
 import { useT } from "../../i18n";
@@ -26,8 +25,9 @@ function from(stage: HTMLElement, card: HTMLElement) {
 }
 
 /**
- * The product grows out of its card into a studio, where it turns, works (doors open, the sensor
- * lights) and can be dragged round. Closing puts it back into the card it came from.
+ * The product grows out of its card into a studio, where it works the way it really does: the
+ * door opens and closes, the key turns, the sensor lights. The film repeats until paused.
+ * Closing puts it back into the card it came from.
  */
 export function ProductViewer({
   product,
@@ -43,9 +43,20 @@ export function ProductViewer({
   const { t } = useT("product");
   const addToCart = useShop((s) => s.addToCart);
   const cat = categoryById[product.category];
-  // The large film on wide screens, unless the connection is slow.
-  const big = window.matchMedia("(min-width: 768px)").matches && !slowNet();
   const reduced = window.matchMedia(MQ.reduced).matches;
+  const filmSrc = productCycle(product.slug, product.category);
+  const film = useRef<HTMLVideoElement>(null);
+  // Runs on its own unless the visitor asked for less motion or to save data; then it waits for Play.
+  const [playing, setPlaying] = useState(false);
+  const toggle = () => {
+    const v = film.current;
+    if (!v) return;
+    if (v.paused) v.play().then(() => setPlaying(true), () => setPlaying(false));
+    else {
+      v.pause();
+      setPlaying(false);
+    }
+  };
   const closing = useRef(false);
 
   const close = () => {
@@ -56,7 +67,8 @@ export function ProductViewer({
     const r = card.getBoundingClientRect();
     const seen = r.bottom > 0 && r.top < innerHeight;
     const tl = gsap.timeline({ onComplete: () => (d.close(), onClose()) });
-    tl.to(d.querySelectorAll(".viewer-info > *, .viewer-close, .viewer-hint"), {
+    film.current?.pause();
+    tl.to(d.querySelectorAll(".viewer-info > *, .viewer-close, .viewer-play"), {
       opacity: 0,
       duration: 0.18,
       ease: "power1.out",
@@ -116,8 +128,11 @@ export function ProductViewer({
           },
           0.28,
         )
+        .call(() => {
+          if (!savesData()) toggle();
+        })
         .from(
-          ".viewer-close, .viewer-hint",
+          ".viewer-close, .viewer-play",
           { opacity: 0, scale: 0.95, duration: 0.3, ease: "power3.out" },
           0.5,
         );
@@ -146,17 +161,30 @@ export function ProductViewer({
           backgroundImage: `url(${productSpin(product.slug, "d").edge})`,
         }}
       >
-        <Turntable
-          slug={product.slug}
-          size={big ? "d" : "m"}
-          auto={reduced ? 0 : 11}
-          intro={1}
-          label={t("viewer.turning", { name: product.name })}
-        />
+        <video
+          ref={film}
+          className="viewer-film"
+          muted
+          playsInline
+          loop
+          preload={savesData() ? "none" : "auto"}
+          poster={filmSrc.poster}
+          width={720}
+          height={720}
+          aria-hidden="true"
+          disablePictureInPicture
+          onPause={() => setPlaying(false)}
+          onPlay={() => setPlaying(true)}
+        >
+          <source src={filmSrc.mp4} type="video/mp4" />
+        </video>
         <div className="viewer-from" aria-hidden="true">
           <ProductVisual product={product} sizes="40vw" alt="" eager />
         </div>
-        <p className="viewer-hint">{t("viewer.hint")}</p>
+        <button type="button" className="viewer-play" onClick={toggle}>
+          {playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
+          {playing ? t("viewer.pause") : t("viewer.play")}
+        </button>
       </div>
       <div className="viewer-info">
         <p className="text-sm text-ink-soft">{cat.name}</p>

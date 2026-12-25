@@ -19,8 +19,8 @@
   "typicalUse": "Typical use",
   "related": "Related products",
   "card": {
-    "view3d": "3D view",
-    "view3dOf": "3D view of {{name}}",
+    "view3d": "In action",
+    "view3dOf": "See {{name}} in action",
     "viewDetails": "View details",
     "wishAdd": "Save {{name}} to wishlist",
     "wishRemove": "Remove {{name}} from wishlist",
@@ -29,9 +29,9 @@
     "compareFull": "Compare holds {{max}} products"
   },
   "viewer": {
-    "turning": "{{name}}, turning",
-    "hint": "Drag to turn",
-    "close": "Close 3D view"
+    "pause": "Pause",
+    "play": "Play",
+    "close": "Close"
   },
   "turntable": "{{label}}. Drag or use the arrow keys to turn it.",
   "drawing": {

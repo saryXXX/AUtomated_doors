@@ -1,5 +1,5 @@
 import { DoorIntro } from "../components/sections/DoorIntro";
-import { ProductTurntable } from "../components/sections/ProductTurntable";
+import { ProductCycles } from "../components/sections/ProductCycles";
 import { IndustriesIndex } from "../components/sections/IndustriesIndex";
 import { WhyUs } from "../components/sections/WhyUs";
 import { Projects } from "../components/sections/Projects";
@@ -14,7 +14,7 @@ export default function Home() {
       <DoorIntro />
       {/* The nav turns solid once this passes under it. */}
       <div data-nav-sentinel aria-hidden="true" />
-      <ProductTurntable />
+      <ProductCycles />
       <IndustriesIndex />
       <WhyUs />
       <Projects />

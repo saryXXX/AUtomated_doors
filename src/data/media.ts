@@ -21,6 +21,15 @@ export const spin = (family: string, size: "d" | "m") => ({
   edge: asset(`media/spin/${family}-edge.webp`),
 });
 
+/**
+ * One family's working cycle, filmed from a fixed camera: shut, opening the way that type of
+ * door really moves, held open, closing, shut again. First and last frame match the poster.
+ */
+export const cycleFilm = (family: string) => ({
+  mp4: asset(`media/cycle/${family}.mp4`),
+  poster: asset(`media/cycle/${family}.webp`),
+});
+
 /** Each catalogue product's own turntable film. Products shown by a family film on the home page share it. */
 const SPIN_OF: Record<string, string> = {
   "bi-parting-sliding-door": "sliding",
@@ -32,6 +41,11 @@ const SPIN_OF: Record<string, string> = {
   "sliding-door-operator": "operators",
   "radar-motion-sensor": "access-sensors",
 };
+/** Products whose working cycle differs from their family's film have a film of their own. */
+const OWN_CYCLE = new Set(["single-leaf-sliding-door", "swing-door-operator", "presence-safety-sensor", "safety-light-beam", "key-switch", "program-selector"]);
+/** A product's working-cycle film: its family's, its own where it works differently, else its category's. */
+export const productCycle = (slug: string, category: string) => cycleFilm(SPIN_OF[slug] ?? (OWN_CYCLE.has(slug) ? slug : category));
+
 /** A product's turntable: its own Blender render when one was made in the dashboard, else its family's. */
 export const productSpin = (slug: string, size: "d" | "m") => {
   const own = productBySlug[slug]?.spin;

@@ -14,7 +14,7 @@ window.start = async (name, opts = {}) => {
   await renderer.init();
   renderer.setPixelRatio(1);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  cur = name === "street" ? await street.build() : name === "entrance" ? await entrance.build(opts) : name.startsWith("spin:") ? await spin.build(name.slice(5)) : name === "leaves" ? await leaves.build() : await products.build(name, opts);
+  cur = name === "street" ? await street.build() : name === "entrance" ? await entrance.build(opts) : name.startsWith("spin:") ? await spin.build(name.slice(5), opts) : name === "leaves" ? await leaves.build() : await products.build(name, opts);
   renderer.toneMappingExposure = opts.exposure ?? cur.exposure ?? 1;
   pt ??= new WebGPUPathTracer(renderer);
   pt.maxBounces = opts.bounces ?? 8; pt.dynamicLowRes = false; pt.renderDelay = 0; pt.fadeDuration = 0;
@@ -28,7 +28,7 @@ window.shot = async ({ t = 0, w = 1280, h = 720, spp = 64, type = "image/png", q
   renderer.setSize(w, h, false);
   cur.pose(t, w / h);
   if (!window.ready) { await pt.setScene(cur.scene, cur.camera); window.ready = true; }
-  else { pt.updateTransforms(); pt.updateCamera(); }
+  else { pt.updateTransforms(); pt.updateCamera(); if (cur.liveMaterials) pt.updateMaterials(); }
   pt.maxSamples = spp; pt.reset();
   let done = false; const on = () => (done = true); pt.addEventListener("complete", on);
   let err; const de = (e) => (err = e.error); 

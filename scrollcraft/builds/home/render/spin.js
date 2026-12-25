@@ -3,6 +3,7 @@
 import * as THREE from "three/webgpu";
 import { box, cyl, scan, phys, glow, glass, hdri, metals, leaf } from "./kit.js";
 import { driveUnit, radar } from "./operator.js";
+import { CYCLES, seconds, at } from "./cycles.js";
 
 const dots = (g, lw, n = 13) => { const m = phys({ color: 0xe9ece8, roughness: 0.7 }); for (let r = 0; r < 2; r++) for (let i = 0; i < n; i++) box(g, m, 0.026, 0.026, 0.008, -lw / 2 + 0.12 + i * ((lw - 0.24) / (n - 1)), r ? 1.5 : 0.95, 0); };
 const both = (g, M, y, z) => { for (const s of [1, -1]) { const r = radar(M); r.position.set(0, y, s * z); if (s < 0) r.rotation.y = Math.PI; g.add(r); } };
@@ -32,7 +33,9 @@ export const B = {
     const gp = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.8), glass()); gp.position.set(0, 1.12, 0); d.add(gp); for (const [w, h, x, y] of [[0.54, 0.02, 0, 0.72], [0.54, 0.02, 0, 1.52], [0.02, 0.82, -0.26, 1.12], [0.02, 0.82, 0.26, 1.12]]) box(d, M.steel, w, h, 0.064, x, y, 0, { bevel: 0.003 });
     cyl(d, M.steel, 0.017, 0.9, -0.53, 1.12, 0.085); for (const y of [0.76, 1.48]) cyl(d, M.steel, 0.009, 0.06, -0.53, y, 0.055, "z"); d.position.set(0, 0.012, 0.11); g.add(d);
     box(g, st, 2.5, 0.2, 0.17, 0.25, 2.36, 0.135, { bevel: 0.012 }); for (const z of [0.056, -0.056]) { box(g, M.black, 0.09, 0.14, 0.014, -1.05, 1.15, z, { bevel: 0.006 }); cyl(g, glow(0x8fffa6, 8), 0.012, 0.016, -1.05, 1.18, z, "z", 32); }
-    return { h: 2.62, w: 3.1, move: (o) => (d.position.x = -0.05 + o * 0.94) };
+    // A hermetic leaf first comes away from its seal, then slides; closing, it slides back and presses home.
+    const press = (o) => Math.min(1, o / 0.12), slide = (o) => Math.max(0, (o - 0.12) / 0.88);
+    return { h: 2.62, w: 3.1, move: (o) => { d.position.z = 0.11 + 0.035 * press(o); d.position.x = -0.05 + slide(o) * 0.94; } };
   },
   swing(g, M) {
     const met = M.bronze, W = 1.16; for (const k of [-1, 1]) box(g, met, 0.07, 2.36, 0.16, k * (W / 2 + 0.035), 1.18, 0, { bevel: 0.005 }); box(g, met, W + 0.14, 0.07, 0.16, 0, 2.325, 0, { bevel: 0.005 }); box(g, M.anod, W, 0.012, 0.16, 0, 0.006, 0);
@@ -73,8 +76,8 @@ export const B = {
   },
   "presence-safety-sensor"(g, M) {
     const G = new THREE.Group(); box(G, M.anod, 0.34, 0.034, 0.03, 0, 0, 0, { bevel: 0.006 }); box(G, phys({ color: 0x040404, roughness: 0.05, clearcoat: 1 }), 0.3, 0.02, 0.006, 0, 0.001, 0.0135, { bevel: 0.0025 });
-    for (let i = 0; i < 12; i++) cyl(G, phys({ color: 0x25120f, roughness: 0.12 }), 0.004, 0.002, -0.125 + i * 0.0228, 0.001, 0.0166, "z", 24); box(G, glow(0xff7a5c, 8), 0.005, 0.002, 0.001, 0.146, 0.001, 0.0167); for (const k of [-1, 1]) box(G, M.black, 0.006, 0.035, 0.031, k * 0.17, 0, 0, { bevel: 0.006 });
-    cyl(G, M.steel, 0.004, 0.06, 0, -0.045, -0.006); cyl(G, M.black, 0.03, 0.004, 0, -0.075, -0.006); G.scale.setScalar(8); G.position.y = 0.62; g.add(G); return { h: 1.05, w: 3, eye: 1.4, move() {} };
+    const em = phys({ color: 0x25120f, roughness: 0.12, emissive: 0xff3a1c, emissiveIntensity: 0 }); for (let i = 0; i < 12; i++) cyl(G, em, 0.004, 0.002, -0.125 + i * 0.0228, 0.001, 0.0166, "z", 24); const led = glow(0xff7a5c, 0); box(G, led, 0.005, 0.002, 0.001, 0.146, 0.001, 0.0167); for (const k of [-1, 1]) box(G, M.black, 0.006, 0.035, 0.031, k * 0.17, 0, 0, { bevel: 0.006 });
+    cyl(G, M.steel, 0.004, 0.06, 0, -0.045, -0.006); cyl(G, M.black, 0.03, 0.004, 0, -0.075, -0.006); G.scale.setScalar(8); G.position.y = 0.62; g.add(G); return { h: 1.05, w: 3, eye: 1.4, move: (o) => { led.emissiveIntensity = o * 120; em.emissiveIntensity = o * 0.8; } };
   },
   "safety-light-beam"(g, M) {
     for (const [x, r] of [[-0.75, 0.25], [0.75, -0.25 + Math.PI]]) { const G = new THREE.Group(); cyl(G, M.steel, 0.013, 0.008, 0, 0.024, 0.026, "z", 64); cyl(G, M.black, 0.0105, 0.05, 0, 0.024, 0, "z", 64); cyl(G, glow(0xff4a30, 6), 0.0082, 0.002, 0, 0.024, 0.0302, "z", 48);
@@ -96,6 +99,23 @@ export const B = {
     G.scale.setScalar(10); G.position.y = 1.0; g.add(G); const st = phys({ color: 0x8f8a80, roughness: 0.8 }); box(g, st, 0.95, 1.5, 0.06, 0, 0.75, -0.03, { bevel: 0.01 });
     return { h: 1.5, w: 2.4, eye: 1.5, move: (o) => { const k = Math.round(o * 4); knob.rotation.z = -(k - 2) * 0.55; L.forEach(([m], i) => (m.emissiveIntensity = i === 4 - k ? 9 : 0.3)); } };
   },
+  /** For the cycle film: one sliding leaf hung from an open drive unit, its carriages running with it. */
+  "operator-door"(g, M) {
+    const w = 2.5, h = 2.34, gl = glass(), met = M.anod;
+    for (const k of [-1, 1]) box(g, met, 0.07, h + 0.32, 0.16, k * (w / 2 + 0.035), (h + 0.32) / 2, -0.06, { bevel: 0.005 });
+    box(g, met, w + 0.14, 0.3, 0.05, 0, h + 0.15, -0.06, { bevel: 0.004 });
+    const f = leaf(w / 2 + 0.03, h, met, gl); f.position.set(w / 4, 0.01, -0.11); g.add(f);
+    const lw = w / 2 + 0.08, l = leaf(lw, h, met, gl); dots(l, lw, 9); l.position.set(-w / 4 + 0.04, 0.014, 0.04); g.add(l);
+    const u = driveUnit(M, { len: w, cover: 1, sensor: false, moving: true }); u.position.set(0, h + 0.05, 0.03); g.add(u);
+    const car = u.userData.carriages; car.position.x = -0.4;
+    return { h: 2.55, w, focus: { x: -0.35, y: 2.22, span: 1.95, rise: 0.45 }, move: (o) => { const dx = o * (w / 2 - 0.08); l.position.x = -w / 4 + 0.04 + dx; car.position.x = -0.4 + dx; } };
+  },
+  /** For the cycle film: the radar over a bi-parting entrance lights as it sees someone, then the leaves part. */
+  "sensor-door"(g, M) {
+    const P = B.sliding(g, M), leds = [];
+    g.traverse((o) => o.userData.led && leds.push(o.userData.led));
+    return { ...P, focus: { y: 2.12, span: 0.85, rise: -0.3 }, sense: (on) => leds.forEach((m) => (m.emissiveIntensity = on ? 70 : 0)) };
+  },
   operators(g, M) {
     const G = new THREE.Group(), u = driveUnit(M, { len: 1.5, cover: 1, sensor: false }); u.position.y = 0.36; G.add(u);
     for (const x of [-0.5, 0.5]) { cyl(G, M.steel, 0.012, 0.37, x, 0.185, -0.03); cyl(G, M.black, 0.06, 0.012, x, 0.006, -0.03); } G.scale.setScalar(2.1); g.add(G); return { h: 1.15, w: 3.2, eye: 1.5, move() {} };
@@ -107,10 +127,14 @@ export const B = {
 export const names = Object.keys(B);
 const smooth = (x) => x * x * (3 - 2 * x);
 
-export async function build(name) {
+/** Turned a little, so depth (telescopic leaves, the hermetic press, the swing) reads in the cycle films. */
+const YAW = 0.42;
+
+export async function build(name, opts = {}) {
+  const cycle = !!opts.cycle;
   const scene = new THREE.Scene(); scene.environment = await hdri("studio_small_08"); scene.environmentIntensity = 0.1; scene.background = new THREE.Color(0x101312);
   const M = metals(); M.bronze = phys({ color: 0x9b8468, metalness: 1, roughness: 0.32 });
-  const table = new THREE.Group(); scene.add(table); const P = B[name](table, M), cx = P.cx || 0; for (const c of table.children) c.position.x -= cx;
+  const table = new THREE.Group(); scene.add(table); const P = B[(cycle && CYCLES[name].model) || name](table, M), cx = P.cx || 0; for (const c of table.children) c.position.x -= cx;
   // Polished dark floor, a low plinth with a light line around it.
   const fl = phys({ color: 0x131615, roughness: 0.16, metalness: 0, clearcoat: 0.6, clearcoatRoughness: 0.1 }); const R = 2.2;
   cyl(scene, fl, 8.5, 0.1, 0, -0.13, 0, "y", 128);
@@ -123,6 +147,17 @@ export async function build(name) {
   soft(3.2, 4.2, 9, [-6.2, 3.6, 4.6], [0, 1.2, 0], 0xffe6cc); soft(0.7, 5, 15, [6.2, 2.6, 1.2], [0, 1.2, 0], 0xdfe9ff); soft(0.6, 5, 20, [-5.6, 2.8, -4.4], [0, 1.3, 0], 0xdde8ff); soft(0.6, 5, 17, [5.4, 2.8, -4.8], [0, 1.3, 0], 0xffdcb8); soft(6, 1.6, 8, [0, 7, 1], [0, 0, 0], 0xfff3e6);
   soft(7, 2.6, 5, [-1.5, 6.6, 9.5], [0, 1, 0], 0xfff1e2); soft(2.2, 5, 3.2, [-5.2, 2.6, 9], [0, 1.2, 0], 0xffe9d2);
   const camera = new THREE.PerspectiveCamera(26, 1.25, 0.1, 60);
+  // Lights that switch during a film (radar, sensors, selector) need the tracer to re-read materials.
+  if (cycle) return { scene, camera, exposure: 1, liveMaterials: true, pose(t, aspect) {
+    const s = t * seconds(name), k = at(name, s);
+    table.rotation.y = YAW; P.move(k, k / 2); // the revolving door: k is a third of a turn
+    if (P.sense) { const [a, b] = CYCLES[name].sense; P.sense(s >= a && s < b); }
+    camera.aspect = aspect; const tan = Math.tan(THREE.MathUtils.degToRad(13));
+    const F = P.focus ?? CYCLES[name].focus;
+    if (F) { const D = F.span / 2 / tan + 0.4; const fx = F.x ?? 0; camera.position.set(fx, F.y + (F.rise ?? 0.22), D); camera.lookAt(fx, F.y, 0); }
+    else { const need = Math.max(P.h * 1.3, (P.w * 1.2) / aspect), D = need / 2 / tan + 0.6; camera.position.set(0, (P.eye || 1.75) + 0.3, D); camera.lookAt(0, P.h * 0.5 - 0.04, 0); }
+    camera.updateProjectionMatrix(); camera.updateMatrixWorld(true); scene.updateMatrixWorld(true);
+  } };
   return { scene, camera, exposure: 1, pose(t, aspect) {
     table.rotation.y = 0.5 - t * Math.PI * 2; P.move(smooth(0.5 - 0.5 * Math.cos(t * Math.PI * 2)), t);
     const need = Math.max(P.h * 1.36, Math.max(P.w * 1.12, 2 * R * 0.84) / aspect), D = need / 2 / Math.tan(THREE.MathUtils.degToRad(13)) + 0.6;

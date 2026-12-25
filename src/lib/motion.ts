@@ -23,6 +23,12 @@ export const EASE_DOOR = "power1.inOut";
 export const EASE_OPERATOR = CustomEase.create("operator", "M0,0 C0.36,0 0.16,1 1,1");
 /** One scrub smoothing for every scroll scene, so all sections follow the wheel at the same lag. */
 export const SCRUB = 0.4;
+/**
+ * Smoothing for the pinned films. A little more than SCRUB, so the camera has some mass, and the
+ * same in every film so neighbouring scenes follow the wheel alike. Phones already coast after a
+ * swipe, so they get less.
+ */
+export const SCRUB_FILM = { desktop: 0.8, mobile: 0.45 } as const;
 
 /** Media queries shared by every scroll scene (used with gsap.matchMedia). */
 export const MQ = {

@@ -9,7 +9,7 @@ const wire = (g, mat, pts, r = 0.0032) => {
 };
 const bolt = (g, M, x, y, z, r = 0.006) => { const b = cyl(g, M.steel, r, 0.006, x, y, z, "z", 6); cyl(g, M.black, r * 0.45, 0.0066, x, y, z, "z", 6); return b; };
 
-export function driveUnit(M, { len = 2.4, cover = 0, sensor = true } = {}) {
+export function driveUnit(M, { len = 2.4, cover = 0, sensor = true, moving = false } = {}) {
   const g = new THREE.Group(), h2 = len / 2;
   const cast = phys({ color: 0x8f918e, metalness: 1, roughness: 0.5 });
   const dark = phys({ color: 0x17191a, roughness: 0.38 });
@@ -50,13 +50,16 @@ export function driveUnit(M, { len = 2.4, cover = 0, sensor = true } = {}) {
   g.add(new THREE.Mesh(mergeGeometries(teeth), belt));
 
   // Carriages with rollers.
+  // With `moving`, they hang in their own group so a film can run them along the rail with the leaf.
+  const cg = moving ? new THREE.Group() : g;
+  if (moving) g.add(cg);
   for (const [cx, up] of [[-0.42, 1], [-0.1, 1], [0.12, -1], [0.44, -1]]) {
-    box(g, M.steel, 0.15, 0.058, 0.005, cx, 0.022, 0.012, { bevel: 0.0015 });
+    box(cg, M.steel, 0.15, 0.058, 0.005, cx, 0.022, 0.012, { bevel: 0.0015 });
     for (const dx of [-0.048, 0.048]) {
-      cyl(g, nylon, 0.0165, 0.011, cx + dx, 0.0365, -0.004, "z", 48); cyl(g, M.steel, 0.0075, 0.02, cx + dx, 0.0365, 0.004, "z", 32); bolt(g, M, cx + dx, 0.0365, 0.018, 0.0055);
+      cyl(cg, nylon, 0.0165, 0.011, cx + dx, 0.0365, -0.004, "z", 48); cyl(cg, M.steel, 0.0075, 0.02, cx + dx, 0.0365, 0.004, "z", 32); bolt(cg, M, cx + dx, 0.0365, 0.018, 0.0055);
     }
-    box(g, M.steel, 0.034, 0.006, 0.03, cx, -0.008, 0.002, { bevel: 0.001 }); cyl(g, M.steel, 0.005, 0.04, cx, -0.026, 0.002, "y", 20); cyl(g, M.steel, 0.0095, 0.007, cx, -0.016, 0.002, "y", 6);
-    if (Math.abs(cx) < 0.3) { box(g, M.anod, 0.05, 0.02, 0.03, cx, by + up * pr, zp - 0.001, { bevel: 0.002 }); box(g, M.anod, 0.018, 0.07, 0.004, cx, 0.062 + (up > 0 ? 0.012 : 0), 0.026, { bevel: 0.001 }); bolt(g, M, cx - 0.015, by + up * pr, zp + 0.016, 0.004); bolt(g, M, cx + 0.015, by + up * pr, zp + 0.016, 0.004); }
+    box(cg, M.steel, 0.034, 0.006, 0.03, cx, -0.008, 0.002, { bevel: 0.001 }); cyl(cg, M.steel, 0.005, 0.04, cx, -0.026, 0.002, "y", 20); cyl(cg, M.steel, 0.0095, 0.007, cx, -0.016, 0.002, "y", 6);
+    if (Math.abs(cx) < 0.3) { box(cg, M.anod, 0.05, 0.02, 0.03, cx, by + up * pr, zp - 0.001, { bevel: 0.002 }); box(cg, M.anod, 0.018, 0.07, 0.004, cx, 0.062 + (up > 0 ? 0.012 : 0), 0.026, { bevel: 0.001 }); bolt(cg, M, cx - 0.015, by + up * pr, zp + 0.016, 0.004); bolt(cg, M, cx + 0.015, by + up * pr, zp + 0.016, 0.004); }
   }
 
   // Controller: finned housing, display, terminals, and dressed cables.
@@ -81,7 +84,7 @@ export function driveUnit(M, { len = 2.4, cover = 0, sensor = true } = {}) {
     c.position.set(0, cover * 0.34, cover * 0.16); c.rotation.x = -cover * 0.5; g.add(c);
   }
   if (sensor) { const s = radar(M); s.position.set(0, -0.0, 0.092); s.scale.setScalar(0.8); if (cover >= 1) s.position.set(0, -0.055, 0.055); g.add(s); }
-  g.userData = { mx, kx, ix, by };
+  g.userData = { mx, kx, ix, by, carriages: moving ? cg : null };
   return g;
 }
 
@@ -92,6 +95,8 @@ export function radar(M, lit = 0x9dff8a) {
   box(g, shell, 0.26, 0.062, 0.05, 0, 0, 0, { bevel: 0.016 });
   const l = box(g, lens, 0.2, 0.036, 0.024, 0, -0.008, 0.017, { bevel: 0.011 }); l.rotation.x = 0.16;
   box(g, M.anod, 0.262, 0.003, 0.052, 0, 0.0165, 0, { bevel: 0.0014 });
-  box(g, glow(lit, 14), 0.012, 0.0028, 0.002, 0.082, 0.0235, 0.0245);
+  const led = glow(lit, 14);
+  box(g, led, 0.012, 0.0028, 0.002, 0.082, 0.0235, 0.0245);
+  g.userData.led = led;
   return g;
 }

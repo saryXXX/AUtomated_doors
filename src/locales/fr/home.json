@@ -13,8 +13,7 @@
   "products": {
     "title": "Huit familles, configurées selon la baie.",
     "lede": "Les systèmes sont chiffrés sur devis selon le chantier. Opérateurs et capteurs se commandent directement.",
-    "viewDetails": "Voir le détail",
-    "dragHint": "Faites glisser pour tourner"
+    "viewDetails": "Voir le détail"
   },
   "industries": {
     "title": "Solutions par secteur",

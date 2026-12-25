@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useRef, useState } from "react";
-import { Heart, GitCompareArrows, Rotate3d } from "lucide-react";
+import { Heart, GitCompareArrows, Play } from "lucide-react";
 import type { Product } from "../../types";
 import { categoryById } from "../../data/categories";
 import { ProductVisual } from "./ProductVisual";
@@ -54,7 +54,7 @@ export function ProductCard({ product }: { product: Product }) {
       <div ref={media} className="product-card-media">
         <ProductVisual product={product} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 46vw, 92vw" className="product-card-img h-full w-full" />
         <button type="button" className="card-3d" onClick={() => setViewing(true)} aria-label={t("card.view3dOf", { name: product.name })}>
-          <Rotate3d size={16} aria-hidden="true" /> <span className="card-3d-label">{t("card.view3d")}</span>
+          <Play size={15} aria-hidden="true" /> <span className="card-3d-label">{t("card.view3d")}</span>
         </button>
       </div>
       {viewing && <ProductViewer product={product} card={media.current!} onClose={() => setViewing(false)} />}

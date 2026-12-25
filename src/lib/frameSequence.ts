@@ -38,6 +38,8 @@ export class FrameSequence {
   private mix: number | null = null;
   private dead = false;
   private started = false;
+  /** Frame request of a settle in progress, cancelled by any new seek. */
+  private settling = 0;
   private readonly win: number;
 
   constructor(private o: SequenceOptions) {
@@ -98,6 +100,7 @@ export class FrameSequence {
    * mixed between neighbouring frames so the motion runs at the screen's rate, not the film's.
    */
   seekTurn(turn: number) {
+    this.stopSettle();
     this.resting = false;
     const n = this.o.count;
     const f = (((turn % 1) + 1) % 1) * n;
@@ -144,6 +147,7 @@ export class FrameSequence {
    * slow time-based move runs at the screen's own rate instead of the film's.
    */
   seek(t: number, blend = false) {
+    this.stopSettle();
     this.resting = false;
     const f = Math.min(1, Math.max(0, t)) * (this.o.count - 1);
     const i = Math.round(f);
@@ -159,9 +163,48 @@ export class FrameSequence {
     this.pump();
   }
 
+  /**
+   * The scroll has come to rest between two frames. A mix of two frames held still reads as a
+   * double image, so the fainter one fades out over `ms` and the nearest frame is left sharp.
+   */
+  settle(ms = 180) {
+    this.stopSettle();
+    if (this.mix === null || this.dead || this.resting) return;
+    const lo = Math.floor(this.mix) % this.o.count;
+    const hi = this.o.loop ? (lo + 1) % this.o.count : Math.min(lo + 1, this.o.count - 1);
+    const k = this.mix - Math.floor(this.mix);
+    const [keep, fade] = k < 0.5 ? [lo, hi] : [hi, lo];
+    const a = this.bitmaps.get(keep);
+    const b = this.bitmaps.get(fade);
+    this.mix = null;
+    this.target = keep;
+    if (!a || !b) return this.paint();
+    const from = Math.min(k, 1 - k);
+    const t0 = performance.now();
+    const step = (now: number) => {
+      const p = Math.min(1, (now - t0) / ms);
+      this.draw(a);
+      const alpha = from * (1 - p) * (1 - p);
+      if (alpha > 0.004) {
+        this.ctx.globalAlpha = alpha;
+        this.ctx.drawImage(b, 0, 0);
+        this.ctx.globalAlpha = 1;
+      }
+      this.drawn = keep;
+      this.settling = p < 1 ? requestAnimationFrame(step) : 0;
+    };
+    this.settling = requestAnimationFrame(step);
+  }
+
+  private stopSettle() {
+    if (this.settling) cancelAnimationFrame(this.settling);
+    this.settling = 0;
+  }
+
   /** Off stage: keep the frame on the canvas and the downloads, free the decoded neighbours. */
   rest() {
     if (this.resting) return;
+    this.stopSettle();
     this.resting = true;
     this.bitmaps.forEach((b) => b.close());
     this.bitmaps.clear();
@@ -169,6 +212,7 @@ export class FrameSequence {
 
   destroy() {
     this.dead = true;
+    this.stopSettle();
     FrameSequence.loading.delete(this);
     this.abort.abort();
     this.bitmaps.forEach((b) => b.close());

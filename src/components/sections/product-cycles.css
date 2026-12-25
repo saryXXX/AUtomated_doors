@@ -1,0 +1,42 @@
+@layer components {
+.cycles { background: #11110f; --color-ink-soft: #d0cbc0; padding-block: clamp(4rem, 3rem + 5vw, 8rem); }
+.cycles-head { display: grid; gap: 1rem; margin-bottom: clamp(2rem, 1.5rem + 2vw, 3.5rem); }
+.cycles-head h2 { max-width: 17ch; text-wrap: balance; }
+.cycles-head p { max-width: 34rem; color: var(--color-ink-soft); text-wrap: pretty; }
+
+.cycles-list { display: grid; gap: 2.5rem 1.25rem; }
+.cycle-link { display: grid; align-content: start; gap: 0.5rem; height: 100%; border-radius: var(--radius-md); }
+.cycle-film { display: block; margin-bottom: 0.75rem; aspect-ratio: 1; overflow: hidden; border-radius: var(--radius-md); background: #2c2b27; box-shadow: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 18px 40px -24px rgb(0 0 0 / 0.7); }
+.cycle-film video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cycle-name { font-family: var(--font-display); font-weight: 600; font-size: 1.2rem; line-height: 1.15; letter-spacing: -0.015em; text-wrap: balance; }
+.cycle-text { font-size: 0.95rem; line-height: 1.6; color: var(--color-ink-soft); text-wrap: pretty; }
+.cycle-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; margin-top: 0.25rem; font-size: 0.95rem; }
+.cycle-more { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; font-weight: 600; text-decoration: underline; text-decoration-color: var(--color-brass); text-underline-offset: 0.3em; }
+.cycle-more svg { transition: transform 160ms var(--ease-out-soft); }
+.cycle-link:active .cycle-film { transform: scale(0.99); }
+.cycle-film { transition: transform 140ms var(--ease-out-soft); }
+@media (hover: hover) and (pointer: fine) {
+  .cycle-link:hover .cycle-more svg { transform: translateX(4px); }
+}
+.cycles-all { display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: clamp(2rem, 1.5rem + 2vw, 3rem); font-weight: 600; text-decoration: underline; text-decoration-color: var(--color-brass); text-underline-offset: 0.3em; }
+
+/* Phones: a rail of doors, one and a bit on screen, so the next one invites a swipe. */
+@media (max-width: 699px) {
+  .cycles-list {
+    grid-auto-flow: column; grid-auto-columns: 80%; gap: 1rem;
+    margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter);
+    overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+    scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.25) transparent; padding-bottom: 0.75rem;
+  }
+  .cycle { scroll-snap-align: start; }
+}
+@media (min-width: 700px) {
+  .cycles-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 900px) {
+  .cycles-head { grid-template-columns: minmax(0, 1fr) minmax(0, 30rem); align-items: end; column-gap: 3rem; }
+}
+@media (min-width: 1100px) {
+  .cycles-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+}

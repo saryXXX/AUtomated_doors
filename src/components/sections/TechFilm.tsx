@@ -1,6 +1,6 @@
 import { asset } from "../../lib/asset";
 import { useRef, useState } from "react";
-import { gsap, ScrollTrigger, useGSAP, MQ } from "../../lib/motion";
+import { gsap, ScrollTrigger, useGSAP, MQ, SCRUB_FILM } from "../../lib/motion";
 import { FrameSequence, pad3, savesData } from "../../lib/frameSequence";
 import { FILM } from "../../data/media";
 import { useT } from "../../i18n";
@@ -40,7 +40,7 @@ export function TechFilm() {
           t: 1,
           duration: 1,
           onUpdate: () => {
-            seq.seek(head.t);
+            seq.seek(head.t, true);
             setStep(Math.round(head.t * parts.length));
           },
         });
@@ -50,7 +50,8 @@ export function TechFilm() {
           start: "top top",
           end: () => `+=${window.innerHeight * (desktop ? 2.2 : 2)}`,
           pin: ".tech-pin",
-          scrub: desktop ? 0.8 : 0.5,
+          scrub: desktop ? SCRUB_FILM.desktop : SCRUB_FILM.mobile,
+          onScrubComplete: () => seq.settle(),
           animation: tl,
           invalidateOnRefresh: true,
           onRefresh: (s) => {

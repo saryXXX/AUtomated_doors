@@ -19,8 +19,8 @@
   "typicalUse": "Utilisation courante",
   "related": "Produits associés",
   "card": {
-    "view3d": "Vue 3D",
-    "view3dOf": "Vue 3D de {{name}}",
+    "view3d": "En action",
+    "view3dOf": "Voir {{name}} en action",
     "viewDetails": "Voir le détail",
     "wishAdd": "Ajouter {{name}} aux favoris",
     "wishRemove": "Retirer {{name}} des favoris",
@@ -29,9 +29,9 @@
     "compareFull": "La comparaison accepte {{max}} produits au maximum"
   },
   "viewer": {
-    "turning": "{{name}} en rotation",
-    "hint": "Faites glisser pour tourner",
-    "close": "Fermer la vue 3D"
+    "pause": "Pause",
+    "play": "Lire",
+    "close": "Fermer"
   },
   "turntable": "{{label}}. Faites-le tourner en le faisant glisser ou avec les touches fléchées.",
   "drawing": {
