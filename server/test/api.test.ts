@@ -160,7 +160,7 @@ test("the last admin cannot be demoted or disabled", async () => {
   await prisma.user.updateMany({ where: { role: "admin" }, data: { disabled: false } });
 });
 
-test("visits are counted without cookies or IPs, by place, and bots and staff are left out", async () => {
+test("visits are counted without cookies, by place, and bots and staff are left out", async () => {
   await prisma.event.deleteMany();
   const send = (ip: string, body: object, ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130.0 Safari/537.36", extra: Record<string, string> = {}) =>
     app.inject({ method: "POST", url: "/api/collect", headers: { "content-type": "text/plain", "x-forwarded-for": ip, "user-agent": ua, "sec-fetch-site": "same-origin", ...extra }, payload: JSON.stringify(body) });
@@ -176,8 +176,8 @@ test("visits are counted without cookies or IPs, by place, and bots and staff ar
   // Signed-in staff browsing the site are not counted.
   await send(paris, { k: "view", p: "/products/key-switch/" }, undefined, { cookie: cookieOf(c) });
 
-  const cols = await prisma.$queryRaw<{ column_name: string }[]>`select column_name from information_schema.columns where table_name = 'events'`;
-  assert.ok(!cols.some((x) => /ip/.test(x.column_name)), "no IP column");
+  assert.equal(await prisma.event.count({ where: { ip: "2a01:e0a::1" } }), 1, "the bot and the staff visit are not stored");
+  assert.equal((await c("GET", "/api/visitors")).status, 403, "addresses are for admins only");
 
   const s = (await c("GET", "/api/stats")).body;
   assert.equal(s.totals.views, 5);
@@ -435,4 +435,61 @@ test("quote requests: sent from the site, checked for spam, answered and tracked
   r = await prisma.request.findUnique({ where: { id } }) as typeof r;
   assert.equal(r, null);
   assert.equal(await prisma.requestEvent.count({ where: { requestId: id } }), 0);
+});
+
+test("returning visitors: admins see each address, its network and its days, for 90 days only", async () => {
+  const { forgetOldAddresses } = await import("../src/routes/stats.ts");
+  await prisma.event.deleteMany();
+  const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130.0 Safari/537.36";
+  const send = (ip: string, p: string, ua = UA) =>
+    app.inject({ method: "POST", url: "/api/collect", headers: { "content-type": "text/plain", "x-forwarded-for": ip, "user-agent": ua }, payload: JSON.stringify({ k: "view", p, w: 1440 }) });
+  const sfax = "41.226.11.1", office = "192.168.1.5";
+  await send(sfax, "/products/key-switch/");
+  await send(office, "/");
+  await send(office, "/en/products/key-switch/");
+  const english = await prisma.event.findFirstOrThrow({ where: { path: "/en/products/key-switch/" } });
+  assert.deepEqual([english.product, english.category], ["key-switch", "access-sensors"], "an English product page counts for its product");
+  await send("8.8.8.8", "/", "Googlebot/2.1 (+http://www.google.com/bot.html)");
+  // The same address three days ago: a returning visitor.
+  await prisma.event.create({ data: { ts: new Date(Date.now() - 3 * 86400_000), kind: "view", path: "/", visitor: new Uint8Array(16), ip: sfax, asn: 37705, network: "TOPNET" } });
+
+  const editor = await signedIn("editor");
+  assert.equal((await editor.c("GET", "/api/visitors")).status, 403);
+  const { c } = await signedIn("admin");
+  const all = (await c("GET", "/api/visitors")).body;
+  assert.equal(all.keepDays, 90);
+  assert.deepEqual(all.totals, { addresses: 2, returning: 1 });
+  const s = all.rows.find((r: { ip: string }) => r.ip === sfax);
+  assert.deepEqual([s.days, s.views, s.network, s.asn, s.country, s.local], [2, 2, "TOPNET", 37705, "TN", false]);
+  const o = all.rows.find((r: { ip: string }) => r.ip === office);
+  assert.deepEqual([o.days, o.network, o.local], [1, null, true], "an office or home address is marked as a local test");
+  assert.deepEqual((await c("GET", "/api/visitors?returning=1")).body.rows.map((r: { ip: string }) => r.ip), [sfax]);
+
+  const one = await c("GET", `/api/visitors/${sfax}`);
+  assert.equal(one.body.visits.length, 2);
+  assert.equal((await c("GET", "/api/visitors/not-an-ip")).status, 400);
+  assert.equal((await c("GET", "/api/visitors/8.8.8.8")).status, 404, "the bot was never stored");
+
+  // A request from that address shows the admin its earlier visits; an editor sees no address.
+  const site = (await app.inject({
+    method: "POST", url: "/api/requests", headers: { "x-forwarded-for": sfax, "user-agent": UA, "content-type": "application/json" },
+    payload: { kind: "contact", locale: "en", name: "Karim Test", email: "karim@example.tn", message: "Do you install in Sfax?", elapsed: 9000 },
+  })).json();
+  const saved = await prisma.request.findUniqueOrThrow({ where: { ref: site.ref } });
+  assert.equal(saved.ip, sfax);
+  const forAdmin = (await c("GET", `/api/requests/${saved.id}`)).body;
+  assert.deepEqual([forAdmin.address.ip, forAdmin.address.network, forAdmin.address.days], [sfax, "TOPNET", 2]);
+  const forEditor = (await editor.c("GET", `/api/requests/${saved.id}`)).body;
+  assert.equal(forEditor.address, null);
+  assert.ok(!JSON.stringify(forEditor).includes(sfax), "no address anywhere in what an editor gets");
+  assert.ok(!String((await c("GET", "/api/stats/export.csv")).body).includes(sfax), "no address in the export");
+
+  // After 90 days the address goes; the visit and its network stay.
+  await prisma.event.updateMany({ where: { ip: sfax }, data: { ts: new Date(Date.now() - 91 * 86400_000) } });
+  await prisma.request.update({ where: { id: saved.id }, data: { createdAt: new Date(Date.now() - 91 * 86400_000) } });
+  assert.ok((await forgetOldAddresses()) >= 3);
+  assert.equal(await prisma.event.count({ where: { ip: sfax } }), 0);
+  assert.equal(await prisma.event.count({ where: { network: "TOPNET" } }), 2);
+  assert.equal((await prisma.request.findUniqueOrThrow({ where: { id: saved.id } })).ip, null);
+  assert.equal((await c("GET", `/api/visitors/${sfax}`)).status, 404);
 });

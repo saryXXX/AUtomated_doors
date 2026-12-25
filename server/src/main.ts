@@ -3,6 +3,7 @@ import { buildApp } from "./app.ts";
 import { prisma, seedCatalogue } from "./db.ts";
 import { initGeo } from "./lib/geo.ts";
 import { cleanOrphans, stopWorker, worker } from "./jobs.ts";
+import { forgetOldAddresses } from "./routes/stats.ts";
 
 const days = (n: number) => new Date(Date.now() - n * 86400_000);
 
@@ -14,6 +15,7 @@ async function upkeep() {
     await tx.session.deleteMany({ where: { OR: [{ expiresAt: { lt: new Date() } }, { lastSeenAt: { lt: new Date(Date.now() - 8 * 3600_000) } }] } });
     await tx.dailySalt.deleteMany({ where: { day: { lt: days(2) } } }); // yesterday's salt goes: visitors can no longer be matched across days
     await tx.event.deleteMany({ where: { ts: { lt: days(config.keepEventsDays) } } });
+    await forgetOldAddresses(tx); // addresses go after 90 days; the visits stay, counted by place and network
     await tx.job.deleteMany({ where: { status: { in: ["done", "failed"] }, createdAt: { lt: days(30) } } });
   }, { timeout: 120_000 });
   await cleanOrphans();

@@ -36,7 +36,7 @@ push to main ─► Deploy: the same image checks ─► publish both images to 
 | `deploy/caddy/` | Routing, 404 page, caching, compression, security headers, `/healthz`, http→https and www→bare domain |
 | `deploy/k8s/base/` | One folder per part (`web`, `api`, `publisher`, `postgres`, `backup`), the volumes (`storage.yaml`), settings (`config.yaml`), and who may talk to whom (`network/`) |
 | `deploy/k8s/overlays/production/` | What CI deploys. It swaps in the tested image digests and the domain |
-| `deploy/k8s/cluster/` | Let's Encrypt issuer; Traefik setting that keeps visitors' addresses (for the visit map) |
+| `deploy/k8s/cluster/` | Let's Encrypt issuer; Traefik setting that keeps visitors' addresses (for the visit map and returning visitors) |
 | `deploy/server/setup-server.sh` | One-time VPS setup: hardening, k3s, cert-manager, secrets, a namespace-only deploy account |
 | `scripts/stack-test.sh` | Starts the stack from built images with throwaway secrets, waits for the first publish, smoke tests it |
 | `scripts/smoke.sh` | Checks a running copy: pages, redirects, 404, headers, dashboard, API |
@@ -204,7 +204,7 @@ Then press Publish in the dashboard.
 **Application**
 - HTTPS with automatic renewal and HSTS. A content security policy that allows only the site's own files; the dashboard has its own stricter one.
 - Dashboard: argon2id passwords, two-factor (required for admins, available to everyone), sessions in an `HttpOnly`, `Secure`, `SameSite=Strict` cookie, a CSRF header on every change, rate-limited sign-in, roles (admin, editor, viewer), and an activity log.
-- Visit counting sets no cookie and stores no address: only the country, region and city, and a visitor code that changes every day.
+- Visit counting sets no cookie. It stores the country, region, city and network, and a visitor code that changes every day. The visitor's IP address is kept 90 days (`KEEP_IP_DAYS`) so admins can see who comes back, then cleared by the hourly upkeep; only admins can see it, and it is never in the CSV export.
 
 ## Why this shape
 

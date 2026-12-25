@@ -50,6 +50,14 @@
     "placeNote": "The place comes from the network address and is approximate.",
     "journey": "Before asking",
     "step": { "view": "Opened", "cart": "Added to cart", "spin": "Turned the door", "quote": "Sent the quote request" },
+    "address": {
+      "title": "IP address",
+      "noEarlier": "No visits recorded from this address before the request.",
+      "earlier_one": "Visited the site on {{count}} day before sending it, first on {{when}}.",
+      "earlier_other": "Visited the site on {{count}} days before sending it, first on {{when}}.",
+      "all": "Every visit from this address",
+      "adminOnly": "Only admins see this."
+    },
     "noJourney": "No pages recorded for this visitor on that day. Visits from a browser signed in to this dashboard, or from a copy of the site without visit counting, leave no trail.",
     "others": "Other requests from {{email}}",
     "erase": {

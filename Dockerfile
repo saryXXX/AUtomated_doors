@@ -29,20 +29,23 @@ COPY server/prisma.config.ts ./
 # generate reads the schema only; the address is a placeholder the config insists on.
 RUN DATABASE_URL=postgresql://build@localhost/build node_modules/.bin/prisma generate
 
-# ---- Visitor location database (DB-IP City Lite, CC BY 4.0, credited in the dashboard) ---
+# ---- Visitor location and network databases (DB-IP City Lite and ASN Lite, CC BY 4.0, credited in the dashboard)
 FROM alpine:3.22 AS geo
 # hadolint ignore=DL3018
 RUN apk add --no-cache curl
-# Empty means this month's file, or last month's while this month's is not out yet.
+# Empty means this month's files, or last month's while this month's are not out yet.
 ARG DBIP_MONTH=
 RUN set -eu; mkdir /out; \
     this=${DBIP_MONTH:-$(date -u +%Y-%m)}; \
     last=$(date -u -d "@$(( $(date -u +%s) - 32 * 86400 ))" +%Y-%m); \
-    for m in "$this" "$last"; do \
-      if curl -fsSL --retry 3 "https://download.db-ip.com/free/dbip-city-lite-$m.mmdb.gz" -o /tmp/geo.gz; then break; fi; \
+    for db in city asn; do \
+      for m in "$this" "$last"; do \
+        if curl -fsSL --retry 3 "https://download.db-ip.com/free/dbip-$db-lite-$m.mmdb.gz" -o /tmp/$db.gz; then break; fi; \
+      done; \
+      gunzip -c /tmp/$db.gz > /out/dbip-$db-lite.mmdb; \
     done; \
-    gunzip -c /tmp/geo.gz > /out/dbip-city-lite.mmdb; \
-    test "$(wc -c < /out/dbip-city-lite.mmdb)" -gt 10000000
+    test "$(wc -c < /out/dbip-city-lite.mmdb)" -gt 10000000; \
+    test "$(wc -c < /out/dbip-asn-lite.mmdb)" -gt 1000000
 
 # ---- app: API, publisher, migrations ------------------------------------------------
 FROM ${NODE_IMAGE} AS app
@@ -63,7 +66,7 @@ COPY server/prisma ./server/prisma
 COPY server/src ./server/src
 COPY --from=server-deps /app/server/src/generated ./server/src/generated
 COPY --from=admin /app/dist-admin ./dist-admin
-COPY --from=geo /out/dbip-city-lite.mmdb ./geo/dbip-city-lite.mmdb
+COPY --from=geo /out/ ./geo/
 # Volumes: /site (published releases, shared with the web server) and /media (uploads and renders).
 # The publisher works inside /site so a finished build moves into place with one rename.
 RUN mkdir -p /site /media && chown node:node /site /media
@@ -82,8 +85,9 @@ ENV NODE_ENV=production \
     MEDIA_DIR=/media \
     ADMIN_DIR=/app/dist-admin \
     GEO_DB=/app/geo/dbip-city-lite.mmdb \
+    ASN_DB=/app/geo/dbip-asn-lite.mmdb \
     CODE_VERSION=${CODE_VERSION}
-USER node
+USER 1000:1000
 WORKDIR /app/server
 EXPOSE 8787
 # Other commands from the same image:

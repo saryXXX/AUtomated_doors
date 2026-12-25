@@ -6,6 +6,8 @@ import { useSession } from "../session";
 import { useData } from "../useData";
 import { countryName, TN_NAMES } from "../charts/names";
 import { StatusBadge } from "./Requests";
+import { Network } from "./Visitors";
+import { locale } from "../i18n";
 import { t as tr, useT } from "../i18n";
 
 const STATUSES = Object.keys(STATUS_LABEL) as RequestStatus[];
@@ -134,6 +136,20 @@ export default function RequestView() {
             </dl>
             <p className="small soft" style={{ marginTop: "0.75rem" }}>{t("view.placeNote")}</p>
           </section>
+
+          {r.address && (
+            <section className="card" aria-labelledby="address">
+              <h2 id="address">{t("view.address.title")}</h2>
+              <p style={{ marginTop: "0.5rem" }}><span className="tnum" style={{ overflowWrap: "anywhere" }}>{r.address.ip}</span><br /><Network v={r.address} /></p>
+              <p className="small" style={{ marginTop: "0.5rem" }}>
+                {r.address.days && r.address.firstSeen
+                  ? t("view.address.earlier", { count: r.address.days, when: new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "Africa/Tunis" }).format(new Date(r.address.firstSeen)) })
+                  : t("view.address.noEarlier")}
+              </p>
+              <p className="small" style={{ marginTop: "0.5rem" }}><Link to={`/visitors/${encodeURIComponent(r.address.ip)}`}>{t("view.address.all")}</Link></p>
+              <p className="small soft" style={{ marginTop: "0.75rem" }}>{t("view.address.adminOnly")}</p>
+            </section>
+          )}
 
           <section className="card" aria-labelledby="journey">
             <h2 id="journey">{t("view.journey")}</h2>

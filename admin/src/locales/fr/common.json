@@ -48,7 +48,8 @@
     "agents": "Agents de rendu",
     "audit": "Journal d’activité",
     "newCount_one": "{{count}} nouvelle",
-    "newCount_other": "{{count}} nouvelles"
+    "newCount_other": "{{count}} nouvelles",
+    "returning": "Visiteurs récurrents"
   },
   "shell": {
     "menu": "Menu",

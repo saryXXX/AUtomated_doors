@@ -1,7 +1,9 @@
-// IP address -> country, region, city, using the free DB-IP City Lite database
-// (https://db-ip.com, CC BY 4.0). The address is looked up and then dropped; only the place is kept.
+// IP address -> country, region, city and network, using the free DB-IP City Lite and ASN Lite
+// databases (https://db-ip.com, CC BY 4.0). The place and network are kept with each visit; the
+// address itself is kept for admins only and cleared after config.keepIpDays.
 import fs from "node:fs";
-import maxmind, { type CityResponse, type Reader } from "maxmind";
+import { BlockList, isIPv4 } from "node:net";
+import maxmind, { type AsnResponse, type CityResponse, type Reader } from "maxmind";
 import { config } from "../config.ts";
 
 /** Tunisia's 24 governorates with their ISO 3166-2 codes, as the dashboard map uses them. */
@@ -30,16 +32,42 @@ export function tnGovernorate(name: string | undefined): string | null {
 }
 
 let reader: Reader<CityResponse> | null = null;
+let asnReader: Reader<AsnResponse> | null = null;
 let tried = false;
 
 export async function initGeo() {
   if (tried) return;
   tried = true;
-  if (!fs.existsSync(config.geoDb)) {
-    console.warn(`geo: ${config.geoDb} not found, visits will have no location`);
-    return;
-  }
-  reader = await maxmind.open<CityResponse>(config.geoDb);
+  if (fs.existsSync(config.geoDb)) reader = await maxmind.open<CityResponse>(config.geoDb);
+  else console.warn(`geo: ${config.geoDb} not found, visits will have no location`);
+  if (fs.existsSync(config.asnDb)) asnReader = await maxmind.open<AsnResponse>(config.asnDb);
+  else console.warn(`geo: ${config.asnDb} not found, visits will have no network`);
+}
+
+/** Addresses that never come from the internet: this machine, an office or home network, Docker. */
+const LOCAL = new BlockList();
+for (const [net, bits] of [["127.0.0.0", 8], ["10.0.0.0", 8], ["172.16.0.0", 12], ["192.168.0.0", 16], ["169.254.0.0", 16], ["100.64.0.0", 10]] as const)
+  LOCAL.addSubnet(net, bits, "ipv4");
+for (const [net, bits] of [["::1", 128], ["fc00::", 7], ["fe80::", 10]] as const) LOCAL.addSubnet(net, bits, "ipv6");
+
+/** "::ffff:10.0.0.1" as the plain IPv4 address it is. */
+export const plainIp = (ip: string) => ip.replace(/^::ffff:(?=\d+\.\d+\.\d+\.\d+$)/i, "");
+
+/** True for a private or loopback address: a test from the office or a developer's machine. */
+export function isLocal(ip: string) {
+  const a = plainIp(ip);
+  if (!maxmind.validate(a)) return false;
+  return LOCAL.check(a, isIPv4(a) ? "ipv4" : "ipv6");
+}
+
+export type Network = { asn: number | null; network: string | null };
+
+/** The network an address belongs to, e.g. { asn: 37705, network: "TOPNET" }. */
+export function networkOf(ip: string): Network {
+  const a = plainIp(ip);
+  if (!asnReader || !maxmind.validate(a)) return { asn: null, network: null };
+  const g = asnReader.get(a);
+  return { asn: g?.autonomous_system_number ?? null, network: g?.autonomous_system_organization?.slice(0, 100) ?? null };
 }
 
 export type Place = { country: string | null; region: string | null; city: string | null };

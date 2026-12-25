@@ -1,0 +1,37 @@
+{
+  "title": "Visiteurs récurrents",
+  "intro": "Les adresses IP qui ont visité le site, avec leur réseau et les jours où elles sont revenues. Une adresse peut désigner une personne : elles sont réservées aux administrateurs et effacées après {{days}} jours.",
+  "shared": "Une même adresse peut être partagée (bureau, réseau mobile), et une personne peut en changer. Lisez ces chiffres comme des indices, pas comme des certitudes.",
+  "period": "Période",
+  "show": "Afficher",
+  "all": "Toutes",
+  "onlyReturning": "Revenues au moins une fois",
+  "kpi": {
+    "addresses": "Adresses",
+    "returning": "Revenues un autre jour"
+  },
+  "col": {
+    "address": "Adresse et réseau",
+    "place": "Lieu",
+    "days": "Jours",
+    "views": "Pages vues",
+    "requests": "Demandes",
+    "last": "Dernière visite"
+  },
+  "local": "Réseau local (test)",
+  "unknownNetwork": "Réseau inconnu",
+  "empty": "Aucune adresse sur cette période.",
+  "loading": "Chargement",
+  "more": "Seules les 300 adresses les plus récentes sont affichées.",
+  "source": "Réseaux : IP to ASN Lite de DB-IP (CC BY 4.0, db-ip.com).",
+  "detail": {
+    "back": "Visiteurs récurrents",
+    "firstSeen": "Vue pour la première fois le {{when}}",
+    "days_one": "{{count}} jour de visite",
+    "days_other": "{{count}} jours de visite",
+    "requests": "Demandes envoyées depuis cette adresse",
+    "visits": "Visites",
+    "from": "depuis {{site}}",
+    "kept": "Conservé jusqu’à {{days}} jours après chaque visite, puis l’adresse est effacée. Les visites restent comptées, sans adresse."
+  }
+}

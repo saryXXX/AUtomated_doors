@@ -1,6 +1,6 @@
 /**
- * Visit counting for the GAAP dashboard. No cookies and nothing stored in the browser: the server keeps
- * a daily salted hash of the address, so a visitor can't be followed from one day to the next.
+ * Visit counting for the GAAP dashboard. No cookies and nothing stored in the browser. The server keeps
+ * a daily visitor code, and the address itself for 90 days, for admins only (see the privacy text in legal.json).
  * Only builds made for the server send anything (VITE_STATS=1). The GitHub Pages copy is silent.
  */
 const ON = import.meta.env.VITE_STATS === "1";

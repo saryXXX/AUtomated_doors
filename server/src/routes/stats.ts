@@ -6,14 +6,22 @@ import { fullySignedIn, need } from "../auth.ts";
 import { Prisma, prisma } from "../db.ts";
 import type { EventKind, Device } from "../generated/prisma/enums.ts";
 import { sha256 } from "../lib/crypto.ts";
-import { locate } from "../lib/geo.ts";
+import { isLocal, locate, networkOf, plainIp } from "../lib/geo.ts";
+import maxmind from "maxmind";
+import { config } from "../config.ts";
 import type { Product } from "../catalogue.ts";
 
 export const TZ = "Africa/Tunis";
+
+type VisitorRow = {
+  ip: string; firstSeen: Date; lastSeen: Date; days: number; views: number; products: number; quotes: number; requests: number;
+  network: string | null; asn: number | null; country: string | null; region: string | null; city: string | null; device: string | null;
+};
 const KINDS = new Set(["view", "quote", "cart", "spin"]);
 
 // ---------------------------------------------------------------------------------------------
-// Counting. No cookie, no stored IP: a per-day salted hash tells repeat visits apart within a day.
+// Counting. No cookie. A per-day salted hash tells repeat visits apart within a day; the address is
+// also kept, for admins only, for config.keepIpDays (90), so they can see who comes back.
 
 let catalogue = new Map<string, string>(); // slug -> category
 let loadedAt = 0;
@@ -52,15 +60,18 @@ function refHost(ref: unknown, host: string | undefined) {
   }
 }
 
-/** Product and category from the page address; nothing is taken on trust from the browser. */
+/** Product and category from the page address; nothing is taken on trust from the browser. English pages
+ *  (under /en/) count for the same product and category, and keep their /en/ path in the page list. */
 async function pageFacts(rawPath: string) {
   const url = new URL(rawPath, "http://x");
-  const m = url.pathname.match(/^\/products\/([a-z0-9-]+)\/?$/);
+  const en = /^\/en(?=\/|$)/.test(url.pathname) ? "/en" : "";
+  const page = url.pathname.slice(en.length) || "/";
+  const m = page.match(/^\/products\/([a-z0-9-]+)\/?$/);
   if (m) {
     const category = await categoryOf(m[1]);
-    return category ? { path: `/products/${m[1]}/`, product: m[1], category } : { path: url.pathname, product: null, category: null };
+    return category ? { path: `${en}/products/${m[1]}/`, product: m[1], category } : { path: url.pathname, product: null, category: null };
   }
-  const cat = url.pathname.replace(/\/?$/, "/") === "/products/" ? url.searchParams.get("category") : null;
+  const cat = page.replace(/\/?$/, "/") === "/products/" ? url.searchParams.get("category") : null;
   return { path: url.pathname.replace(/\/?$/, "/").slice(0, 200), product: null, category: cat && /^[a-z-]{2,30}$/.test(cat) ? cat : null };
 }
 
@@ -88,9 +99,26 @@ export async function record(req: FastifyRequest, body: Record<string, unknown>)
       kind: kind as EventKind, path: facts.path, product: facts.product, category: facts.category,
       referrer: kind === "view" ? refHost(body.r, req.headers.host) : null,
       country: place.country, region: place.region, city: place.city?.slice(0, 80) ?? null, device: device(body.w), visitor,
+      ...addressOf(req),
     },
   });
   return "ok";
+}
+
+/** The address as stored (plain IPv4 when it came as IPv6-mapped), with its network. */
+export function addressOf(req: FastifyRequest) {
+  const ip = plainIp(req.ip);
+  return maxmind.validate(ip) ? { ip, ...networkOf(ip) } : { ip: null, asn: null, network: null };
+}
+
+/** Addresses older than config.keepIpDays are cleared, from visits and requests. The network stays. */
+export async function forgetOldAddresses(tx: Prisma.TransactionClient = prisma) {
+  const before = new Date(Date.now() - config.keepIpDays * 86400_000);
+  const [events, requests] = [
+    await tx.event.updateMany({ where: { ts: { lt: before }, ip: { not: null } }, data: { ip: null } }),
+    await tx.request.updateMany({ where: { createdAt: { lt: before }, ip: { not: null } }, data: { ip: null } }),
+  ];
+  return events.count + requests.count;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -243,6 +271,61 @@ export default async function statsRoutes(app: FastifyInstance) {
       range: r, totals: now, previous: before, daily, statuses, categories, places,
       products: (products as { product: string; requests: number; visitors: number }[]).map((p) => ({ ...p, name: names.get(p.product) ?? p.product })),
     };
+  });
+
+  // Returning visitors: addresses seen in the range, with every day they came in the last 90 days.
+  // Admins only: an address can point to a person.
+  app.get<{ Querystring: { from?: string; to?: string; returning?: string } }>("/api/visitors", { preHandler: need("admin") }, async (req, reply) => {
+    let r: ReturnType<typeof range>;
+    try {
+      r = range(req.query);
+    } catch {
+      return reply.code(400).send({ error: "Choose a range of at most 800 days." });
+    }
+    const w = within(r.from, r.to);
+    const rows = await q<VisitorRow>(Prisma.sql`
+      with seen as (
+        select ip,
+               min(ts) as "firstSeen", max(ts) as "lastSeen",
+               count(distinct (ts at time zone ${TZ})::date)::int as days,
+               count(*) filter (where kind = 'view')::int as views,
+               count(distinct product) filter (where kind = 'view')::int as products,
+               count(*) filter (where kind = 'quote')::int as quotes,
+               (array_agg(network order by ts desc) filter (where network is not null))[1] as network,
+               (array_agg(asn order by ts desc) filter (where asn is not null))[1] as asn,
+               (array_agg(country order by ts desc))[1] as country,
+               (array_agg(region order by ts desc))[1] as region,
+               (array_agg(city order by ts desc))[1] as city,
+               (array_agg(device::text order by ts desc))[1] as device,
+               bool_or(${w}) as "inRange"
+        from events where ip is not null group by ip),
+      asked as (select ip, count(*)::int as requests from requests where ip is not null and status <> 'spam' group by ip)
+      select host(seen.ip) as ip, "firstSeen", "lastSeen", days, views, products, quotes, network, asn, country, region, city, device,
+             coalesce(asked.requests, 0)::int as requests
+      from seen left join asked using (ip)
+      where "inRange" ${req.query.returning === "1" ? Prisma.sql`and days > 1` : Prisma.empty}
+      order by "lastSeen" desc limit 300`);
+    const list = rows.map((v) => ({ ...v, local: isLocal(v.ip) }));
+    const [t] = await q<{ addresses: number; returning: number }>(Prisma.sql`
+      with seen as (select ip, count(distinct (ts at time zone ${TZ})::date) as days, bool_or(${w}) as "inRange" from events where ip is not null group by ip)
+      select count(*) filter (where "inRange")::int as addresses, count(*) filter (where "inRange" and days > 1)::int as returning from seen`);
+    return { range: r, keepDays: config.keepIpDays, totals: t, rows: list };
+  });
+
+  // One address: every visit and request from it that is still kept.
+  app.get<{ Params: { ip: string } }>("/api/visitors/:ip", { preHandler: need("admin") }, async (req, reply) => {
+    const ip = plainIp(req.params.ip);
+    if (!maxmind.validate(ip)) return reply.code(400).send({ error: "This is not an address." });
+    const [visits, requests] = await Promise.all([
+      prisma.$queryRaw<{ ts: Date; kind: string; path: string; product: string | null; referrer: string | null; device: string | null; country: string | null; region: string | null; city: string | null; network: string | null; asn: number | null }[]>`
+        select ts, kind::text, path, product, referrer, device::text, country, region, city, network, asn
+        from events where ip = ${ip}::inet order by ts desc limit 1000`,
+      prisma.$queryRaw<{ id: string; ref: string; kind: string; status: string; name: string; createdAt: Date }[]>`
+        select id, ref, kind::text, status::text, name, created_at as "createdAt" from requests where ip = ${ip}::inet order by created_at desc limit 50`,
+    ]);
+    if (!visits.length && !requests.length) return reply.code(404).send({ error: "Nothing is kept for this address: it never visited, or it was cleared after 90 days." });
+    const names = new Map((await prisma.product.findMany({ select: { slug: true, data: true } })).map((p) => [p.slug, (p.data as unknown as Product).name]));
+    return { ip, local: isLocal(ip), keepDays: config.keepIpDays, visits, requests, names: Object.fromEntries(names) };
   });
 
   // Raw rows for a spreadsheet. The visitor hash stays out.

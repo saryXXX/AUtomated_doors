@@ -65,6 +65,17 @@ jobs:
       - run: npx prisma generate
       - run: npx prisma migrate deploy
       - run: npm run typecheck
+      - name: Location and network databases for the visit tests (DB-IP Lite, free; last month's if this one's is not out yet)
+        run: |
+          mkdir -p geo
+          for db in city asn; do
+            for m in "$(date -u +%Y-%m)" "$(date -u -d '-1 month' +%Y-%m)"; do
+              curl -fsSL --retry 3 "https://download.db-ip.com/free/dbip-$db-lite-$m.mmdb.gz" -o "$db.gz" && break
+            done
+            gunzip -c "$db.gz" > "geo/dbip-$db-lite.mmdb" && rm "$db.gz"
+          done
+          test "$(wc -c < geo/dbip-city-lite.mmdb)" -gt 10000000
+          test "$(wc -c < geo/dbip-asn-lite.mmdb)" -gt 1000000
       - run: npm test
       - name: Known vulnerabilities
         run: npm audit --audit-level=high
@@ -108,6 +119,9 @@ jobs:
         run: bash scripts/stack-test.sh
       - if: failure()
         run: docker compose logs --tail 80
+        env: # compose refuses to read its file without these; logs need no real values
+          POSTGRES_PASSWORD: unused
+          APP_KEY: unused
       - name: Vulnerability scan, app image
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
@@ -133,7 +147,7 @@ jobs:
         run: |
           kubectl kustomize deploy/k8s/overlays/production > rendered.yaml
           docker run --rm -i ghcr.io/yannh/kubeconform:v0.8.0 -strict -summary -kubernetes-version 1.37.0 - < rendered.yaml
-          cat deploy/k8s/cluster/*.yaml | docker run --rm -i ghcr.io/yannh/kubeconform:v0.8.0 -strict -summary \
+          awk 'FNR==1 && NR>1 {print "---"} {print}' deploy/k8s/cluster/*.yaml | docker run --rm -i ghcr.io/yannh/kubeconform:v0.8.0 -strict -summary \
             -schema-location default \
             -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' -
       - name: NetworkPolicies point at the right pods

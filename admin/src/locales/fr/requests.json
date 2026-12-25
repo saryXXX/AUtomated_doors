@@ -50,6 +50,14 @@
     "placeNote": "Le lieu est déduit de l’adresse réseau et reste approximatif.",
     "journey": "Avant la demande",
     "step": { "view": "A consulté", "cart": "A ajouté au panier", "spin": "A fait tourner la porte", "quote": "A envoyé la demande de devis" },
+    "address": {
+      "title": "Adresse IP",
+      "noEarlier": "Aucune visite enregistrée depuis cette adresse avant la demande.",
+      "earlier_one": "A visité le site {{count}}\u00a0jour avant l’envoi, la première fois le {{when}}.",
+      "earlier_other": "A visité le site {{count}}\u00a0jours avant l’envoi, la première fois le {{when}}.",
+      "all": "Toutes les visites de cette adresse",
+      "adminOnly": "Visible des administrateurs seulement."
+    },
     "noJourney": "Aucune page enregistrée pour ce visiteur ce jour-là. Les visites depuis un navigateur connecté à ce tableau de bord, ou depuis une copie du site sans comptage des visites, ne laissent aucune trace.",
     "others": "Autres demandes de {{email}}",
     "erase": {

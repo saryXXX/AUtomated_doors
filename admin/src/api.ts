@@ -129,6 +129,8 @@ export type RequestDetail = RequestRow & {
   journey: { ts: string; kind: "view" | "quote" | "cart" | "spin"; path: string; product: string | null }[];
   others: { id: string; ref: string; kind: "quote" | "contact"; status: RequestStatus; createdAt: string }[];
   staff: { id: string; name: string }[]; names: Record<string, string>; mail: boolean;
+  /** Admins only (null for others): the sender's address, its network, and its visits before the request. */
+  address: { ip: string; asn: number | null; network: string | null; local: boolean; days: number; views: number; firstSeen: string | null } | null;
 };
 /** Request status names, read in the dashboard's language when used (common.json requestStatus). */
 export const STATUS_LABEL = Object.defineProperties(

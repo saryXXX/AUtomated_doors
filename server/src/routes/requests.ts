@@ -5,12 +5,12 @@ import type {} from "@fastify/rate-limit";
 import { need } from "../auth.ts";
 import { audit, json, Prisma, prisma } from "../db.ts";
 import { enqueueMail } from "../jobs.ts";
-import { locate } from "../lib/geo.ts";
+import { isLocal, locate } from "../lib/geo.ts";
 import { mailReady } from "../lib/mail.ts";
 import { newRef, type Item } from "../requests.ts";
 import type { Product } from "../catalogue.ts";
 import type { RequestStatus } from "../generated/prisma/enums.ts";
-import { device, record, visitorCode } from "./stats.ts";
+import { addressOf, device, record, TZ, visitorCode } from "./stats.ts";
 
 const STATUSES = ["new", "in_progress", "replied", "won", "lost", "spam"] as const;
 const CLOSED = new Set<RequestStatus>(["won", "lost", "spam"]);
@@ -92,7 +92,7 @@ export default async function requestRoutes(app: FastifyInstance) {
           data: {
             ref: newRef(), kind: b.kind, status, locale: b.locale ?? "en", ...f, name: f.name!, items: json(items), products,
             sourcePath: b.path?.startsWith("/") ? b.path : null, country: place.country, region: place.region, city: place.city?.slice(0, 80) ?? null,
-            device: device(b.w), visitor: new Uint8Array(await visitorCode(req)),
+            device: device(b.w), visitor: new Uint8Array(await visitorCode(req)), ...addressOf(req),
             events: { create: { type: "received", data: json(status === "spam" ? { spam: "sent faster than a person types" } : {}) } },
           },
         });
@@ -137,7 +137,7 @@ export default async function requestRoutes(app: FastifyInstance) {
       include: { assignee: { select: { id: true, name: true } }, events: { orderBy: { id: "asc" }, include: { author: { select: { name: true } } } } },
     });
     if (!r) return reply.code(404).send({ error: "This request does not exist, or was deleted." });
-    const { visitor, ...rest } = r;
+    const { visitor, ip, asn, network, ...rest } = r;
     // What this visitor looked at that day before asking (the visit code changes at midnight, so no further back).
     const journey = visitor
       ? await prisma.event.findMany({
@@ -151,7 +151,13 @@ export default async function requestRoutes(app: FastifyInstance) {
       prisma.product.findMany({ select: { slug: true, data: true } }),
     ]);
     const names = Object.fromEntries(products.map((p) => [p.slug, (p.data as unknown as Product).name]));
-    return { ...rest, journey, others, staff, names, mail: mailReady() };
+    // The address and its earlier visits are for admins only.
+    const address = ip && req.user?.role === "admin"
+      ? { ip, asn, network, local: isLocal(ip), ...(await prisma.$queryRaw<{ days: number; views: number; firstSeen: Date | null }[]>`
+          select count(distinct (ts at time zone ${TZ})::date)::int as days, count(*) filter (where kind = 'view')::int as views, min(ts) as "firstSeen"
+          from events where ip = ${ip}::inet and ts < ${r.createdAt}`)[0] }
+      : null;
+    return { ...rest, address, journey, others, staff, names, mail: mailReady() };
   });
 
   app.patch<{ Params: { id: string }; Body: { status?: RequestStatus; assigneeId?: string | null } }>("/api/requests/:id", {

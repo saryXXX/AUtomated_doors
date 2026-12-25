@@ -55,6 +55,8 @@ export const FR: Record<string, string> = {
   "Email sending is not set up (SMTP_URL and MAIL_FROM).": "L’envoi d’e-mails n’est pas configuré (SMTP_URL et MAIL_FROM).",
   "There is no failed email to send again.": "Aucun e-mail en échec à renvoyer.",
   "Choose a range of at most 800 days.": "Choisissez une période de 800 jours au plus.",
+  "This is not an address.": "Ce n’est pas une adresse IP.",
+  "Nothing is kept for this address: it never visited, or it was cleared after 90 days.": "Rien n’est conservé pour cette adresse : elle n’a jamais visité le site, ou elle a été effacée après 90 jours.",
 
   // Products
   "Required.": "Obligatoire.",

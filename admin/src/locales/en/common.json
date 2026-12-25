@@ -48,7 +48,8 @@
     "agents": "Render agents",
     "audit": "Activity log",
     "newCount_one": "{{count}} new",
-    "newCount_other": "{{count}} new"
+    "newCount_other": "{{count}} new",
+    "returning": "Returning visitors"
   },
   "shell": {
     "menu": "Menu",

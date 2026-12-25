@@ -1,7 +1,7 @@
 import { StrictMode, Suspense, lazy, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { createBrowserRouter, NavLink, Outlet, RouterProvider, useLocation } from "react-router-dom";
-import { Activity, Boxes, Cpu, Inbox, LogOut, Menu, Rocket, ScrollText, UserRound, Users, X } from "lucide-react";
+import { Activity, Boxes, Cpu, Inbox, LogOut, Menu, Repeat, Rocket, ScrollText, UserRound, Users, X } from "lucide-react";
 import { can, type Role } from "./api";
 import { useData } from "./useData";
 import { Logo, SessionGate, useSession } from "./session";
@@ -17,12 +17,15 @@ const Publish = lazy(() => import("./pages/Publish"));
 const UsersPage = lazy(() => import("./pages/Users"));
 const Agents = lazy(() => import("./pages/Agents"));
 const Audit = lazy(() => import("./pages/Audit"));
+const Visitors = lazy(() => import("./pages/Visitors"));
+const VisitorView = lazy(() => import("./pages/VisitorView"));
 const Account = lazy(() => import("./pages/Account"));
 
 /** label: key under nav. in common.json */
 const NAV: { to: string; label: string; icon: typeof Activity; role: Role }[] = [
   { to: "/", label: "visits", icon: Activity, role: "viewer" },
   { to: "/requests", label: "requests", icon: Inbox, role: "editor" },
+  { to: "/visitors", label: "returning", icon: Repeat, role: "admin" },
   { to: "/products", label: "products", icon: Boxes, role: "viewer" },
   { to: "/publish", label: "publish", icon: Rocket, role: "viewer" },
   { to: "/users", label: "people", icon: Users, role: "admin" },
@@ -98,6 +101,8 @@ const router = createBrowserRouter(
         { path: "users", element: <UsersPage /> },
         { path: "agents", element: <Agents /> },
         { path: "audit", element: <Audit /> },
+        { path: "visitors", element: <Visitors /> },
+        { path: "visitors/:ip", element: <VisitorView /> },
         { path: "account", element: <Account /> },
         { path: "*", element: <Missing /> },
       ],

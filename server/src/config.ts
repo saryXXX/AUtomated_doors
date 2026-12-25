@@ -25,6 +25,7 @@ export const config = {
   /** The built admin app. */
   adminDir: path.resolve(env.ADMIN_DIR ?? path.join(root, "..", "dist-admin")),
   geoDb: env.GEO_DB ?? path.join(root, "geo", "dbip-city-lite.mmdb"),
+  asnDb: env.ASN_DB ?? path.join(root, "geo", "dbip-asn-lite.mmdb"),
   /** The code version this process runs, set by the image build. */
   codeVersion: env.CODE_VERSION ?? "dev",
   /** Addresses allowed to set X-Forwarded-For: the ingress controller's network. */
@@ -33,6 +34,8 @@ export const config = {
   secureCookies: env.NODE_ENV === "production" || env.SECURE_COOKIES === "1",
   /** Raw visit rows older than this are deleted. */
   keepEventsDays: Number(env.KEEP_EVENTS_DAYS ?? 760),
+  /** Visitor addresses are cleared after this many days (the privacy notice on the site says 90). */
+  keepIpDays: Number(env.KEEP_IP_DAYS ?? 90),
   /** Outgoing email (replies to requests, new-request alerts), e.g. smtps://user:password@mail.example.tn:465.
    *  Empty: requests still arrive in the dashboard, replies are marked by hand. */
   smtpUrl: env.SMTP_URL ?? "",

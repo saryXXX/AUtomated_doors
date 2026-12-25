@@ -1,0 +1,37 @@
+{
+  "title": "Returning visitors",
+  "intro": "The IP addresses that visited the site, with their network and the days they came back. An address can point to a person: only admins see them, and they are cleared after {{days}} days.",
+  "shared": "One address can be shared (an office, a mobile network), and a person can change address. Read these numbers as hints, not certainties.",
+  "period": "Period",
+  "show": "Show",
+  "all": "All",
+  "onlyReturning": "Came back at least once",
+  "kpi": {
+    "addresses": "Addresses",
+    "returning": "Came back another day"
+  },
+  "col": {
+    "address": "Address and network",
+    "place": "Place",
+    "days": "Days",
+    "views": "Page views",
+    "requests": "Requests",
+    "last": "Last visit"
+  },
+  "local": "Local network (test)",
+  "unknownNetwork": "Unknown network",
+  "empty": "No addresses in this period.",
+  "loading": "Loading",
+  "more": "Only the 300 most recent addresses are shown.",
+  "source": "Networks: IP to ASN Lite by DB-IP (CC BY 4.0, db-ip.com).",
+  "detail": {
+    "back": "Returning visitors",
+    "firstSeen": "First seen {{when}}",
+    "days_one": "{{count}} day with visits",
+    "days_other": "{{count}} days with visits",
+    "requests": "Requests sent from this address",
+    "visits": "Visits",
+    "from": "from {{site}}",
+    "kept": "Kept for up to {{days}} days after each visit, then the address is cleared. The visits stay counted, without the address."
+  }
+}

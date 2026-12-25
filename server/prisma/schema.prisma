@@ -223,9 +223,15 @@ model Event {
   city     String?
   device   Device?
   visitor  Bytes
+  /// The visitor's address, for admins only, cleared after config.keepIpDays (90). Null for staff and bots (not stored).
+  ip       String?   @db.Inet
+  /// The address's network (DB-IP ASN Lite): number and owner, e.g. 37705 TOPNET. Kept after the address goes.
+  asn      Int?
+  network  String?
 
   @@index([ts])
   @@index([product, ts])
+  @@index([ip, ts])
   @@map("events")
 }
 
@@ -321,6 +327,10 @@ model Request {
   device       Device?
   /// The visit counter's daily visitor code, to show what this visitor looked at before asking.
   visitor      Bytes?
+  /// The sender's address, for admins only, cleared after config.keepIpDays (90), and its network.
+  ip           String?       @db.Inet
+  asn          Int?
+  network      String?
   assigneeId   String?       @map("assignee_id") @db.Uuid
   assignee     User?         @relation("RequestAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
   createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz
