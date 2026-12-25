@@ -49,8 +49,11 @@ RUN set -eu; mkdir /out; \
 
 # ---- app: API, publisher, migrations ------------------------------------------------
 FROM ${NODE_IMAGE} AS app
+# Security fixes released since the base image was built. npm, npx and corepack are removed: nothing in
+# this image uses them (the publisher runs vite through node), and their bundled packages carry advisories.
 # hadolint ignore=DL3018
-RUN apk add --no-cache openssl
+RUN apk upgrade --no-cache && apk add --no-cache openssl \
+ && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 WORKDIR /app
 # The site source and its build tools: the publisher builds the site from them.
 COPY --from=deps /app/node_modules ./node_modules
