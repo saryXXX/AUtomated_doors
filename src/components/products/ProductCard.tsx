@@ -5,6 +5,7 @@ import type { Product } from "../../types";
 import { categoryById } from "../../data/categories";
 import { ProductVisual } from "./ProductVisual";
 import { formatPrice } from "../../lib/format";
+import { showPrices } from "../../data/pricing";
 import { useShop, COMPARE_MAX } from "../../context/store";
 import { ProductViewer } from "./ProductViewer";
 import { t, useT } from "../../i18n";
@@ -13,7 +14,7 @@ import "./product-card.css";
 const tilts = () => matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches;
 
 export function PriceTag({ product }: { product: Product }) {
-  if (product.purchase === "quote" || product.priceMinor == null) {
+  if (!showPrices || product.purchase === "quote" || product.priceMinor == null) {
     return <span className="text-sm font-semibold text-ink-soft">{t("common:shop.priceOnQuote")}</span>;
   }
   return <span className="tnum font-semibold">{formatPrice(product.priceMinor)}</span>;

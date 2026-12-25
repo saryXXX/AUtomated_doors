@@ -5,6 +5,7 @@ import { Turntable, makeSync } from "../components/products/Turntable";
 import { MQ } from "../lib/motion";
 import "./compare.css";
 import { PriceTag } from "../components/products/ProductCard";
+import { showPrices } from "../data/pricing";
 import { productBySlug } from "../data/products";
 import { categoryById } from "../data/categories";
 import { useShop, COMPARE_MAX } from "../context/store";
@@ -26,7 +27,7 @@ export default function Compare() {
   const NOT = t("notListed");
   const rows = [
     { label: t("family"), values: items.map((p) => categoryById[p.category].name), cells: items.map((p) => categoryById[p.category].name) as React.ReactNode[] },
-    { label: t("price"), values: items.map((p) => (p.purchase === "quote" || p.priceMinor == null ? "quote" : String(p.priceMinor))), cells: items.map((p) => <PriceTag key={p.slug} product={p} />) },
+    ...(!showPrices ? [] : [{ label: t("price"), values: items.map((p) => (p.purchase === "quote" || p.priceMinor == null ? "quote" : String(p.priceMinor))), cells: items.map((p) => <PriceTag key={p.slug} product={p} />) }]),
     ...labels.map((label) => {
       const values = items.map((p) => p.specs.find((s) => s.label === label)?.value ?? NOT);
       return { label, values, cells: values.map((v) => (v === NOT ? <span className="text-ink-soft">{NOT}</span> : v)) as React.ReactNode[] };

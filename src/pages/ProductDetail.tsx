@@ -4,11 +4,11 @@ import { Check, GitCompareArrows, Heart } from "lucide-react";
 import { productBySlug, products } from "../data/products";
 import { categoryById } from "../data/categories";
 import { industryById } from "../data/industries";
-import { DoorDrawing } from "../components/products/DoorDrawing";
 import { ProductVisual } from "../components/products/ProductVisual";
 import { LoopVideo, MotionPhoto } from "../components/products/ProductMedia";
 import { asset } from "../lib/asset";
 import { PriceTag, ProductCard } from "../components/products/ProductCard";
+import { showPrices } from "../data/pricing";
 import { QtyStepper } from "../components/ui/QtyStepper";
 import { DemoNotice } from "../components/layout/Layout";
 import { useShop, COMPARE_MAX } from "../context/store";
@@ -40,8 +40,6 @@ function Gallery({ product }: { product: Product }) {
           : <MotionPhoto photo={ph} active={active} sizes="(min-width: 1024px) 52vw, 92vw" eager={i === 0} />,
     })),
     ...(product.photos?.length ? [] : [{ key: "render", label: t("gallery.render"), render: (thumb = false) => <ProductVisual product={product} sizes={thumb ? "96px" : "(min-width: 1024px) 52vw, 92vw"} eager /> }]),
-    { key: "elevation", label: t("gallery.elevation"), render: () => <DoorDrawing kind={product.drawing} title={t("gallery.elevationTitle", { name: product.name })} className="h-full w-full p-[6%]" /> },
-    { key: "detail", label: t("gallery.detail"), render: () => <DoorDrawing kind={product.drawing} view="detail" title={t("gallery.detailTitle", { name: product.name })} className="h-full w-full p-[6%]" /> },
   ];
   const [active, setActive] = useState(0);
   const onKey = (e: React.KeyboardEvent) => {
@@ -50,14 +48,14 @@ function Gallery({ product }: { product: Product }) {
   };
   return (
     <div className="grid content-start gap-3 self-start lg:sticky lg:top-[calc(var(--nav-h)+1.5rem)]">
-      <div className="relative aspect-[4/3] overflow-hidden rounded-sm border border-line bg-surface">
+      <div className="relative aspect-[16/10] overflow-hidden rounded-sm border border-line bg-surface lg:aspect-[4/3]">
         {views.map((v, i) => (
           <div key={v.key} className={`absolute inset-0 transition-[opacity,transform] duration-300 ease-[var(--ease-out-soft)] ${i === active ? "opacity-100" : "pointer-events-none scale-[0.985] opacity-0"}`} aria-hidden={i !== active}>
             {v.render(false, i === active)}
           </div>
         ))}
       </div>
-      <div role="tablist" aria-label={t("gallery.views")} className="flex gap-2" onKeyDown={onKey}>
+      {views.length > 1 && <div role="tablist" aria-label={t("gallery.views")} className="flex gap-2" onKeyDown={onKey}>
         {views.map((v, i) => (
           <button
             key={v.key}
@@ -72,7 +70,7 @@ function Gallery({ product }: { product: Product }) {
             <span aria-hidden="true" className="pointer-events-none block h-full w-full">{v.render(true)}</span>
           </button>
         ))}
-      </div>
+      </div>}
     </div>
   );
 }
@@ -123,15 +121,15 @@ export default function ProductDetail() {
         <Gallery product={product} />
 
         <div className="grid content-start gap-6">
-          <div className="grid gap-3">
-            <h1 className="text-display-lg">{product.name}</h1>
-            <p className="measure text-lg text-ink-soft">{product.description}</p>
-          </div>
+          {/* Name, then the way to buy: the action stays in the first screen on a phone. The description follows it. */}
+          <h1 className="text-display-lg">{product.name}</h1>
 
           <div className="grid gap-4 border-y border-line py-6">
-            <div className="text-2xl">
-              <PriceTag product={product} />
-            </div>
+            {showPrices && (
+              <div className="text-2xl">
+                <PriceTag product={product} />
+              </div>
+            )}
             {product.purchase === "standard" ? (
               <div className="flex flex-wrap items-center gap-3">
                 <QtyStepper value={qty} onChange={setQty} label={product.name} />
@@ -158,10 +156,10 @@ export default function ProductDetail() {
               </div>
             ) : (
               <div className="grid gap-3">
-                <p className="text-ink-soft">{t("quoteOnly")}</p>
                 <Link to={`/quote?product=${product.slug}`} className="btn btn-primary justify-self-start">
                   {t("common:cta.quote")}
                 </Link>
+                <p className="text-ink-soft">{t("quoteOnly")}</p>
               </div>
             )}
             <div className="flex flex-wrap gap-2">
@@ -178,6 +176,8 @@ export default function ProductDetail() {
               )}
             </div>
           </div>
+
+          <p className="measure text-lg text-ink-soft">{product.description}</p>
 
           <section aria-labelledby="specs-title">
             <h2 id="specs-title" className="font-display text-xl">

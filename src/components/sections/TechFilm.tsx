@@ -48,7 +48,7 @@ export function TechFilm() {
         const st = ScrollTrigger.create({
           trigger: root.current,
           start: "top top",
-          end: () => `+=${window.innerHeight * (desktop ? 3 : 2.6)}`,
+          end: () => `+=${window.innerHeight * (desktop ? 2.2 : 2)}`,
           pin: ".tech-pin",
           scrub: desktop ? 0.8 : 0.5,
           animation: tl,

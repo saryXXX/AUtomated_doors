@@ -41,7 +41,7 @@ export default function Industries() {
               <p className="text-xl leading-snug text-balance">{ind.need}</p>
               <p className="measure text-ink-soft">{ind.detail}</p>
               <div className="mt-3">
-                <h3 className="label mb-1 text-ink-soft">{t("recommended")}</h3>
+                <h3 className="mb-1 text-sm font-semibold text-ink-soft">{t("recommended")}</h3>
                 <ul className="divide-y divide-line border-y border-line">
                   {ind.recommended.map((c) => (
                     <li key={c}>

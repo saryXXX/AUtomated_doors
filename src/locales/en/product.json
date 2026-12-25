@@ -5,11 +5,7 @@
     "views": "Product views",
     "film": "3D turntable film",
     "filmLabel": "{{name}}, turning while the door opens and closes",
-    "render": "Illustrative render",
-    "elevation": "Elevation drawing",
-    "elevationTitle": "{{name}}, elevation drawing",
-    "detail": "Detail drawing",
-    "detailTitle": "{{name}}, detail"
+    "render": "Illustrative render"
   },
   "renderAlt": "{{name}}, illustrative render",
   "added": "Added",

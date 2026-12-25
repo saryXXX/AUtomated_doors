@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 import { useShop } from "../../context/store";
 import { productBySlug } from "../../data/products";
 import { formatPrice } from "../../lib/format";
+import { showPrices } from "../../data/pricing";
 import { useDialog } from "../../hooks/useDialog";
 import { ProductVisual } from "../products/ProductVisual";
 import { QtyStepper } from "../ui/QtyStepper";
@@ -57,7 +58,7 @@ export function CartDrawer() {
                       <Link to={`/products/${slug}`} className="font-semibold hover:underline" onClick={close}>
                         {product.name}
                       </Link>
-                      <span className="tnum font-semibold">{formatPrice((product.priceMinor ?? 0) * qty)}</span>
+                      {showPrices && <span className="tnum font-semibold">{formatPrice((product.priceMinor ?? 0) * qty)}</span>}
                     </div>
                     <div className="flex items-center justify-between">
                       <QtyStepper value={qty} onChange={(n) => setQty(slug, n)} label={product.name} />
@@ -70,10 +71,12 @@ export function CartDrawer() {
               ))}
             </ul>
             <div className="grid gap-3 border-t border-line px-6 py-5">
-              <div className="flex justify-between font-semibold">
-                <span>{t("cart.subtotal")}</span>
-                <span className="tnum">{formatPrice(subtotal)}</span>
-              </div>
+              {showPrices && (
+                <div className="flex justify-between font-semibold">
+                  <span>{t("cart.subtotal")}</span>
+                  <span className="tnum">{formatPrice(subtotal)}</span>
+                </div>
+              )}
               <p className="text-sm text-ink-soft">{t("cart.paymentNote")}</p>
               <Link to="/quote?from=cart" className="btn btn-primary" onClick={close}>
                 {t("cta.quote")}

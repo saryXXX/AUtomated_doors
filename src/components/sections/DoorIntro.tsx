@@ -78,25 +78,33 @@ export function DoorIntro() {
           else window.addEventListener("load", start, { once: true });
         }
 
-        // Arrival: the building comes up out of the dark, then the words.
+        // Arrival: the building comes up out of the dark, then the words. The headline and the
+        // actions are readable on the first frame; the film is what scrolling adds.
         if (!returning && window.scrollY < 8) {
           gsap
             .timeline()
-            .fromTo(q(".intro-veil"), { opacity: 1 }, { opacity: 0, duration: 1.5, ease: "power2.inOut" }, 0)
+            .fromTo(q(".intro-veil"), { opacity: 1 }, { opacity: 0, duration: 1.2, ease: "power2.inOut" }, 0)
             .fromTo(q(".intro-film"), { scale: 1.045 }, { scale: 1, duration: 2.2, ease: "power3.out" }, 0)
-            .from(q(".intro-phrase > span"), { yPercent: 110, duration: 1, ease: "expo.out" }, 0.75)
-            .from(q(".intro-hint, .intro-skip"), { autoAlpha: 0, duration: 0.8, stagger: 0.12 }, 1.15);
+            .from(q(".hero-line > span"), { yPercent: 108, duration: 0.9, stagger: 0.06, ease: "expo.out" }, 0.35)
+            .from(q(".hero-copy > p, .hero-ctas > *"), { autoAlpha: 0, y: 14, duration: 0.6, stagger: 0.05, ease: "power2.out" }, 0.6);
         } else gsap.set(q(".intro-veil"), { opacity: 0 });
 
+        // The copy steps aside while the camera walks in, then comes back in the lobby. Its return
+        // tweens must not render at progress 0, or they would hide the opening copy.
+        const back = { immediateRender: false };
         const tl = gsap
           .timeline({ defaults: { ease: "none" }, onUpdate: render })
-          .to(q(".intro-foot"), { autoAlpha: 0, y: -12, duration: 0.07, ease: "power1.in" }, 0.015)
+          .to(q(".hero-copy"), { autoAlpha: 0, y: -14, duration: 0.07, ease: "power1.in" }, 0.015)
+          .to(q(".hero-scrim"), { opacity: 0, duration: 0.08, ease: "power1.in" }, 0.015)
+          // Once out of sight, the copy is reset to where its return starts.
+          .set(q(".hero-line > span"), { yPercent: 108 }, 0.09)
+          .set(q(".hero-copy > p, .hero-ctas > *"), { autoAlpha: 0 }, 0.09)
           .to(head, { scroll: 1, duration: FILM_END }, 0.015)
           .to(q(".hero-scrim"), { opacity: 1, duration: 0.2, ease: "power1.inOut" }, 0.6)
-          .set(q(".hero-copy"), { autoAlpha: 1 }, 0.66)
-          .fromTo(q(".hero-line > span"), { yPercent: 108 }, { yPercent: 0, duration: 0.15, stagger: 0.04, ease: "power3.out" }, 0.67)
-          .fromTo(q(".hero-copy > p"), { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.11, ease: "power2.out" }, 0.76)
-          .fromTo(q(".hero-ctas > *"), { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.09, stagger: 0.03, ease: "power2.out" }, 0.8)
+          .set(q(".hero-copy"), { autoAlpha: 1, y: 0 }, 0.66)
+          .fromTo(q(".hero-line > span"), { yPercent: 108 }, { yPercent: 0, duration: 0.15, stagger: 0.04, ease: "power3.out", ...back }, 0.67)
+          .fromTo(q(".hero-copy > p"), { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.11, ease: "power2.out", ...back }, 0.76)
+          .fromTo(q(".hero-ctas > a"), { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.09, stagger: 0.03, ease: "power2.out", ...back }, 0.8)
           .to({}, { duration: 0.06 }, 0.94);
 
         const st = ScrollTrigger.create({
@@ -219,16 +227,6 @@ export function DoorIntro() {
             <Link to="/products" className="btn btn-ghost is-light">
               {t("cta.discoverProducts")}
             </Link>
-          </div>
-        </div>
-
-        <div className="intro-foot">
-          <div className="foot-scrim" aria-hidden="true" />
-          <div className="wrap intro-foot-row">
-            <p className="intro-phrase">
-              <span>{t("hero.phrase")}</span>
-            </p>
-            <span className="intro-hint">{t("hero.hint")}</span>
             <button type="button" className="intro-skip" onClick={skip}>
               {t("hero.skip")}
             </button>

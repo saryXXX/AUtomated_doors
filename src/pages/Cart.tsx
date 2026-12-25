@@ -5,6 +5,7 @@ import { ProductVisual } from "../components/products/ProductVisual";
 import { QtyStepper } from "../components/ui/QtyStepper";
 import { useShop } from "../context/store";
 import { formatPrice } from "../lib/format";
+import { showPrices } from "../data/pricing";
 import { useTitle } from "../hooks/useTitle";
 import { useT } from "../i18n";
 
@@ -36,9 +37,9 @@ export default function Cart() {
               <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-start">
                 <div>
                   <Link to={`/products/${slug}`} className="font-display text-lg font-semibold hover:underline">{product.name}</Link>
-                  <p className="tnum text-sm text-ink-soft">{t("each", { price: formatPrice(product.priceMinor ?? 0) })}</p>
+                  {showPrices && <p className="tnum text-sm text-ink-soft">{t("each", { price: formatPrice(product.priceMinor ?? 0) })}</p>}
                 </div>
-                <p className="tnum font-semibold sm:text-right">{formatPrice((product.priceMinor ?? 0) * qty)}</p>
+                {showPrices && <p className="tnum font-semibold sm:text-right">{formatPrice((product.priceMinor ?? 0) * qty)}</p>}
                 <div className="flex items-center gap-4 sm:col-span-2">
                   <QtyStepper value={qty} onChange={(n) => setQty(slug, n)} label={product.name} />
                   <button type="button" className="btn-quiet text-sm" onClick={() => remove(slug)}>{t("remove")}</button>
@@ -48,14 +49,20 @@ export default function Cart() {
           ))}
         </ul>
         <aside className="grid content-start gap-4 rounded-sm border border-line bg-[#fbfaf7] p-6" aria-label={t("summary")}>
-          <div className="flex justify-between text-lg font-semibold">
-            <span>{t("subtotal")}</span>
-            <span className="tnum">{formatPrice(subtotal)}</span>
-          </div>
+          {showPrices && (
+            <div className="flex justify-between text-lg font-semibold">
+              <span>{t("subtotal")}</span>
+              <span className="tnum">{formatPrice(subtotal)}</span>
+            </div>
+          )}
           <p className="text-sm text-ink-soft">{t("note")}</p>
           <Link to="/quote?from=cart" className="btn btn-primary">{t("common:cta.quote")}</Link>
-          <button type="button" className="btn btn-ghost" disabled aria-describedby="checkout-note">{t("checkout")}</button>
-          <p id="checkout-note" className="text-sm text-ink-soft">{t("checkoutNote")}</p>
+          {showPrices && (
+            <>
+              <button type="button" className="btn btn-ghost" disabled aria-describedby="checkout-note">{t("checkout")}</button>
+              <p id="checkout-note" className="text-sm text-ink-soft">{t("checkoutNote")}</p>
+            </>
+          )}
         </aside>
       </div>
     </>

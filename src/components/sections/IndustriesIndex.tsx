@@ -9,7 +9,7 @@ import "./sections.css";
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Scroll given to each sector, in viewport heights: enough for one door to close and open in view. */
-const STEP = { desktop: 0.9, mobile: 0.75 };
+const STEP = { desktop: 0.42, mobile: 0.4 };
 
 /**
  * A big-type index beside one automatic door. The section holds still while the page scrolls

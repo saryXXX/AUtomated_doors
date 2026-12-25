@@ -5,11 +5,7 @@
     "views": "Vues du produit",
     "film": "Film 3D en rotation",
     "filmLabel": "{{name}} en rotation, pendant que la porte s’ouvre et se referme",
-    "render": "Rendu illustratif",
-    "elevation": "Dessin en élévation",
-    "elevationTitle": "{{name}}, dessin en élévation",
-    "detail": "Dessin de détail",
-    "detailTitle": "{{name}}, détail"
+    "render": "Rendu illustratif"
   },
   "renderAlt": "{{name}}, rendu illustratif",
   "added": "Ajouté",

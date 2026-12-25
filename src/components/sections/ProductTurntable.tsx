@@ -14,7 +14,7 @@ import "./product-turntable.css";
 const featured = categories.map((c) => ({ cat: c, product: products.find((p) => p.category === c.id)! })).filter((f) => f.product);
 const LAST = featured.length - 1;
 /** Scroll given to each family, in viewport heights. */
-const STEP = { desktop: 0.9, mobile: 0.75 };
+const STEP = { desktop: 0.42, mobile: 0.4 };
 /** When a door leaves the stage and when the next one lights up, as shares of a family's scroll. */
 const LEAVE = { from: 0.76, to: 0.95 };
 const ENTER = { from: -0.08, to: 0.2 };

@@ -12,6 +12,7 @@ import { useTitle } from "../hooks/useTitle";
 import type { CategoryId, PurchaseMode } from "../types";
 import { useT } from "../i18n";
 import { lang, LOCALES } from "../lib/lang";
+import { showPrices } from "../data/pricing";
 
 gsap.registerPlugin(Flip);
 
@@ -31,7 +32,9 @@ export default function Products() {
   const q = params.get("q") ?? "";
   const selected = (params.get("category")?.split(",").filter((c) => c in categoryById) ?? []) as CategoryId[];
   const mode = (params.get("buy") as PurchaseMode | null) ?? null;
-  const sort = (params.get("sort") as Sort | null) ?? "relevance";
+  const asked = (params.get("sort") as Sort | null) ?? "relevance";
+  // An old link with a price sort falls back to the default order while prices are hidden.
+  const sort: Sort = !showPrices && asked.startsWith("price") ? "relevance" : asked;
   const compareCount = useShop((s) => s.compare.length);
   const { t } = useT("products");
   useTitle(q ? t("searchTitle", { q }) : t("title"));
@@ -230,8 +233,8 @@ export default function Products() {
                 <select className="field min-h-10 w-auto py-1.5" value={sort} onChange={(e) => update("sort", e.target.value === "relevance" ? null : e.target.value)}>
                   <option value="relevance">{t("sort.relevance")}</option>
                   <option value="name">{t("sort.name")}</option>
-                  <option value="price-asc">{t("sort.priceAsc")}</option>
-                  <option value="price-desc">{t("sort.priceDesc")}</option>
+                  {showPrices && <option value="price-asc">{t("sort.priceAsc")}</option>}
+                  {showPrices && <option value="price-desc">{t("sort.priceDesc")}</option>}
                 </select>
               </label>
             </div>
