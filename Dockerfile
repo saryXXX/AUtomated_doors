@@ -30,7 +30,7 @@ COPY server/prisma.config.ts ./
 RUN DATABASE_URL=postgresql://build@localhost/build node_modules/.bin/prisma generate
 
 # ---- Visitor location and network databases (DB-IP City Lite and ASN Lite, CC BY 4.0, credited in the dashboard)
-FROM alpine:3.22 AS geo
+FROM alpine:3.25 AS geo
 # hadolint ignore=DL3018
 RUN apk add --no-cache curl
 # Empty means this month's files, or last month's while this month's are not out yet.
